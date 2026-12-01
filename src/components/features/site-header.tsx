@@ -61,12 +61,12 @@ function SiteHeader({ page = "home" }: SiteHeaderProps) {
     <header
       data-scrolled={scrolled ? "" : undefined}
       data-solid={solid ? "" : undefined}
-      className="group fixed inset-x-0 top-0 z-40 bg-cream pt-safe text-olive data-[solid]:border-b data-[solid]:border-olive-line md:bg-transparent md:text-cream md:shadow-none md:transition-[background-color,box-shadow,color] md:duration-300 md:data-[scrolled]:bg-olive md:data-[scrolled]:shadow-tactile md:data-[solid]:border-transparent md:data-[solid]:bg-olive md:data-[solid]:shadow-tactile motion-reduce:transition-none"
+      className="group fixed inset-x-0 top-0 z-40 bg-cream pt-safe text-olive shadow-none data-[solid]:border-b data-[solid]:border-transparent data-[solid]:bg-olive data-[solid]:text-cream data-[solid]:shadow-tactile md:bg-transparent md:text-cream md:shadow-none md:transition-[background-color,box-shadow,color] md:duration-300 md:data-[scrolled]:bg-olive md:data-[scrolled]:shadow-tactile md:data-[solid]:border-transparent md:data-[solid]:bg-olive md:data-[solid]:shadow-tactile motion-reduce:transition-none"
     >
       <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center gap-3 px-5 transition-[height] duration-300 motion-reduce:transition-none sm:px-6 md:h-16 md:group-data-[scrolled]:h-14 lg:gap-6 lg:px-8">
         <Link
           href="/#inicio"
-          className="inline-flex shrink-0 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-olive md:focus-visible:outline-cream"
+          className="inline-flex shrink-0 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-olive group-data-[solid]:focus-visible:outline-cream md:focus-visible:outline-cream"
         >
           <Logo size={56} alt="" priority className="size-[3.25rem] md:size-11" />
           <span className="sr-only">PIÙ, ir al inicio</span>
@@ -99,7 +99,7 @@ function SiteHeader({ page = "home" }: SiteHeaderProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="text-olive hover:bg-olive-hover hover:text-olive focus-visible:outline-olive md:hidden"
+              className="text-olive hover:bg-olive-hover hover:text-olive focus-visible:outline-olive group-data-[solid]:text-cream group-data-[solid]:hover:bg-cream/15 group-data-[solid]:hover:text-cream group-data-[solid]:focus-visible:outline-cream md:hidden"
               aria-label="Abrir menú"
             >
               <MenuIcon />

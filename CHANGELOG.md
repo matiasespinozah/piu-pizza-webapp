@@ -33,6 +33,7 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Corregido
 - En `/carta` móvil, los chips de categoría dejan de temblar al scrollear: el sticky ya no anima el `top` y las luces se ocultan cuando la barra se ancla bajo el header.
+- En el encabezado sólido en móvil (`/carta`, `/reservas`, `/nosotros`), «Mi reserva» y el menú usan texto crema sobre oliva. Al abrir la consulta de reserva, el teclado no se abre solo hasta tocar el campo.
 - En `/carta` se quitó la burbuja flotante de WhatsApp para no tapar la carta al navegar. Sigue en inicio, nosotros y reservas.
 - En el celular, las tarjetas de «Visítanos» muestran solo nombre, dirección, mapa más alto, horario y botones; referencia, sellos y etiquetas quedan desde escritorio.
 - En el inicio, «Visítanos» usa tarjetas por local: Restaurant Più Pizzas con horario de Configuración y reserva en línea; Casa Più con horario propio, sin reserva en línea y contacto por WhatsApp de Casa Più.
