@@ -1,13 +1,12 @@
 import type { Metadata } from "next"
 
 import { PublicSiteFooter } from "@/components/features/layout/public-site-footer"
-import { CartaVisitMeter } from "@/components/features/menu/carta-visit"
-import { MenuExplorer } from "@/components/features/menu/menu-explorer"
-import { MenuHeader } from "@/components/features/menu/menu-header"
+import { CartaMainPanel, CartaNavidadDecor, CartaSeasonalProvider } from "@/components/features/menu/carta-seasonal"
 import { SiteHeader } from "@/components/features/site-header"
 import { getPublicCatalog } from "@/server/dal/catalog"
 
 import "../home.css"
+import "./carta-navidad.css"
 
 export const metadata: Metadata = {
   title: "Carta",
@@ -27,16 +26,11 @@ export default async function CartaPage() {
   const { categories, products } = await getPublicCatalog()
 
   return (
-    <div className="bg-cream">
+    <CartaSeasonalProvider>
+      <CartaNavidadDecor />
       <SiteHeader page="carta" />
-      <div className="overflow-x-clip">
-        <main className="pt-[calc(env(safe-area-inset-top)+4rem)]">
-          <MenuHeader />
-          <CartaVisitMeter />
-          <MenuExplorer categories={categories} products={products} />
-        </main>
-        <PublicSiteFooter />
-      </div>
-    </div>
+      <CartaMainPanel categories={categories} products={products} />
+      <PublicSiteFooter />
+    </CartaSeasonalProvider>
   )
 }

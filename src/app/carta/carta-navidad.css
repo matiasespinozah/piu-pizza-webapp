@@ -1,0 +1,190 @@
+/* Paleta y cabecera calzados a la referencia navideña de /carta. */
+.carta-navidad-theme {
+  --carta-nav-red: #b3463b;
+  --carta-nav-gold: #b69a5e;
+  --carta-nav-dot: #e5e2d9;
+  --carta-hang-offset: 3.35rem;
+}
+
+@media (min-width: 640px) {
+  .carta-navidad-theme {
+    --carta-hang-offset: 4.1rem;
+  }
+}
+
+.carta-navidad-theme [data-menu-sticky] {
+  top: calc(env(safe-area-inset-top) + 4rem + var(--carta-hang-offset));
+}
+
+.carta-navidad-header {
+  background-color: var(--brand-cream);
+  background-image: radial-gradient(circle, var(--carta-nav-dot) 1px, transparent 1px);
+  background-size: 13px 13px;
+}
+
+.carta-navidad-pill {
+  border: 1px solid color-mix(in srgb, var(--carta-nav-gold) 72%, var(--brand-olive));
+  background: var(--surface-raised);
+  color: var(--carta-nav-gold);
+}
+
+/* Luces C9 colgando bajo el header (solo temporada). */
+.carta-festive-hang {
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--brand-olive) 92%, transparent) 0%,
+    transparent 100%
+  );
+}
+
+/* /carta en móvil: mismo header oliva que en escritorio. */
+@media (max-width: 767px) {
+  .carta-navidad-theme .group[data-solid] {
+    border-color: transparent;
+    background-color: var(--brand-olive);
+    color: var(--brand-cream);
+    box-shadow: var(--shadow-tactile);
+  }
+}
+
+.carta-festive-cable {
+  stroke: #1a472a;
+  stroke-linecap: round;
+}
+
+.carta-c9-socket {
+  fill: #1a472a;
+}
+
+.carta-c9-shine {
+  fill: color-mix(in srgb, white 55%, transparent);
+}
+
+.carta-c9-lamp {
+  animation: carta-c9-blink 1.55s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center top;
+}
+
+.carta-c9-red {
+  color: #ef4444;
+}
+
+.carta-c9-red .carta-c9-glass {
+  fill: url(#c9-red);
+}
+
+.carta-c9-orange {
+  color: #f97316;
+}
+
+.carta-c9-orange .carta-c9-glass {
+  fill: url(#c9-orange);
+}
+
+.carta-c9-blue {
+  color: #3b82f6;
+}
+
+.carta-c9-blue .carta-c9-glass {
+  fill: url(#c9-blue);
+}
+
+.carta-c9-white {
+  color: #f5f5eb;
+}
+
+.carta-c9-white .carta-c9-glass {
+  fill: url(#c9-white);
+}
+
+.carta-c9-green {
+  color: #22c55e;
+}
+
+.carta-c9-green .carta-c9-glass {
+  fill: url(#c9-green);
+}
+
+@keyframes carta-c9-blink {
+  0%,
+  100% {
+    opacity: 0.5;
+    filter: brightness(0.95) drop-shadow(0 0 0 transparent);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.4) drop-shadow(0 0 10px currentColor);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carta-c9-lamp {
+    animation: none;
+    opacity: 0.92;
+    filter: brightness(1.15) drop-shadow(0 0 6px currentColor);
+  }
+}
+
+/* Nieve en /carta: capa fija, visible sobre el fondo crema sin tapar el texto. */
+@keyframes carta-snow-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0);
+  }
+  100% {
+    transform: translate3d(0, 112vh, 0);
+  }
+}
+
+@keyframes carta-snow-drift {
+  0%,
+  100% {
+    margin-left: 0;
+  }
+  50% {
+    margin-left: 14px;
+  }
+}
+
+.carta-snow-layer {
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
+}
+
+.carta-snowflake {
+  position: absolute;
+  top: -8%;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--surface-raised) 92%, var(--brand-olive) 8%);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--brand-olive) 10%, transparent),
+    0 0 6px color-mix(in srgb, var(--surface-raised) 55%, transparent);
+  animation:
+    carta-snow-fall linear infinite,
+    carta-snow-drift ease-in-out infinite;
+  will-change: transform, margin-left;
+}
+
+@keyframes carta-star-shine {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.14);
+    filter: drop-shadow(0 0 5px color-mix(in srgb, var(--carta-nav-gold) 60%, transparent));
+  }
+}
+
+.carta-navidad-star {
+  animation: carta-star-shine 2.1s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.carta-navidad-star-active {
+  animation: carta-star-shine 2.4s ease-in-out infinite;
+  transform-origin: center;
+}

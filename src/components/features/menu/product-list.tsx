@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { ProductCard } from "@/components/features/menu/product-card"
+import { ProductCardShowcase } from "@/components/features/menu/product-card-showcase"
 import { ProductDetailDialog } from "@/components/features/menu/product-detail-dialog"
 import type { Product } from "@/lib/catalog/types"
 
@@ -11,22 +11,17 @@ function ProductList({ products }: { products: readonly Product[] }) {
 
   return (
     <>
-      <ul className="border-t border-olive lg:grid lg:grid-cols-2 lg:gap-x-16">
+      <ul className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:gap-8">
         {products.map((product, index) => (
-          <li
-            key={product.id}
-            className="hero-rise border-b border-olive-line"
-            style={{ animationDelay: `${Math.min(index, 6) * 70}ms` }}
-          >
+          <li key={product.id} className="hero-rise" style={{ animationDelay: `${Math.min(index, 6) * 70}ms` }}>
             <button
               type="button"
               onClick={() => setSelected(product)}
               aria-haspopup="dialog"
               aria-label={product.availability === "available" ? `Ver detalle de ${product.name}` : `Ver detalle de ${product.name}, agotado`}
-              className="block w-full cursor-pointer text-left outline-none transition-colors hover:bg-olive-wash/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-olive"
+              className="block w-full cursor-pointer text-left outline-none transition-transform duration-200 hover:scale-[1.01] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-olive motion-reduce:hover:scale-100"
             >
-              {/* Las primeras filas cargan ya: son las que se ven al abrir la categoría. */}
-              <ProductCard product={product} eagerImage={index < 6} />
+              <ProductCardShowcase product={product} eagerImage={index < 6} />
             </button>
           </li>
         ))}

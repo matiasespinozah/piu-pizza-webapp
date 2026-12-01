@@ -24,7 +24,7 @@ function MenuSearch({ value, onChange }: MenuSearchProps) {
         spellCheck={false}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Buscar en nuestra carta..."
+        placeholder="Buscar pizza, ingrediente, trufa..."
         aria-label="Buscar en nuestra carta"
         className="pr-11 pl-10"
       />
