@@ -8,9 +8,8 @@ import { CartaVisitMeter } from "@/components/features/menu/carta-visit"
 import { MenuExplorer } from "@/components/features/menu/menu-explorer"
 import { MenuHeader } from "@/components/features/menu/menu-header"
 import { isCartaNavidadSeason } from "@/lib/seasonal/carta-navidad"
+import { readLightsCollapsedForStore, subscribeCartaLightsScroll } from "@/lib/seasonal/carta-lights-scroll"
 import type { Category, Product } from "@/lib/catalog/types"
-
-const lightsScrollThreshold = 48
 
 function subscribeToSeason() {
   return () => {}
@@ -20,21 +19,13 @@ function readCartaSeason() {
   return isCartaNavidadSeason(new Date())
 }
 
-function subscribeScroll(onStoreChange: () => void) {
-  if (typeof window === "undefined") return () => {}
-  const onScroll = () => onStoreChange()
-  window.addEventListener("scroll", onScroll, { passive: true })
-  return () => window.removeEventListener("scroll", onScroll)
-}
-
-function readLightsCollapsed() {
-  if (typeof window === "undefined") return false
-  return window.scrollY > lightsScrollThreshold
-}
-
 function CartaSeasonalProvider({ children }: { children: React.ReactNode }) {
   const seasonal = React.useSyncExternalStore(subscribeToSeason, readCartaSeason, () => false)
-  const lightsCollapsed = React.useSyncExternalStore(subscribeScroll, readLightsCollapsed, () => false)
+  const lightsCollapsed = React.useSyncExternalStore(
+    subscribeCartaLightsScroll,
+    readLightsCollapsedForStore,
+    () => false,
+  )
 
   return (
     <div
