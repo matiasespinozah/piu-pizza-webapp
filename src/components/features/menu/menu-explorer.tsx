@@ -27,7 +27,7 @@ function scrollToMenuPanel(panel: HTMLElement | null) {
   if (!panel) return
   const sticky = document.querySelector<HTMLElement>("[data-menu-sticky]")
   const headerOffset = sticky?.offsetHeight ?? 0
-  const siteHeader = 64
+  const siteHeader = sticky ? Number.parseFloat(window.getComputedStyle(sticky).top) || 64 : 64
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
   const top = panel.getBoundingClientRect().top + window.scrollY - headerOffset - siteHeader - 12
   window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" })
