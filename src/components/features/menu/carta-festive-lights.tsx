@@ -39,29 +39,29 @@ function CartaFestiveLights() {
       >
         <defs>
           <linearGradient id="c9-red" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0%" stopColor="#ff6b6b" />
-            <stop offset="55%" stopColor="#dc2626" />
-            <stop offset="100%" stopColor="#991b1b" />
+            <stop offset="0%" stopColor="#ff8a7a" />
+            <stop offset="50%" stopColor="#ef4444" />
+            <stop offset="100%" stopColor="#b91c1c" />
           </linearGradient>
           <linearGradient id="c9-orange" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0%" stopColor="#fdba74" />
-            <stop offset="55%" stopColor="#f97316" />
-            <stop offset="100%" stopColor="#c2410c" />
+            <stop offset="0%" stopColor="#ffb86a" />
+            <stop offset="50%" stopColor="#fb923c" />
+            <stop offset="100%" stopColor="#ea580c" />
           </linearGradient>
           <linearGradient id="c9-blue" x1="0" x2="1" y1="0" y2="1">
             <stop offset="0%" stopColor="#93c5fd" />
-            <stop offset="55%" stopColor="#2563eb" />
-            <stop offset="100%" stopColor="#1e40af" />
+            <stop offset="50%" stopColor="#3b82f6" />
+            <stop offset="100%" stopColor="#1d4ed8" />
           </linearGradient>
           <linearGradient id="c9-white" x1="0" x2="1" y1="0" y2="1">
             <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="55%" stopColor="#f0f0e4" />
-            <stop offset="100%" stopColor="#d8d8cc" />
+            <stop offset="50%" stopColor="#fafaf4" />
+            <stop offset="100%" stopColor="#e4e4d8" />
           </linearGradient>
           <linearGradient id="c9-green" x1="0" x2="1" y1="0" y2="1">
             <stop offset="0%" stopColor="#86efac" />
-            <stop offset="55%" stopColor="#16a34a" />
-            <stop offset="100%" stopColor="#166534" />
+            <stop offset="50%" stopColor="#22c55e" />
+            <stop offset="100%" stopColor="#15803d" />
           </linearGradient>
         </defs>
 
@@ -69,7 +69,7 @@ function CartaFestiveLights() {
           d={`M 0 ${wireY0} C ${span * 0.22} ${wireYMid + 4} ${span * 0.78} ${wireYMid + 4} ${span} ${wireY1}`}
           className="carta-festive-cable"
           fill="none"
-          strokeWidth="3.5"
+          strokeWidth="4"
         />
 
         {bulbs.map((bulb) => (

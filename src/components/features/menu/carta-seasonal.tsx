@@ -10,6 +10,8 @@ import { MenuHeader } from "@/components/features/menu/menu-header"
 import { isCartaNavidadSeason } from "@/lib/seasonal/carta-navidad"
 import type { Category, Product } from "@/lib/catalog/types"
 
+const lightsScrollThreshold = 48
+
 function subscribeToSeason() {
   return () => {}
 }
@@ -18,11 +20,29 @@ function readCartaSeason() {
   return isCartaNavidadSeason(new Date())
 }
 
+function subscribeScroll(onStoreChange: () => void) {
+  if (typeof window === "undefined") return () => {}
+  const onScroll = () => onStoreChange()
+  window.addEventListener("scroll", onScroll, { passive: true })
+  return () => window.removeEventListener("scroll", onScroll)
+}
+
+function readLightsCollapsed() {
+  if (typeof window === "undefined") return false
+  return window.scrollY > lightsScrollThreshold
+}
+
 function CartaSeasonalProvider({ children }: { children: React.ReactNode }) {
   const seasonal = React.useSyncExternalStore(subscribeToSeason, readCartaSeason, () => false)
+  const lightsCollapsed = React.useSyncExternalStore(subscribeScroll, readLightsCollapsed, () => false)
 
   return (
-    <div className={seasonal ? "carta-navidad-theme relative bg-cream" : "relative bg-cream"}>{children}</div>
+    <div
+      className={seasonal ? "carta-navidad-theme relative bg-cream" : "relative bg-cream"}
+      data-lights-collapsed={seasonal && lightsCollapsed ? "" : undefined}
+    >
+      {children}
+    </div>
   )
 }
 
