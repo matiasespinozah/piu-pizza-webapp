@@ -51,82 +51,44 @@
   }
 }
 
-.carta-festive-cable {
-  stroke: #1a472a;
-  stroke-linecap: round;
+/* Bombilla C9: el halo respira suave, sin parpadeo duro. */
+.carta-c9 {
+  animation: carta-c9-sway 5.5s ease-in-out infinite;
 }
 
-.carta-c9-socket {
-  fill: #1a472a;
-}
-
-.carta-c9-shine {
-  fill: color-mix(in srgb, white 55%, transparent);
-}
-
-.carta-c9-lamp {
-  animation: carta-c9-blink 1.55s ease-in-out infinite;
+.carta-c9 .carta-c9-glow {
+  animation: carta-c9-glow 2.8s ease-in-out infinite;
+  animation-delay: inherit;
   transform-box: fill-box;
-  transform-origin: center top;
+  transform-origin: center;
 }
 
-.carta-c9-red {
-  color: #ef4444;
-}
-
-.carta-c9-red .carta-c9-glass {
-  fill: url(#c9-red);
-}
-
-.carta-c9-orange {
-  color: #f97316;
-}
-
-.carta-c9-orange .carta-c9-glass {
-  fill: url(#c9-orange);
-}
-
-.carta-c9-blue {
-  color: #3b82f6;
-}
-
-.carta-c9-blue .carta-c9-glass {
-  fill: url(#c9-blue);
-}
-
-.carta-c9-white {
-  color: #f5f5eb;
-}
-
-.carta-c9-white .carta-c9-glass {
-  fill: url(#c9-white);
-}
-
-.carta-c9-green {
-  color: #22c55e;
-}
-
-.carta-c9-green .carta-c9-glass {
-  fill: url(#c9-green);
-}
-
-@keyframes carta-c9-blink {
+@keyframes carta-c9-glow {
   0%,
   100% {
-    opacity: 0.78;
-    filter: brightness(1.15) drop-shadow(0 0 5px currentColor);
+    opacity: 0.7;
+    transform: scale(0.94);
   }
   50% {
     opacity: 1;
-    filter: brightness(1.75) drop-shadow(0 0 12px currentColor) drop-shadow(0 0 20px currentColor);
+    transform: scale(1.06);
+  }
+}
+
+@keyframes carta-c9-sway {
+  0%,
+  100% {
+    rotate: -1.5deg;
+  }
+  50% {
+    rotate: 1.5deg;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .carta-c9-lamp {
+  .carta-c9,
+  .carta-c9 .carta-c9-glow {
     animation: none;
-    opacity: 0.92;
-    filter: brightness(1.15) drop-shadow(0 0 6px currentColor);
   }
 }
 
