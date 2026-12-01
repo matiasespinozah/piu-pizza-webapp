@@ -51,82 +51,101 @@
   }
 }
 
-.carta-festive-cable {
-  stroke: #1a472a;
-  stroke-linecap: round;
+/* Bombilla C9: se mece un poco y parpadea encendida/apagada como una guirnalda real. */
+.carta-c9 {
+  animation: carta-c9-sway 6s ease-in-out infinite;
+  animation-delay: var(--c9-delay, 0s);
 }
 
-.carta-c9-socket {
-  fill: #1a472a;
+.carta-c9 .carta-c9-shade,
+.carta-c9 .carta-c9-glow {
+  animation-duration: var(--c9-duration, 1.6s);
+  animation-delay: var(--c9-delay, 0s);
+  animation-iteration-count: infinite;
+  animation-timing-function: steps(1, end);
 }
 
-.carta-c9-shine {
-  fill: color-mix(in srgb, white 55%, transparent);
+.carta-c9-shade {
+  opacity: 0;
 }
 
-.carta-c9-lamp {
-  animation: carta-c9-blink 1.55s ease-in-out infinite;
+.carta-c9 .carta-c9-glow {
   transform-box: fill-box;
-  transform-origin: center top;
+  transform-origin: center;
 }
 
-.carta-c9-red {
-  color: #ef4444;
+.carta-c9-blink-a .carta-c9-shade {
+  animation-name: carta-c9-shade-a;
+}
+.carta-c9-blink-a .carta-c9-glow {
+  animation-name: carta-c9-glow-a;
+}
+.carta-c9-blink-b .carta-c9-shade {
+  animation-name: carta-c9-shade-b;
+}
+.carta-c9-blink-b .carta-c9-glow {
+  animation-name: carta-c9-glow-b;
+}
+.carta-c9-blink-c .carta-c9-shade {
+  animation-name: carta-c9-shade-c;
+}
+.carta-c9-blink-c .carta-c9-glow {
+  animation-name: carta-c9-glow-c;
 }
 
-.carta-c9-red .carta-c9-glass {
-  fill: url(#c9-red);
+/* A: encendida larga, apagón. */
+@keyframes carta-c9-shade-a {
+  0% { opacity: 0; }
+  58% { opacity: 0.58; }
+  86% { opacity: 0; }
+}
+@keyframes carta-c9-glow-a {
+  0% { opacity: 1; transform: scale(1.05); }
+  58% { opacity: 0; transform: scale(0.8); }
+  86% { opacity: 1; transform: scale(1.05); }
 }
 
-.carta-c9-orange {
-  color: #f97316;
+/* B: doble destello. */
+@keyframes carta-c9-shade-b {
+  0% { opacity: 0; }
+  20% { opacity: 0.58; }
+  32% { opacity: 0; }
+  46% { opacity: 0.58; }
+  70% { opacity: 0; }
+}
+@keyframes carta-c9-glow-b {
+  0% { opacity: 1; transform: scale(1.05); }
+  20% { opacity: 0; transform: scale(0.8); }
+  32% { opacity: 1; transform: scale(1.05); }
+  46% { opacity: 0; transform: scale(0.8); }
+  70% { opacity: 1; transform: scale(1.05); }
 }
 
-.carta-c9-orange .carta-c9-glass {
-  fill: url(#c9-orange);
+/* C: alterna mitad y mitad. */
+@keyframes carta-c9-shade-c {
+  0% { opacity: 0.58; }
+  50% { opacity: 0; }
+}
+@keyframes carta-c9-glow-c {
+  0% { opacity: 0; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.05); }
 }
 
-.carta-c9-blue {
-  color: #3b82f6;
-}
-
-.carta-c9-blue .carta-c9-glass {
-  fill: url(#c9-blue);
-}
-
-.carta-c9-white {
-  color: #f5f5eb;
-}
-
-.carta-c9-white .carta-c9-glass {
-  fill: url(#c9-white);
-}
-
-.carta-c9-green {
-  color: #22c55e;
-}
-
-.carta-c9-green .carta-c9-glass {
-  fill: url(#c9-green);
-}
-
-@keyframes carta-c9-blink {
+@keyframes carta-c9-sway {
   0%,
   100% {
-    opacity: 0.78;
-    filter: brightness(1.15) drop-shadow(0 0 5px currentColor);
+    rotate: -2deg;
   }
   50% {
-    opacity: 1;
-    filter: brightness(1.75) drop-shadow(0 0 12px currentColor) drop-shadow(0 0 20px currentColor);
+    rotate: 2deg;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .carta-c9-lamp {
+  .carta-c9,
+  .carta-c9 .carta-c9-shade,
+  .carta-c9 .carta-c9-glow {
     animation: none;
-    opacity: 0.92;
-    filter: brightness(1.15) drop-shadow(0 0 6px currentColor);
   }
 }
 
