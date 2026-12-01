@@ -50,14 +50,14 @@ function MenuHeader({ seasonal = false }: MenuHeaderProps) {
         <h1 className="hero-rise hero-rise-2 mt-5 font-heading text-[clamp(2.75rem,10vw,5.5rem)] leading-[0.95] font-black tracking-[-0.04em] text-olive">
           {seasonal ? (
             <>
-              <span className="block">
+              <span className="block sm:inline">
                 <span className="relative inline-block align-top">
                   <SantaHatMark className="pointer-events-none absolute top-0 left-0 z-20 w-[0.64em] -translate-x-[26%] -translate-y-[90%] -rotate-[11deg]" />
                   <span className="relative z-10">N</span>
                 </span>
                 uestra
-              </span>
-              <span className="mt-0.5 inline-flex items-baseline whitespace-nowrap">
+              </span>{" "}
+              <span className="mt-0.5 inline-flex items-baseline whitespace-nowrap sm:mt-0">
                 carta
                 <span className="relative ml-[0.1em] inline-flex translate-y-[0.14em]" aria-hidden>
                   <span className="inline-block size-[0.16em] min-h-[0.42rem] min-w-[0.42rem] bg-(--carta-nav-red) sm:min-h-2.5 sm:min-w-2.5" />
