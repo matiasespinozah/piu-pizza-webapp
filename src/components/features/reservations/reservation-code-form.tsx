@@ -94,7 +94,7 @@ function ReservationLookupButton({ className }: { className?: string }) {
           variant="ghost"
           size="sm"
           className={cn(
-            "shrink-0 text-olive hover:bg-olive-hover hover:text-olive focus-visible:outline-olive md:text-cream md:hover:bg-cream/15 md:hover:text-cream md:focus-visible:outline-cream",
+            "shrink-0 text-olive hover:bg-olive-hover hover:text-olive focus-visible:outline-olive group-data-[solid]:text-cream group-data-[solid]:hover:bg-cream/15 group-data-[solid]:hover:text-cream group-data-[solid]:focus-visible:outline-cream md:text-cream md:hover:bg-cream/15 md:hover:text-cream md:focus-visible:outline-cream",
             className,
           )}
         >
@@ -102,7 +102,11 @@ function ReservationLookupButton({ className }: { className?: string }) {
           Mi reserva
         </Button>
       </SheetTrigger>
-      <SheetContent side="bottom" className="pb-safe rounded-t-2xl">
+      <SheetContent
+        side="bottom"
+        className="pb-safe rounded-t-2xl"
+        onOpenAutoFocus={(event) => event.preventDefault()}
+      >
         <SheetHeader>
           <SheetTitle>Consulta tu reserva</SheetTitle>
           <SheetDescription>El código empieza con PIU-. Escribe solo los números.</SheetDescription>
