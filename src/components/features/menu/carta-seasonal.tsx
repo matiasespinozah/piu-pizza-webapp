@@ -10,24 +10,24 @@ import { MenuHeader } from "@/components/features/menu/menu-header"
 import { isCartaNavidadSeason } from "@/lib/seasonal/carta-navidad"
 import type { Category, Product } from "@/lib/catalog/types"
 
-const CartaSeasonalContext = React.createContext(false)
+function subscribeToSeason() {
+  return () => {}
+}
+
+function readCartaSeason() {
+  return isCartaNavidadSeason(new Date())
+}
 
 function CartaSeasonalProvider({ children }: { children: React.ReactNode }) {
-  const [seasonal, setSeasonal] = React.useState(false)
-
-  React.useEffect(() => {
-    setSeasonal(isCartaNavidadSeason(new Date()))
-  }, [])
+  const seasonal = React.useSyncExternalStore(subscribeToSeason, readCartaSeason, () => false)
 
   return (
-    <CartaSeasonalContext.Provider value={seasonal}>
-      <div className={seasonal ? "carta-navidad-theme relative bg-cream" : "relative bg-cream"}>{children}</div>
-    </CartaSeasonalContext.Provider>
+    <div className={seasonal ? "carta-navidad-theme relative bg-cream" : "relative bg-cream"}>{children}</div>
   )
 }
 
 function useCartaSeasonal() {
-  return React.useContext(CartaSeasonalContext)
+  return React.useSyncExternalStore(subscribeToSeason, readCartaSeason, () => false)
 }
 
 function CartaNavidadDecor() {
