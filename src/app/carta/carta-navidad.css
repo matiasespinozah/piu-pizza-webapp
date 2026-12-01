@@ -12,8 +12,17 @@
   }
 }
 
+.carta-navidad-theme[data-lights-collapsed] {
+  --carta-hang-offset: 0px;
+}
+
 .carta-navidad-theme [data-menu-sticky] {
   top: calc(env(safe-area-inset-top) + 4rem + var(--carta-hang-offset));
+  transition: top 0.25s ease;
+}
+
+.carta-navidad-theme[data-lights-collapsed] [data-menu-sticky] {
+  box-shadow: var(--shadow-tactile);
 }
 
 .carta-navidad-header {
@@ -35,6 +44,16 @@
     color-mix(in srgb, var(--brand-olive) 92%, transparent) 0%,
     transparent 100%
   );
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s ease,
+    visibility 0.28s ease;
+}
+
+.carta-navidad-theme[data-lights-collapsed] .carta-festive-hang {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-115%);
 }
 
 /* /carta en móvil: mismo header oliva que en escritorio. */
@@ -109,12 +128,12 @@
 @keyframes carta-c9-blink {
   0%,
   100% {
-    opacity: 0.5;
-    filter: brightness(0.95) drop-shadow(0 0 0 transparent);
+    opacity: 0.78;
+    filter: brightness(1.15) drop-shadow(0 0 5px currentColor);
   }
   50% {
     opacity: 1;
-    filter: brightness(1.4) drop-shadow(0 0 10px currentColor);
+    filter: brightness(1.75) drop-shadow(0 0 12px currentColor) drop-shadow(0 0 20px currentColor);
   }
 }
 
