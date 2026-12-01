@@ -51,42 +51,99 @@
   }
 }
 
-/* Bombilla C9: el halo respira suave, sin parpadeo duro. */
+/* Bombilla C9: se mece un poco y parpadea encendida/apagada como una guirnalda real. */
 .carta-c9 {
-  animation: carta-c9-sway 5.5s ease-in-out infinite;
+  animation: carta-c9-sway 6s ease-in-out infinite;
+  animation-delay: var(--c9-delay, 0s);
+}
+
+.carta-c9 .carta-c9-shade,
+.carta-c9 .carta-c9-glow {
+  animation-duration: var(--c9-duration, 1.6s);
+  animation-delay: var(--c9-delay, 0s);
+  animation-iteration-count: infinite;
+  animation-timing-function: steps(1, end);
+}
+
+.carta-c9-shade {
+  opacity: 0;
 }
 
 .carta-c9 .carta-c9-glow {
-  animation: carta-c9-glow 2.8s ease-in-out infinite;
-  animation-delay: inherit;
   transform-box: fill-box;
   transform-origin: center;
 }
 
-@keyframes carta-c9-glow {
-  0%,
-  100% {
-    opacity: 0.7;
-    transform: scale(0.94);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.06);
-  }
+.carta-c9-blink-a .carta-c9-shade {
+  animation-name: carta-c9-shade-a;
+}
+.carta-c9-blink-a .carta-c9-glow {
+  animation-name: carta-c9-glow-a;
+}
+.carta-c9-blink-b .carta-c9-shade {
+  animation-name: carta-c9-shade-b;
+}
+.carta-c9-blink-b .carta-c9-glow {
+  animation-name: carta-c9-glow-b;
+}
+.carta-c9-blink-c .carta-c9-shade {
+  animation-name: carta-c9-shade-c;
+}
+.carta-c9-blink-c .carta-c9-glow {
+  animation-name: carta-c9-glow-c;
+}
+
+/* A: encendida larga, apagón. */
+@keyframes carta-c9-shade-a {
+  0% { opacity: 0; }
+  58% { opacity: 0.58; }
+  86% { opacity: 0; }
+}
+@keyframes carta-c9-glow-a {
+  0% { opacity: 1; transform: scale(1.05); }
+  58% { opacity: 0; transform: scale(0.8); }
+  86% { opacity: 1; transform: scale(1.05); }
+}
+
+/* B: doble destello. */
+@keyframes carta-c9-shade-b {
+  0% { opacity: 0; }
+  20% { opacity: 0.58; }
+  32% { opacity: 0; }
+  46% { opacity: 0.58; }
+  70% { opacity: 0; }
+}
+@keyframes carta-c9-glow-b {
+  0% { opacity: 1; transform: scale(1.05); }
+  20% { opacity: 0; transform: scale(0.8); }
+  32% { opacity: 1; transform: scale(1.05); }
+  46% { opacity: 0; transform: scale(0.8); }
+  70% { opacity: 1; transform: scale(1.05); }
+}
+
+/* C: alterna mitad y mitad. */
+@keyframes carta-c9-shade-c {
+  0% { opacity: 0.58; }
+  50% { opacity: 0; }
+}
+@keyframes carta-c9-glow-c {
+  0% { opacity: 0; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.05); }
 }
 
 @keyframes carta-c9-sway {
   0%,
   100% {
-    rotate: -1.5deg;
+    rotate: -2deg;
   }
   50% {
-    rotate: 1.5deg;
+    rotate: 2deg;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .carta-c9,
+  .carta-c9 .carta-c9-shade,
   .carta-c9 .carta-c9-glow {
     animation: none;
   }
