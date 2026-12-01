@@ -1,21 +1,24 @@
 "use client"
 
+import { NavidadStarMark } from "@/components/features/menu/navidad-star-mark"
 import { cn } from "cn"
 
 type CategoryNavItem = {
   id: string
   name: string
   hasProducts: boolean
+  count: number
 }
 
 type CategoryNavigationProps = {
   items: readonly CategoryNavItem[]
   activeId: string | null
   onSelect: (id: string) => void
+  seasonal?: boolean
 }
 
-/** Chips deslizables, en el mismo orden que guardó el admin. Una categoría vacía se ve más tenue, sin correrse al final. */
-function CategoryNavigation({ items, activeId, onSelect }: CategoryNavigationProps) {
+/** Chips con conteo por categoría; sin vista «toda la carta». */
+function CategoryNavigation({ items, activeId, onSelect, seasonal = false }: CategoryNavigationProps) {
   function handleSelect(event: React.MouseEvent<HTMLButtonElement>, id: string) {
     onSelect(id)
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -35,15 +38,31 @@ function CategoryNavigation({ items, activeId, onSelect }: CategoryNavigationPro
           aria-pressed={active}
           onClick={(event) => handleSelect(event, item.id)}
           className={cn(
-            "inline-flex min-h-11 items-center rounded-4xl border px-4 text-[0.9375rem] font-semibold whitespace-nowrap outline-none transition-[background-color,border-color,color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive",
+            "inline-flex min-h-11 items-center gap-2 rounded-4xl border px-4 text-[0.9375rem] font-semibold whitespace-nowrap outline-none transition-[background-color,border-color,color] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive",
             active
               ? "border-olive bg-olive text-cream"
               : item.hasProducts
                 ? "border-olive-soft text-olive hover:bg-olive-hover"
-                : "border-olive-line text-olive-muted hover:bg-olive-hover hover:text-olive"
+                : "border-olive-line text-olive-muted hover:bg-olive-hover hover:text-olive",
           )}
         >
-          {item.name}
+          {seasonal ? (
+            <NavidadStarMark
+              pulse
+              tone={active ? "cream" : "gold"}
+              className="size-4 shrink-0"
+              style={{ animationDelay: `${(item.id.length % 6) * 0.22}s` }}
+            />
+          ) : null}
+          <span>{item.name}</span>
+          <span
+            className={cn(
+              "font-label text-xs font-bold tabular-nums tracking-normal",
+              active ? "text-cream/85" : "text-olive-muted",
+            )}
+          >
+            {item.count}
+          </span>
         </button>
       </li>
     )
@@ -51,7 +70,7 @@ function CategoryNavigation({ items, activeId, onSelect }: CategoryNavigationPro
 
   return (
     <nav aria-label="Categorías de la carta">
-      <ul className="-mx-4 flex snap-x snap-proximity items-center gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
+      <ul className="-mx-4 flex snap-x snap-proximity items-center gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:py-3 [&::-webkit-scrollbar]:hidden">
         {items.map(renderChip)}
         <li aria-hidden className="w-2 shrink-0 lg:hidden" />
       </ul>

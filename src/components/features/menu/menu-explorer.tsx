@@ -15,21 +15,57 @@ import type { Category, Product } from "@/lib/catalog/types"
 type MenuExplorerProps = {
   categories: readonly Category[]
   products: readonly Product[]
+  seasonal?: boolean
+}
+
+function plateCountLabel(count: number) {
+  if (count === 1) return "1 plato"
+  return `${count} platos`
+}
+
+function scrollToMenuPanel(panel: HTMLElement | null) {
+  if (!panel) return
+  const sticky = document.querySelector<HTMLElement>("[data-menu-sticky]")
+  const headerOffset = sticky?.offsetHeight ?? 0
+  const siteHeader = 64
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  const top = panel.getBoundingClientRect().top + window.scrollY - headerOffset - siteHeader - 12
+  window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" })
+}
+
+function MenuCategoryHeading({ name, count }: { name: string; count: number }) {
+  return (
+    <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-olive-line pb-4">
+      <h2 id="menu-panel-title" className="font-label text-[0.8125rem] font-semibold tracking-[0.16em] text-olive uppercase">
+        {name}
+      </h2>
+      <p role="status" className="font-label text-xs font-semibold tracking-[0.12em] text-olive-muted uppercase">
+        {plateCountLabel(count)}
+      </p>
+    </div>
+  )
 }
 
 /** Estado local de la carta: categoría activa y búsqueda. Sin red. */
-function MenuExplorer({ categories, products }: MenuExplorerProps) {
+function MenuExplorer({ categories, products, seasonal = false }: MenuExplorerProps) {
+  const panelRef = React.useRef<HTMLElement>(null)
+  const shouldScroll = React.useRef(false)
+
   const navItems = React.useMemo<CategoryNavItem[]>(
     () =>
-      categories.map((category) => ({
-        id: category.id,
-        name: category.name,
-        hasProducts: products.some((product) => product.categoryId === category.id),
-      })),
-    [categories, products]
+      categories.map((category) => {
+        const count = products.filter((product) => product.categoryId === category.id).length
+        return {
+          id: category.id,
+          name: category.name,
+          hasProducts: count > 0,
+          count,
+        }
+      }),
+    [categories, products],
   )
 
-  const defaultCategory = navItems[0]
+  const defaultCategory = navItems.find((item) => item.count > 0) ?? navItems[0]
   const [activeId, setActiveId] = React.useState(defaultCategory?.id ?? null)
   const [query, setQuery] = React.useState("")
 
@@ -37,6 +73,13 @@ function MenuExplorer({ categories, products }: MenuExplorerProps) {
   const activeItem = navItems.find((item) => item.id === activeId)
   const activeProducts = products.filter((product) => product.categoryId === activeId)
   const results = React.useMemo(() => (searching ? searchProducts(products, query) : []), [products, query, searching])
+
+  React.useEffect(() => {
+    if (!shouldScroll.current) return
+    shouldScroll.current = false
+    const frame = window.requestAnimationFrame(() => scrollToMenuPanel(panelRef.current))
+    return () => window.cancelAnimationFrame(frame)
+  }, [activeId])
 
   // Enlaces desde la Home: /carta#pastas abre esa categoría.
   React.useEffect(() => {
@@ -61,36 +104,43 @@ function MenuExplorer({ categories, products }: MenuExplorerProps) {
   }, [query, results.length, searching])
 
   function selectCategory(id: string) {
+    if (id === activeId && query === "") return
     setQuery("")
     setActiveId(id)
+    shouldScroll.current = true
     const item = navItems.find((candidate) => candidate.id === id)
     if (item) trackEvent(categoryEvent({ id: item.id, name: item.name }))
+    const category = categories.find((entry) => entry.id === id)
+    if (category) {
+      const url = `${window.location.pathname}${window.location.search}#${category.slug}`
+      window.history.replaceState(null, "", url)
+    }
   }
 
   return (
     <>
-      <Container className="pb-3">
+      <Container className="pb-3 pt-1">
         <MenuSearch value={query} onChange={setQuery} />
       </Container>
 
-      <div className="sticky top-[calc(env(safe-area-inset-top)+4rem)] z-30 border-b border-olive-line bg-cream lg:static lg:border-b-0">
+      <div
+        data-menu-sticky
+        className="sticky top-[calc(env(safe-area-inset-top)+4rem)] z-30 border-b border-olive-line bg-cream lg:static lg:border-b-0"
+      >
         <Container>
-          <CategoryNavigation items={navItems} activeId={searching ? null : activeId} onSelect={selectCategory} />
+          <CategoryNavigation
+            items={navItems}
+            activeId={searching ? null : activeId}
+            onSelect={selectCategory}
+            seasonal={seasonal}
+          />
         </Container>
       </div>
 
-      <Container className="min-h-[26rem] pt-8 pb-28 sm:pt-10 lg:pb-24">
+      <Container className="min-h-[26rem] pt-6 pb-28 sm:pt-8 lg:pb-24">
         {searching ? (
-          <section key="search" aria-labelledby="menu-panel-title">
-            <div className="mb-5 flex items-baseline justify-between gap-4">
-              <h2 id="menu-panel-title" className="font-heading text-[1.5rem] font-extrabold tracking-[-0.02em] text-olive">
-                Resultados
-              </h2>
-              <p role="status" className="font-label text-xs font-semibold tracking-[0.12em] text-olive-muted uppercase">
-                {results.length === 1 ? "1 preparación" : `${results.length} preparaciones`}
-              </p>
-            </div>
-
+          <section key="search" ref={panelRef} aria-labelledby="menu-panel-title">
+            <MenuCategoryHeading name="Resultados" count={results.length} />
             {results.length > 0 ? (
               <ProductList products={results} />
             ) : (
@@ -109,11 +159,8 @@ function MenuExplorer({ categories, products }: MenuExplorerProps) {
             )}
           </section>
         ) : activeItem ? (
-          <section key={activeItem.id} aria-labelledby="menu-panel-title">
-            <h2 id="menu-panel-title" className="mb-5 font-heading text-[1.5rem] font-extrabold tracking-[-0.02em] text-olive">
-              {activeItem.name}
-            </h2>
-
+          <section key={activeItem.id} ref={panelRef} aria-labelledby="menu-panel-title">
+            <MenuCategoryHeading name={activeItem.name} count={activeProducts.length} />
             {activeProducts.length > 0 ? (
               <ProductList products={activeProducts} />
             ) : (
