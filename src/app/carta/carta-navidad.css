@@ -22,7 +22,14 @@
 
 /* Margen extra para las guirnaldas laterales: las luces nunca tocan los productos. */
 .carta-navidad-theme main [data-slot="container"] {
-  padding-inline: 2rem;
+  padding-inline: 2.35rem;
+}
+
+@media (max-width: 1023px) {
+  .carta-navidad-theme .carta-category-row {
+    scroll-padding-inline: 0.5rem 2.5rem;
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 2.75rem), transparent 100%);
+  }
 }
 
 @media (min-width: 640px) {
@@ -125,9 +132,9 @@
   86% { opacity: 0; }
 }
 @keyframes carta-c9-glow-a {
-  0% { opacity: 1; transform: scale(1.05); }
-  58% { opacity: 0; transform: scale(0.8); }
-  86% { opacity: 1; transform: scale(1.05); }
+  0% { opacity: 1; }
+  58% { opacity: 0; }
+  86% { opacity: 1; }
 }
 
 /* B: doble destello. */
@@ -139,11 +146,11 @@
   70% { opacity: 0; }
 }
 @keyframes carta-c9-glow-b {
-  0% { opacity: 1; transform: scale(1.05); }
-  20% { opacity: 0; transform: scale(0.8); }
-  32% { opacity: 1; transform: scale(1.05); }
-  46% { opacity: 0; transform: scale(0.8); }
-  70% { opacity: 1; transform: scale(1.05); }
+  0% { opacity: 1; }
+  20% { opacity: 0; }
+  32% { opacity: 1; }
+  46% { opacity: 0; }
+  70% { opacity: 1; }
 }
 
 /* C: alterna mitad y mitad. */
@@ -152,8 +159,8 @@
   50% { opacity: 0; }
 }
 @keyframes carta-c9-glow-c {
-  0% { opacity: 0; transform: scale(0.8); }
-  50% { opacity: 1; transform: scale(1.05); }
+  0% { opacity: 0; }
+  50% { opacity: 1; }
 }
 
 @keyframes carta-c9-sway {
@@ -199,18 +206,49 @@
   mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
 }
 
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .carta-side-garland {
+    animation: carta-side-glow 3.2s ease-in-out infinite;
+  }
+}
+
+@keyframes carta-side-glow {
+  0%,
+  100% {
+    opacity: 0.86;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 .carta-snowflake {
   position: absolute;
   top: -8%;
   border-radius: 9999px;
   background: color-mix(in srgb, var(--surface-raised) 92%, var(--brand-olive) 8%);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--brand-olive) 10%, transparent),
-    0 0 6px color-mix(in srgb, var(--surface-raised) 55%, transparent);
-  animation:
-    carta-snow-fall linear infinite,
-    carta-snow-drift ease-in-out infinite;
-  will-change: transform, margin-left;
+  animation: carta-snow-fall linear infinite;
+}
+
+@media (min-width: 768px) {
+  .carta-snowflake {
+    box-shadow: 0 0 6px color-mix(in srgb, var(--surface-raised) 55%, transparent);
+    animation:
+      carta-snow-fall linear infinite,
+      carta-snow-drift ease-in-out infinite;
+  }
+}
+
+@media (max-width: 767px) {
+  .carta-snowflake:nth-child(n + 13) {
+    display: none;
+  }
+
+  .carta-c9,
+  .carta-navidad-star,
+  .carta-navidad-star-active {
+    animation: none;
+  }
 }
 
 @keyframes carta-star-shine {
