@@ -14,6 +14,23 @@
   box-shadow: var(--shadow-tactile);
 }
 
+/* Margen extra para las guirnaldas laterales: las luces nunca tocan los productos. */
+.carta-navidad-theme main [data-slot="container"] {
+  padding-inline: 2rem;
+}
+
+@media (min-width: 640px) {
+  .carta-navidad-theme main [data-slot="container"] {
+    padding-inline: 2.75rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .carta-navidad-theme main [data-slot="container"] {
+    padding-inline: 3.25rem;
+  }
+}
+
 .carta-navidad-header {
   background-color: var(--brand-cream);
   background-image: radial-gradient(circle, var(--carta-nav-dot) 1px, transparent 1px);
