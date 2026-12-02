@@ -123,9 +123,11 @@ function MenuExplorer({ categories, products, seasonal = false }: MenuExplorerPr
         <MenuSearch value={query} onChange={setQuery} />
       </Container>
 
+      <div data-menu-dock-sentinel className="h-0 w-full shrink-0" aria-hidden />
+
       <div
         data-menu-sticky
-        className="sticky top-[calc(env(safe-area-inset-top)+4rem)] z-30 border-b border-olive-line bg-cream lg:static lg:border-b-0"
+        className="sticky top-[calc(env(safe-area-inset-top)+4rem)] z-30 border-b border-transparent bg-cream lg:static lg:border-b-0"
       >
         <Container>
           <CategoryNavigation
