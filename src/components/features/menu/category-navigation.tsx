@@ -70,9 +70,16 @@ function CategoryNavigation({ items, activeId, onSelect, seasonal = false }: Cat
 
   return (
     <nav aria-label="Categorías de la carta">
-      <ul className="-mx-4 flex snap-x snap-proximity items-center gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:py-3 [&::-webkit-scrollbar]:hidden">
+      <ul
+        className={cn(
+          "flex snap-x snap-proximity items-center gap-2 overflow-x-auto py-2 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:px-0 lg:py-3 [&::-webkit-scrollbar]:hidden",
+          seasonal
+            ? "carta-category-row px-1 pe-10 sm:pe-12"
+            : "-mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0",
+        )}
+      >
         {items.map(renderChip)}
-        <li aria-hidden className="w-2 shrink-0 lg:hidden" />
+        <li aria-hidden className={seasonal ? "w-10 shrink-0 lg:hidden" : "w-2 shrink-0 lg:hidden"} />
       </ul>
     </nav>
   )
