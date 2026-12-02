@@ -5,12 +5,18 @@
   --carta-nav-dot: #e5e2d9;
 }
 
-/* Chips anclados bajo el header: el offset de las luces es solo visual (fixed), sin mover el sticky. */
+/* Chips anclados bajo el header; las luces son fixed y se ocultan antes de solaparse. */
 .carta-navidad-theme [data-menu-sticky] {
   top: calc(env(safe-area-inset-top) + 4rem);
+  z-index: 45;
+  transition:
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
 }
 
+.carta-navidad-theme[data-menu-docked] [data-menu-sticky],
 .carta-navidad-theme[data-lights-collapsed] [data-menu-sticky] {
+  border-bottom-color: var(--olive-line);
   box-shadow: var(--shadow-tactile);
 }
 
@@ -53,9 +59,11 @@
   transition: opacity 0.2s ease, visibility 0.2s ease;
 }
 
-.carta-navidad-theme[data-lights-collapsed] .carta-festive-hang {
+.carta-navidad-theme[data-lights-collapsed] .carta-festive-hang,
+.carta-navidad-theme[data-menu-docked] .carta-festive-hang {
   opacity: 0;
   visibility: hidden;
+  pointer-events: none;
 }
 
 /* /carta en móvil: mismo header oliva que en escritorio. */

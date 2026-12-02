@@ -9,7 +9,7 @@ import { CartaVisitMeter } from "@/components/features/menu/carta-visit"
 import { MenuExplorer } from "@/components/features/menu/menu-explorer"
 import { MenuHeader } from "@/components/features/menu/menu-header"
 import { isCartaNavidadSeason } from "@/lib/seasonal/carta-navidad"
-import { readLightsCollapsedForStore, subscribeCartaLightsScroll } from "@/lib/seasonal/carta-lights-scroll"
+import { readMenuDockedForStore, subscribeMenuDock } from "@/lib/seasonal/carta-menu-dock"
 import type { Category, Product } from "@/lib/catalog/types"
 
 function subscribeToSeason() {
@@ -22,16 +22,13 @@ function readCartaSeason() {
 
 function CartaSeasonalProvider({ children }: { children: React.ReactNode }) {
   const seasonal = React.useSyncExternalStore(subscribeToSeason, readCartaSeason, () => false)
-  const lightsCollapsed = React.useSyncExternalStore(
-    subscribeCartaLightsScroll,
-    readLightsCollapsedForStore,
-    () => false,
-  )
+  const menuDocked = React.useSyncExternalStore(subscribeMenuDock, readMenuDockedForStore, () => false)
 
   return (
     <div
       className={seasonal ? "carta-navidad-theme relative bg-cream" : "relative bg-cream"}
-      data-lights-collapsed={seasonal && lightsCollapsed ? "" : undefined}
+      data-lights-collapsed={seasonal && menuDocked ? "" : undefined}
+      data-menu-docked={seasonal && menuDocked ? "" : undefined}
     >
       {children}
     </div>
