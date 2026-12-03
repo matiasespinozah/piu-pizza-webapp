@@ -85,7 +85,7 @@ test("hoy y mañana usan el día de Chile y separan los estados", async () => {
   assert.equal(joined.includes("marketing"), false)
 })
 
-test("más de 80 reservas de hoy entran y 201 no reemplazan el archivo", async () => {
+test("más de 80 reservas de hoy entran y 201 igual reemplazan el archivo", async () => {
   const many = Array.from({ length: 90 }, (_, index) =>
     reservation({ id: `m-${index}`, preferredTime: `${String(12 + Math.floor(index / 60)).padStart(2, "0")}:${String(index % 60).padStart(2, "0")}`, referenceCode: `PIU-${index}` }),
   )
@@ -96,14 +96,15 @@ test("más de 80 reservas de hoy entran y 201 no reemplazan el archivo", async (
     Array.from({ length: backupCapacity + 1 }, (_, index) => reservation({ id: `x-${index}`, preferredTime: "20:00" })),
     now,
   )
-  assert.equal(overflow.ok, false)
-  assert.equal(overflow.alert, "over_capacity")
-  assert.equal(overflow.count, 201)
+  assert.equal(overflow.ok, true)
+  assert.equal(overflow.exceeded, true)
+  assert.equal(overflow.today.length, 201)
   const directory = await mkdtemp(join(tmpdir(), "piu-backup-"))
   const file = join(directory, "PIU_Respaldo_Reservas.xlsx")
-  await writeFile(file, Buffer.from("copia-valida"))
-  assert.equal(overflow.ok, false)
-  assert.equal(await readFile(file, "utf8"), "copia-valida")
+  await writeFile(file, Buffer.from("copia-valida-de-mas-de-sesenta-y-cuatro-bytes-para-conservar"))
+  await replaceBackupFile(file, await renderBackupWorkbook(overflow, now))
+  assert.notEqual(await readFile(file, "utf8"), "copia-valida-de-mas-de-sesenta-y-cuatro-bytes-para-conservar")
+  assert.equal(await readFile(`${file}.anterior`, "utf8"), "copia-valida-de-mas-de-sesenta-y-cuatro-bytes-para-conservar")
 })
 
 test("un campo vacío no rompe la fila y un texto con fórmula no se ejecuta", async () => {

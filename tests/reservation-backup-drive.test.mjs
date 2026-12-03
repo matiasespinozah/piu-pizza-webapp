@@ -198,9 +198,9 @@ test("Firestore simulado arma el Excel y el registro no lleva datos del cliente"
     now,
     log,
   )
-  assert.equal(overflow.ok, false)
-  assert.equal(overflow.alert, "over_capacity")
-  assert.equal(drive.files.size, 1)
+  assert.equal(overflow.ok, true)
+  assert.equal(overflow.total, 201)
+  assert.equal(drive.files.get(result.fileId).name, backupFileName)
 
   const broken = {
     collection() {

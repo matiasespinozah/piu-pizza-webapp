@@ -8,6 +8,7 @@ import { reservationWritesEnabled } from "@/lib/reservations/writes"
 import { publicRules } from "@/lib/reservations/operations"
 import { getDayOverride, getOperationRules } from "@/server/operations/service"
 import { createPublicReservation } from "@/server/reservations/service"
+import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
 
 const noStore = { "Cache-Control": "no-store" }
 
@@ -34,6 +35,8 @@ function fail(error: unknown) {
 }
 
 export async function GET(request: Request) {
+  const blocked = await blockUnlessMaintenanceOwner(request)
+  if (blocked) return blocked
   await connection()
   const date = new URL(request.url).searchParams.get("date") ?? ""
   const rules = await getOperationRules()
@@ -42,6 +45,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const blocked = await blockUnlessMaintenanceOwner(request)
+  if (blocked) return blocked
   if (!originAllowed(request)) {
     return NextResponse.json({ ok: false, message: "No se pudo completar la operación." }, { status: 403, headers: noStore })
   }

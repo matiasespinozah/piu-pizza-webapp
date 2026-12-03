@@ -1,6 +1,9 @@
 import type { Metadata } from "next"
 
+import { MaintenanceSiteControl } from "@/components/features/admin/maintenance-site-control"
 import { RestaurantSettings } from "@/components/features/admin/tables/restaurant-settings"
+import { maintenanceHostingArmed } from "@/lib/maintenance/config"
+import { readMaintenanceSettings } from "@/server/maintenance/settings"
 import { Heading, Text } from "@/components/ui/typography"
 import { todayIsoInSantiago } from "@/lib/reservations/schedule"
 import { requireSection } from "@/server/auth/access"
@@ -28,5 +31,13 @@ export default async function AdminConfiguracionPage() {
     )
   }
 
-  return <RestaurantSettings rules={floor.rules} confirmedCount={floor.confirmedCount} />
+  const maintenance = await readMaintenanceSettings()
+  return (
+    <div className="grid gap-4">
+      {session.role === "superadmin" ? (
+        <MaintenanceSiteControl armed={maintenanceHostingArmed()} snapshot={maintenance} />
+      ) : null}
+      <RestaurantSettings rules={floor.rules} confirmedCount={floor.confirmedCount} />
+    </div>
+  )
 }

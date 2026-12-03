@@ -6,6 +6,7 @@ import { ReservationError } from "@/lib/reservations/errors"
 import { StaffAccessError } from "@/server/auth/authorization"
 import { readStaffGate } from "@/server/auth/session"
 import { createStaffReservation, listReservationsForStaff, type ListQuery } from "@/server/reservations/service"
+import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
 
 const noStore = { "Cache-Control": "no-store" }
 
@@ -42,6 +43,8 @@ function one(value: string | null) {
 }
 
 export async function GET(request: Request) {
+  const blocked = await blockUnlessMaintenanceOwner(request)
+  if (blocked) return blocked
   const gate = await readStaffGate()
   if (gate.status !== 200) return NextResponse.json({ ok: false }, { status: gate.status, headers: noStore })
 
@@ -74,6 +77,8 @@ function trusted(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const blocked = await blockUnlessMaintenanceOwner(request)
+  if (blocked) return blocked
   if (!trusted(request)) return NextResponse.json({ ok: false, message: "No se pudo completar la operación." }, { status: 403, headers: noStore })
   const gate = await readStaffGate()
   if (gate.status !== 200) return NextResponse.json({ ok: false }, { status: gate.status, headers: noStore })

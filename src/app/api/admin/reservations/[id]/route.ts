@@ -8,6 +8,7 @@ import { StaffAccessError } from "@/server/auth/authorization"
 import { readStaffGate } from "@/server/auth/session"
 import { getReservationForStaff, transitionReservation } from "@/server/reservations/service"
 import { activeTrackingTokenForStaff, issueReservationTracking, revokeReservationTracking } from "@/server/reservations/tracking"
+import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
 
 const noStore = { "Cache-Control": "no-store" }
 
@@ -55,7 +56,9 @@ function trusted(request: Request) {
 
 type RouteContext = { params: Promise<{ id: string }> }
 
-export async function GET(_request: Request, context: RouteContext) {
+export async function GET(request: Request, context: RouteContext) {
+  const blocked = await blockUnlessMaintenanceOwner(request)
+  if (blocked) return blocked
   const gate = await readStaffGate()
   if (gate.status !== 200) return NextResponse.json({ ok: false }, { status: gate.status, headers: noStore })
   const { id } = await context.params
@@ -68,6 +71,8 @@ export async function GET(_request: Request, context: RouteContext) {
 }
 
 export async function PATCH(request: Request, context: RouteContext) {
+  const blocked = await blockUnlessMaintenanceOwner(request)
+  if (blocked) return blocked
   if (!trusted(request)) {
     return NextResponse.json({ ok: false, message: "No se pudo completar la operación." }, { status: 403, headers: noStore })
   }

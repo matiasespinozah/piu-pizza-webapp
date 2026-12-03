@@ -46,6 +46,8 @@ type BackupSheets = {
   tomorrow: BackupReservation[]
   pending: BackupReservation[]
   total: number
+  /** Hoy y mañana superaron el objetivo de 200. El archivo igual se actualiza. */
+  exceeded: boolean
 }
 
 type BackupAlert = {
@@ -105,8 +107,7 @@ function planReservationBackup(reservations: BackupReservation[], now = new Date
   const tomorrowRows = active.filter((item) => item.date === tomorrow).sort(byVisit)
   const pending = [...todayRows, ...tomorrowRows].filter((item) => pendingStatuses.has(item.status)).sort(byVisit)
   const total = new Set([...todayRows, ...tomorrowRows].map((item) => item.id)).size
-  if (total > backupCapacity) return { ok: false, alert: "over_capacity", count: total }
-  return { ok: true, today: todayRows, tomorrow: tomorrowRows, pending, total }
+  return { ok: true, today: todayRows, tomorrow: tomorrowRows, pending, total, exceeded: total > backupCapacity }
 }
 
 function generatedLabel(now: Date) {

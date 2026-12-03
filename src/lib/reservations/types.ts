@@ -35,6 +35,7 @@ type ReservationDraft = {
   customerPhone: string
   customerEmail: string
   marketingOptIn: boolean
+  termsAccepted: boolean
   notes: string
 }
 

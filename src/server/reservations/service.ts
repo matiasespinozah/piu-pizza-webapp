@@ -28,6 +28,7 @@ import type {
   ReservationSummary,
 } from "@/lib/reservations/views"
 import { reservationWritesEnabled } from "@/lib/reservations/writes"
+import { legalDocumentVersion } from "@/lib/legal/meta"
 import { assertStaff } from "@/server/auth/authorization"
 import { getDb } from "@/server/firebase/firestore"
 import { getDayOverride, getOperationRules } from "@/server/operations/service"
@@ -280,14 +281,16 @@ async function createPublicReservation(input: PublicReservationInput, ip: string
       cancelledAt: null,
       fingerprint: mark,
       trackingId: freshId,
+      marketingConsent: input.marketingOptIn,
       ...(input.marketingOptIn
         ? {
-            marketingConsent: true,
             marketingConsentAt: stamp,
             marketingConsentSource: "web_reservation",
-            marketingConsentVersion: "v1",
+            marketingConsentVersion: legalDocumentVersion,
           }
         : {}),
+      termsAcceptedAt: stamp,
+      termsAcceptedVersion: legalDocumentVersion,
     }
     tx.set(ref, data)
     tx.set(db.collection(collections.reservationAccess).doc(freshId), {
@@ -576,6 +579,7 @@ async function transitionReservation(session: StaffSession | null, input: Transi
           customerPhone: "",
           customerEmail: "",
           marketingOptIn: false,
+          termsAccepted: true,
           notes: "",
         },
         now,
@@ -888,6 +892,7 @@ async function createStaffReservation(session: StaffSession | null, input: Staff
         customerPhone: phone,
         customerEmail: "",
         marketingOptIn: false,
+        termsAccepted: true,
         notes,
       },
       now,

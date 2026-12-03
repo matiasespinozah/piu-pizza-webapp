@@ -7,10 +7,11 @@ import { ReservationContactStep } from "@/components/features/reservations/reser
 import { ReservationDateStep } from "@/components/features/reservations/reservation-date-step"
 import { ReservationProgress } from "@/components/features/reservations/reservation-progress"
 import { ReservationSummary } from "@/components/features/reservations/reservation-summary"
+import { ReservationVenueCallout } from "@/components/features/reservations/reservation-venue-callout"
 import { ReservationTimeStep } from "@/components/features/reservations/reservation-time-step"
 import { ReservationSuccess } from "@/components/features/reservations/reservation-success"
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
+import { ReservationLegalConsents } from "@/components/features/legal/reservation-legal-consents"
 import { leadEvent, reservationErrorEvent, reservationStepEvent } from "@/lib/analytics/events"
 import { trackEvent } from "@/lib/analytics/track"
 import { requiredLeadHours, reservationWhatsappMessage } from "@/lib/reservations/configuration"
@@ -33,6 +34,7 @@ const initialDraft: ReservationDraft = {
   customerPhone: "",
   customerEmail: "",
   marketingOptIn: true,
+  termsAccepted: false,
   notes: "",
 }
 
@@ -72,6 +74,7 @@ function ReservationForm({ receptionEnabled }: { receptionEnabled: boolean }) {
   const [errors, setErrors] = useState<ReservationErrors>({})
   const [sending, setSending] = useState(false)
   const [formError, setFormError] = useState("")
+  const [termsError, setTermsError] = useState("")
   const [receipt, setReceipt] = useState<PublicReceipt | null>(null)
   const [trackingToken, setTrackingToken] = useState<string | null>(null)
   useEffect(() => {
@@ -164,6 +167,11 @@ function ReservationForm({ receptionEnabled }: { receptionEnabled: boolean }) {
     if (!receptionEnabled || sending || blocked) return
     const nextErrors = validateContact(draft, new Date(), visitRules)
     setErrors(nextErrors)
+    setTermsError("")
+    if (!draft.termsAccepted) {
+      setTermsError("Debes aceptar las condiciones de reserva y declarar conocer la política de privacidad.")
+      return
+    }
     if (Object.keys(nextErrors).length > 0) return
     if (!requestKey.current) requestKey.current = crypto.randomUUID()
     setSending(true)
@@ -182,6 +190,7 @@ function ReservationForm({ receptionEnabled }: { receptionEnabled: boolean }) {
           customerPhone: draft.customerPhone,
           customerEmail: draft.customerEmail,
           marketingOptIn: draft.marketingOptIn === true,
+          termsAccepted: true,
           notes: draft.notes,
         }),
       })
@@ -295,20 +304,20 @@ function ReservationForm({ receptionEnabled }: { receptionEnabled: boolean }) {
         ) : null}
         {step === 3 ? (
           <div className="flex flex-col gap-5">
+            <ReservationVenueCallout venueId="restaurant" phase="confirm" />
             <ReservationSummary draft={draft} phone={phone} />
             <ReservationContactStep draft={draft} errors={errors} onChange={patch} />
-            <label className="flex min-h-11 items-start gap-3 text-sm leading-5 text-olive">
-              <Checkbox
-                checked={draft.marketingOptIn === true}
-                onCheckedChange={(value) => patch({ marketingOptIn: value === true })}
-                className="mt-0.5"
-                aria-describedby="reservation-promotions-note"
-              />
-              <span>Acepto recibir información, novedades y promociones de PIÙ Pizza & Dolce por correo electrónico.</span>
-            </label>
-            <p id="reservation-promotions-note" className="-mt-3 text-xs text-olive-muted">
-              Si no la quieres, desmárcala.
-            </p>
+            <ReservationLegalConsents
+              termsAccepted={draft.termsAccepted}
+              marketingOptIn={draft.marketingOptIn === true}
+              termsError={termsError}
+              disabled={sending}
+              onTermsAcceptedChange={(value) => {
+                patch({ termsAccepted: value })
+                if (value) setTermsError("")
+              }}
+              onMarketingOptInChange={(value) => patch({ marketingOptIn: value })}
+            />
             <p className="text-sm text-olive-muted">Tu solicitud queda pendiente hasta que la confirmemos.</p>
           </div>
         ) : null}
@@ -330,7 +339,13 @@ function ReservationForm({ receptionEnabled }: { receptionEnabled: boolean }) {
             Continuar
           </Button>
         ) : (
-          <Button type="submit" variant="accent" size="lg" className="h-12 flex-1" disabled={!receptionEnabled || sending || blocked}>
+          <Button
+            type="submit"
+            variant="accent"
+            size="lg"
+            className="h-12 flex-1"
+            disabled={!receptionEnabled || sending || blocked || !draft.termsAccepted}
+          >
             {sending ? "Enviando…" : "Enviar solicitud"}
           </Button>
         )}

@@ -5,6 +5,7 @@ import { clientAddress } from "@/lib/reservations/client-address"
 import { requestIsTrusted } from "@/lib/auth/session-policy"
 import { InviteError, inviteFailureMessage, inviteTokenPattern, normalizeStaffEmail, staffEmailIsValid } from "@/lib/staff/invitation"
 import { previewStaffInvitation, redeemStaffInvitation, linkStaffInvitation } from "@/server/staff/invitations"
+import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
 
 const noStore = { "Cache-Control": "private, no-store" }
 
@@ -43,6 +44,8 @@ function failure(error: unknown) {
 }
 
 export async function POST(request: Request) {
+  const blocked = await blockUnlessMaintenanceOwner(request)
+  if (blocked) return blocked
   if (!trusted(request)) return NextResponse.json({ ok: false, message: "No se pudo completar la operación." }, { status: 403, headers: noStore })
   const parsed = bodySchema.safeParse(await request.json().catch(() => null))
   if (!parsed.success) {

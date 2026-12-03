@@ -69,10 +69,10 @@ const visitVenues = [
       "https://www.google.com/maps/embed?origin=mfe&pb=!1m3!2m1!1sAv.+Santa+Rosa+63,+Maip%C3%BA,+Regi%C3%B3n+Metropolitana,+Chile!6i15!3m1!1ses!5m1!1ses",
     mapsSearchUrl: mapsSearchFor("Casa Più", "Av. Santa Rosa 63, Maipú, Región Metropolitana, Chile"),
     directionsUrl: directionsFor("Av. Santa Rosa 63, Maipú, Región Metropolitana, Chile"),
-    badge: "Casa Più · Pizzas y dolce",
+    badge: "Casa Più · Pizzas y Cafetería",
     indexLabel: "02 · Santa Rosa",
     landmark: "Entre Metro Monte Tabor y Las Parcelas.",
-    highlights: ["Pizzas, dolce y café", "Para compartir"] as const,
+    highlights: ["Pizzas y Cafetería", "Para compartir"] as const,
     reserveHref: whatsappChat("56927214013", "Hola, quiero consultar por Casa Più."),
     reserveLabel: "Escribir por WhatsApp",
     reserveExternal: true,
@@ -105,6 +105,8 @@ const socialLinks = [
     id: "instagram-restaurant",
     name: "Instagram",
     label: "Instagram de Restaurant Più Pizzas",
+    place: "Restaurant",
+    handle: "@piupizzas.cl",
     href: "https://www.instagram.com/piupizzas.cl/?hl=es",
     icon: "/logos/instagram.png",
   },
@@ -112,6 +114,8 @@ const socialLinks = [
     id: "instagram-casa",
     name: "Instagram",
     label: "Instagram de Casa Più",
+    place: "Casa Più",
+    handle: "@casapiu.cl",
     href: "https://www.instagram.com/casapiu.cl/?hl=es",
     icon: "/logos/instagram.png",
   },
@@ -119,16 +123,20 @@ const socialLinks = [
     id: "tiktok",
     name: "TikTok",
     label: "TikTok de PIÙ",
+    place: "TikTok",
+    handle: "@piupizzas.cl",
     href: "https://www.tiktok.com/@piupizzas.cl",
     icon: "/logos/tiktok.avif",
   },
 ] as const
 
 const footerNav = [
-  { href: "/#inicio", label: "Inicio" },
+  { href: "/restaurante#inicio", label: "Inicio" },
   { href: "/carta", label: "Carta" },
   { href: "/reservas", label: "Reservas" },
   { href: "/nosotros", label: "Nosotros" },
+  { href: "/legal#condiciones", label: "Condiciones de reserva" },
+  { href: "/legal#privacidad", label: "Política de privacidad" },
 ] as const
 
 export {
