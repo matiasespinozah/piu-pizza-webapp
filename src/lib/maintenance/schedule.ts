@@ -17,6 +17,7 @@ type MaintenanceDocument = {
   scheduledEndAt?: string | null
   updatedAt?: string | null
   updatedBy?: string | null
+  deployLockReleased?: boolean | null
 }
 
 type MaintenanceLocalWindow = {
@@ -114,6 +115,11 @@ function resolveMaintenanceState(raw: MaintenanceDocument = {}, now?: Date): Mai
   }
 }
 
+function applyMaintenanceDeployLock(doc: MaintenanceDocument, locked: boolean): MaintenanceDocument {
+  if (!locked || doc.deployLockReleased === true) return doc
+  return { ...doc, mode: "now", enabled: true }
+}
+
 function formatSantiagoDateTime(iso: string) {
   return new Intl.DateTimeFormat("es-CL", {
     dateStyle: "short",
@@ -123,6 +129,7 @@ function formatSantiagoDateTime(iso: string) {
 }
 
 export {
+  applyMaintenanceDeployLock,
   formatSantiagoDateTime,
   isoWindowFromLocal,
   maintenanceBranches,

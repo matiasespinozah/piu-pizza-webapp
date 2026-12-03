@@ -15,6 +15,7 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Agregado
 
+- Casa puede usar Firebase real solo con `PIU_CASA_PRODUCTION=on` en `piu-pizza-cl` y sin emulador (`casaProductionEnabled`). El sitio público sigue cerrado (`PIU_CASA_PUBLIC` no se define). App Hosting deja esa variable en `on` y `PIU_MAINTENANCE_DEPLOY_LOCK=on`: el mantenimiento arranca aunque el documento esté apagado y el propietario lo suelta desde Configuración. Durante el mantenimiento el propietario ve `/casa` y ambos paneles.
 - Documentación de importación productiva Casa en `docs/arquitectura/casa-catalogo-importacion.md`, checklist Hito 12 en `docs/hitos/hito-12-despliegue-nocturno.md` y vista previa solo lectura (`--vista-previa`, `PIU_CASA_CATALOG_PREVIEW_PRODUCTION=on`, `diffCasaCatalogImport`).
 - Importación idempotente de la carta Casa PIÙ desde `data/catalog/carta_casa_piu.json` hacia `branches/casa-piu/` (`planCasaCatalogImport`, `importCasaCatalog`, `pnpm`-style scripts `scripts/import-casa-catalog.mjs` y prueba `tests/casa-catalog-import.test.mjs`).
 - Página `/legal` con condiciones y privacidad v2.0, enlaces permanentes en los pies de Restaurant y Casa, y casillas de aceptación legal (obligatoria) y promociones (opcional, marcada por defecto) en los formularios de reserva con validación en servidor y registro en Firestore.

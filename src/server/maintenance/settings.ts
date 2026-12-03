@@ -3,8 +3,9 @@ import "server-only"
 import { connection } from "next/server"
 import { cache } from "react"
 
-import { maintenanceHostingArmed } from "@/lib/maintenance/config"
+import { maintenanceDeployLock, maintenanceHostingArmed, maintenanceLocksUntilConfigured } from "@/lib/maintenance/config"
 import {
+  applyMaintenanceDeployLock,
   isoWindowFromLocal,
   resolveMaintenanceState,
   type MaintenanceDocument,
@@ -28,8 +29,13 @@ function mergeState(doc: MaintenanceDocument, now?: Date): MaintenanceSettings {
 async function readMaintenanceDocument(): Promise<MaintenanceDocument> {
   if (!maintenanceHostingArmed() || !firebaseDataAccessEnabled()) return emptyDoc
   const snap = await getDb().collection(collections.restaurantSettings).doc(maintenanceDocId).get()
-  if (!snap.exists) return emptyDoc
-  return (snap.data() ?? {}) as MaintenanceDocument
+  if (!snap.exists) {
+    const missing = maintenanceLocksUntilConfigured()
+      ? { mode: "now" as const, enabled: true, scheduledStartAt: null, scheduledEndAt: null, updatedAt: null, updatedBy: null }
+      : emptyDoc
+    return applyMaintenanceDeployLock(missing, maintenanceDeployLock())
+  }
+  return applyMaintenanceDeployLock((snap.data() ?? {}) as MaintenanceDocument, maintenanceDeployLock())
 }
 
 const readMaintenanceSettings = cache(async (): Promise<MaintenanceSettings> => {
@@ -62,6 +68,7 @@ async function saveMaintenanceSettings(uid: string, input: MaintenanceWrite) {
     next.scheduledStartAt = null
     next.scheduledEndAt = null
     next.enabled = false
+    next.deployLockReleased = true
   } else if (input.intent === "extend") {
     const state = resolveMaintenanceState(current ?? {})
     const endMs = state.scheduledEndAt ? Date.parse(state.scheduledEndAt) : Date.now()
@@ -74,11 +81,13 @@ async function saveMaintenanceSettings(uid: string, input: MaintenanceWrite) {
     next.scheduledStartAt = null
     next.scheduledEndAt = null
     next.enabled = input.enabled
+    if (!input.enabled) next.deployLockReleased = true
   } else if (input.mode === "off") {
     next.mode = "off"
     next.scheduledStartAt = null
     next.scheduledEndAt = null
     next.enabled = false
+    next.deployLockReleased = true
   } else if (input.mode === "now") {
     next.mode = "now"
     next.scheduledStartAt = null

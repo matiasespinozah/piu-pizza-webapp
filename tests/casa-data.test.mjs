@@ -13,7 +13,7 @@ import {
 } from "@/lib/casa/locations"
 import { requireCasaBranch, requireDocumentId } from "@/lib/casa/ids"
 import { assertCasaReadyForOperations, casaBranchSnapshot, casaPendingConfiguration } from "@/lib/casa/state"
-import { assertCasaDataTarget } from "@/lib/casa/target"
+import { assertCasaAuthTarget, assertCasaDataTarget, casaProductionEnabled } from "@/lib/casa/target"
 import { parseCasaFixture } from "@/lib/casa/contracts"
 import { collections } from "@/lib/firebase/model"
 
@@ -111,7 +111,24 @@ test("sin emulador local de proyecto demo el acceso queda bloqueado", () => {
   assert.deepEqual(assertCasaDataTarget({ FIRESTORE_EMULATOR_HOST: "127.0.0.1:8080", GCLOUD_PROJECT: "demo-piu-pizza" }), {
     host: "127.0.0.1:8080",
     project: "demo-piu-pizza",
+    mode: "emulator",
   })
+  assert.equal(casaProductionEnabled({}), false)
+  assert.equal(casaProductionEnabled({ PIU_CASA_PRODUCTION: "on", GCLOUD_PROJECT: "piu-pizza-cl" }), true)
+  assert.equal(
+    casaProductionEnabled({ PIU_CASA_PRODUCTION: "on", GCLOUD_PROJECT: "piu-pizza-cl", FIRESTORE_EMULATOR_HOST: "127.0.0.1:8080" }),
+    false,
+  )
+  assert.deepEqual(assertCasaDataTarget({ PIU_CASA_PRODUCTION: "on", GCLOUD_PROJECT: "piu-pizza-cl", NODE_ENV: "production" }), {
+    host: "",
+    project: "piu-pizza-cl",
+    mode: "production",
+  })
+  assert.equal(assertCasaAuthTarget({ PIU_CASA_PRODUCTION: "on", GCLOUD_PROJECT: "piu-pizza-cl", NODE_ENV: "production", PIU_FIREBASE_DATA: "on" }).mode, "production")
+  assert.throws(
+    () => assertCasaDataTarget({ PIU_CASA_PRODUCTION: "on", GCLOUD_PROJECT: "otro" }),
+    (error) => error.code === "production-blocked",
+  )
 })
 
 test("los módulos operativos no importan Casa ni el registro, y la capa nueva no usa el modelo de Restaurant", () => {

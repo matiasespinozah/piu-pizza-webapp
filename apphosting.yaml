@@ -12,6 +12,21 @@ runConfig:
   concurrency: 80
 
 env:
+  # Mantenimiento armado en el despliegue. Si no existe restaurantSettings/maintenance,
+  # la primera solicitud deja el sitio en mantenimiento y solo entra el propietario.
+  - variable: PIU_MAINTENANCE_MODE
+    value: "on"
+  - variable: PIU_MAINTENANCE_IF_UNSET
+    value: "on"
+  # Obliga el mantenimiento en el primer despliegue aunque el documento esté apagado.
+  # El propietario lo suelta desde Configuración; eso graba deployLockReleased.
+  - variable: PIU_MAINTENANCE_DEPLOY_LOCK
+    value: "on"
+  # Casa contra Firebase real. El sitio público sigue cerrado.
+  - variable: PIU_CASA_PRODUCTION
+    value: "on"
+  # No definir PIU_CASA_PUBLIC, PIU_CASA_PREVIEW, PIU_CASA_CATALOG_FIXTURE ni PIU_CASA_SIMULATED_IDENTITY.
+  # Correo y WhatsApp de Casa siguen simulados. No crear PIU_CASA_NOTICES_CRON_SECRET hasta activar recordatorios.
   # Configuración web de Firebase. NO es secreta (la protegen las Security Rules y App Check).
   # Los secretos reales van con `secret:` (Secret Manager), nunca con prefijo NEXT_PUBLIC_.
   # El barrido de avisos usa PIU_NOTICES_CRON_SECRET. Crearlo en Secret Manager antes de

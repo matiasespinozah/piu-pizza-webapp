@@ -4,7 +4,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { fileURLToPath } from "node:url"
 
-import { maintenanceHostingArmed } from "../src/lib/maintenance/config.ts"
+import { maintenanceHostingArmed, maintenanceLocksUntilConfigured } from "../src/lib/maintenance/config.ts"
 import {
   isMaintenanceCronApi,
   isMaintenanceExemptApi,
@@ -13,7 +13,7 @@ import {
   isMaintenanceLoginPath,
 } from "../src/lib/maintenance/paths.ts"
 import { maintenanceDocumentHtml } from "../src/lib/maintenance/document.ts"
-import { resolveMaintenanceState } from "../src/lib/maintenance/schedule.ts"
+import { applyMaintenanceDeployLock, resolveMaintenanceState } from "../src/lib/maintenance/schedule.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 
@@ -35,6 +35,12 @@ test("el mantenimiento del hosting nace apagado sin PIU_MAINTENANCE_MODE", () =>
   assert.equal(maintenanceHostingArmed({}), false)
   assert.equal(maintenanceHostingArmed({ PIU_MAINTENANCE_MODE: "off" }), false)
   assert.equal(maintenanceHostingArmed({ PIU_MAINTENANCE_MODE: "on" }), true)
+  assert.equal(maintenanceLocksUntilConfigured({ PIU_MAINTENANCE_MODE: "on", PIU_MAINTENANCE_IF_UNSET: "on" }), true)
+  assert.equal(maintenanceLocksUntilConfigured({ PIU_MAINTENANCE_MODE: "on" }), false)
+  const forced = applyMaintenanceDeployLock({ mode: "off", enabled: false }, true)
+  assert.equal(resolveMaintenanceState(forced).live, true)
+  const released = applyMaintenanceDeployLock({ mode: "off", enabled: false, deployLockReleased: true }, true)
+  assert.equal(resolveMaintenanceState(released).live, false)
 })
 
 test("login, crons y la pantalla pública siguen exentos", () => {

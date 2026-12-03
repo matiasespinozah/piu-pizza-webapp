@@ -2,7 +2,10 @@ import type { ReactNode } from "react"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { casaPreviewEnabled } from "@/lib/casa/preview"
+import { casaProductionEnabled } from "@/lib/casa/target"
+import { casaPreviewEnabled, casaPublicSiteEnabled } from "@/lib/casa/preview"
+import { maintenanceOwnerSession } from "@/server/maintenance/access"
+import { isMaintenanceActive } from "@/server/maintenance/settings"
 
 import "./casa.css"
 
@@ -12,7 +15,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default function CasaLayout({ children }: { children: ReactNode }) {
-  if (!casaPreviewEnabled()) notFound()
-  return children
+export default async function CasaLayout({ children }: { children: ReactNode }) {
+  if (casaPreviewEnabled() || casaPublicSiteEnabled()) return children
+  if (casaProductionEnabled() && (await isMaintenanceActive()) && (await maintenanceOwnerSession())) return children
+  notFound()
 }

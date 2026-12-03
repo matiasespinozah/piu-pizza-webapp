@@ -71,6 +71,7 @@ test("el sitio público no importa Firebase ni el servidor", () => {
       path.endsWith("src/components/features/layout/public-site-footer.tsx") ||
       path.endsWith("src/components/features/reservations/reservation-header.tsx")
     const maintenanceGate = path.endsWith("src/components/features/layout/site-access.tsx")
+    const casaOwnerDuringMaintenance = path.endsWith("src/app/casa/layout.tsx")
     if (/from ["']firebase-admin/.test(source)) offenders.push(path)
     if (/from ["'](firebase(?:\/[^"']*)?|@\/lib\/firebase)/.test(source) && !loginForm && !casaLoginForm && !joinForm) offenders.push(path)
     if (
@@ -83,7 +84,8 @@ test("el sitio público no importa Firebase ni el servidor", () => {
       !cartaVisitApi &&
       !casaPreviewApi &&
       !publicHours &&
-      !maintenanceGate
+      !maintenanceGate &&
+      !casaOwnerDuringMaintenance
     ) {
       offenders.push(path)
     }

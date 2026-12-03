@@ -9,4 +9,9 @@ function casaPreviewEnabled(env: Record<string, string | undefined> = process.en
   return env.PIU_CASA_PREVIEW === "on"
 }
 
-export { casaPreviewEnabled }
+/** El sitio público de Casa no se abre con la bandera de datos. Hace falta otra, que no está puesta. */
+function casaPublicSiteEnabled(env: Record<string, string | undefined> = process.env) {
+  return env.PIU_CASA_PUBLIC === "on" && env.PIU_CASA_PRODUCTION === "on" && env.NODE_ENV === "production"
+}
+
+export { casaPreviewEnabled, casaPublicSiteEnabled }
