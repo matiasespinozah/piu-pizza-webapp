@@ -9,6 +9,10 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ## [Sin publicar]
 
+### Cambiado
+
+- En `/carta` se quitan las luces laterales y el margen que empujaba las categorías. Las luces de arriba se mantienen y, al hacer scroll, se retiran con un fundido. Las categorías vuelven a ocupar el ancho del móvil.
+
 ### Agregado
 
 - Google Analytics 4 (la propiedad de Firebase Analytics, ID `G-2XJXG2E0WJ`), cargado con `gtag.js` al terminar de cargar la página y solo en producción. Mide páginas vistas en tiempo real (también al navegar sin recargar), fichas de producto abiertas, categorías, búsquedas en la carta, cada paso del formulario de reservas, solicitudes enviadas (día, hora, personas, zona y anticipación, sin datos del cliente), errores de reserva por código, clics a WhatsApp, mapa, redes y «Mi reserva», y para mantención las métricas de rendimiento reales (LCP, CLS, INP, FCP, TTFB) y los errores de JavaScript del navegador. No se mide `/admin`, `/api` ni `/reservas/estado` (su dirección lleva un código secreto): ahí se activa el interruptor `ga-disable` de Google, que apaga incluso lo automático. Nunca se envía la URL de un enlace de WhatsApp. El consentimiento es medición básica sin publicidad; edad y género quedan apagados (`googleSignals`). Hay pasos que se hacen una sola vez en la consola de Google Analytics, listados en `docs/arquitectura/analitica.md`. Nuevos: `src/lib/analytics/`, `Analytics` en el layout, `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` en `apphosting.yaml`, y el CSP en reporte permite los dominios de Google Analytics.

@@ -20,30 +20,6 @@
   box-shadow: var(--shadow-tactile);
 }
 
-/* Margen extra para las guirnaldas laterales: las luces nunca tocan los productos. */
-.carta-navidad-theme main [data-slot="container"] {
-  padding-inline: 2.35rem;
-}
-
-@media (max-width: 1023px) {
-  .carta-navidad-theme .carta-category-row {
-    scroll-padding-inline: 0.5rem 2.5rem;
-    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 2.75rem), transparent 100%);
-  }
-}
-
-@media (min-width: 640px) {
-  .carta-navidad-theme main [data-slot="container"] {
-    padding-inline: 2.75rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .carta-navidad-theme main [data-slot="container"] {
-    padding-inline: 3.25rem;
-  }
-}
-
 .carta-navidad-header {
   background-color: var(--brand-cream);
   background-image: radial-gradient(circle, var(--carta-nav-dot) 1px, transparent 1px);
@@ -56,21 +32,32 @@
   color: var(--carta-nav-gold);
 }
 
-/* Luces C9 colgando bajo el header (solo temporada). */
+/* Luces C9 colgando bajo el header. Al hacer scroll se retiran con un fundido, sin corte. */
 .carta-festive-hang {
   background: linear-gradient(
     to bottom,
     color-mix(in srgb, var(--brand-olive) 92%, transparent) 0%,
     transparent 100%
   );
-  transition: opacity 0.2s ease, visibility 0.2s ease;
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear;
 }
 
 .carta-navidad-theme[data-lights-collapsed] .carta-festive-hang,
 .carta-navidad-theme[data-menu-docked] .carta-festive-hang {
   opacity: 0;
+  transform: translateY(-0.75rem);
   visibility: hidden;
   pointer-events: none;
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.7s;
 }
 
 /* /carta en móvil: mismo header oliva que en escritorio. */
@@ -174,10 +161,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .carta-festive-hang,
   .carta-c9,
   .carta-c9 .carta-c9-shade,
   .carta-c9 .carta-c9-glow {
     animation: none;
+    transition: none;
   }
 }
 
