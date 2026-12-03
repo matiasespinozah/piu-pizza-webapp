@@ -3,7 +3,6 @@
 import * as React from "react"
 
 import { CartaFestiveLights } from "@/components/features/menu/carta-festive-lights"
-import { CartaSideGarlands } from "@/components/features/menu/carta-side-garlands"
 import { CartaSnowfall } from "@/components/features/menu/carta-snowfall"
 import { CartaVisitMeter } from "@/components/features/menu/carta-visit"
 import { MenuExplorer } from "@/components/features/menu/menu-explorer"
@@ -61,7 +60,6 @@ function CartaMainPanel({
 
   return (
     <div className="relative z-10 overflow-x-clip">
-      {seasonal ? <CartaSideGarlands /> : null}
       <main
         className={
           seasonal
