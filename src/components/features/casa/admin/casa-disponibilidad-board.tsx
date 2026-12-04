@@ -1,9 +1,11 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
+import { QuotaLegend } from "@/components/features/admin/quota-board"
+import { CasaAvailabilityRefresh } from "@/components/features/casa/admin/casa-availability-refresh"
 import { Button } from "@/components/ui/button"
 import { Heading } from "@/components/ui/typography"
 import { loadCasaDesk, type CasaGraph, type CasaReservationItem } from "@/components/features/casa/admin/casa-desk-client"
@@ -26,22 +28,21 @@ function CasaDisponibilidadBoard({ today, date, zone }: { today: string; date: s
   const [error, setError] = useState("")
   const [ready, setReady] = useState(false)
 
-  useEffect(() => {
-    let gone = false
+  const refresh = useCallback(() => {
     Promise.all([loadCasaDesk("availability"), loadCasaDesk("reservations").catch(() => null)])
       .then(([operations, reservations]) => {
-        if (gone) return
         setGraph(operations.operations?.graph ?? null)
         setItems(reservations?.items ?? [])
         setReady(true)
       })
       .catch((caught: unknown) => {
-        if (!gone) setError(caught instanceof Error ? caught.message : "No se pudo cargar.")
+        setError(caught instanceof Error ? caught.message : "No se pudo cargar.")
       })
-    return () => {
-      gone = true
-    }
   }, [])
+
+  useEffect(() => {
+    refresh()
+  }, [refresh])
 
   const chosen = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : today
   const weekday = days[new Date(`${chosen}T12:00:00`).getDay()] ?? "mon"
@@ -58,7 +59,7 @@ function CasaDisponibilidadBoard({ today, date, zone }: { today: string; date: s
         <div className="min-w-0">
           <Heading as="h1" size="h3">Disponibilidad de reservas</Heading>
           <p className="text-sm text-olive-muted">
-            Cada media hora: cuántas personas siguen libres y cuántas llegan. Una reserva confirmada ocupa a su grupo durante la duración. Las pendientes se ven en las que llegan y ocupan lugar al confirmar.
+            Cada media hora: cuántas personas siguen libres y cuántas llegan. Una reserva confirmada ocupa a su grupo durante la duración. Las pendientes se ven en las que llegan y ocupan lugar al confirmar. Se actualiza sola mientras esta página está abierta.
           </p>
         </div>
         <Link href="/casa-admin/reservas" className="inline-flex h-11 items-center self-start text-sm font-semibold text-terracotta sm:shrink-0">
@@ -125,11 +126,10 @@ function CasaDisponibilidadBoard({ today, date, zone }: { today: string; date: s
               </section>
             ))}
           </div>
-          <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-olive-strong">
-            <li className="inline-flex min-h-11 items-center gap-1.5"><span className="size-2.5 rounded-full bg-status-good-solid" /> Hay lugar</li>
-            <li className="inline-flex min-h-11 items-center gap-1.5"><span className="size-2.5 rounded-full bg-status-waiting-solid" /> Menos de 5 personas</li>
-            <li className="inline-flex min-h-11 items-center gap-1.5"><span className="size-2.5 rounded-full bg-status-closed" /> Sin lugar</li>
-          </ul>
+          <CasaAvailabilityRefresh onTick={refresh} />
+          <div className="mt-4">
+            <QuotaLegend />
+          </div>
         </section>
       )}
     </div>

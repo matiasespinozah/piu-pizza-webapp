@@ -115,7 +115,7 @@ function ReservationListCard({
             </span>
             <span className="inline-flex items-center gap-1">
               <MapPin aria-hidden className="size-3.5 text-olive-muted" />
-              {zoneConfig(item.preferredZone).label}
+              {item.zoneLabel ?? zoneConfig(item.preferredZone).label}
             </span>
             <span className="font-label text-xs text-olive-muted">{item.referenceCode}</span>
           </span>

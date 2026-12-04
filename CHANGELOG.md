@@ -20,6 +20,7 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Corregido
 
+- El administrador de Casa repite el diseño y las acciones de Reservas de Restaurant: recepción, filtros, historial, ficha con mesa e historial, cupos con actualización automática y tarjetas con confirmación rápida. Los datos siguen aislados en Casa.
 - Reservas, disponibilidad, carta, configuración y personal de Casa quedan con el mismo diseño que Restaurant y siguen guardando solo datos de Casa. El formulario de un producto se abre con sus datos, sin reiniciarse en un efecto.
 - La carta y el acceso de Casa en producción se resuelven dentro de una espera de solicitud. El build de App Hosting ya no prerenderiza Firebase en `/casa` ni en `/casa/carta`.
 - Con el candado de esta noche, la primera respuesta del sitio es la pantalla de mantenimiento con ambos WhatsApp. La página pública deja de viajar como respaldo mientras se confirma el acceso.

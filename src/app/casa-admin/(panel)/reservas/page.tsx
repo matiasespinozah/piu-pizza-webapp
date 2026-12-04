@@ -23,6 +23,7 @@ export default async function CasaReservasPage({ searchParams }: { searchParams:
     q: one(params.q),
     month: one(params.month),
     id: one(params.id),
+    serviceDate: one(params.serviceDate),
   }
   return <CasaReservasBoard today={santiagoParts(new Date()).iso} query={query} />
 }
