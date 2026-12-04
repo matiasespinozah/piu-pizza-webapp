@@ -118,6 +118,22 @@ const casaCapacityPolicySchema = z
     if (onlineCovers + walkInCovers > operationalCovers) context.addIssue({ code: "custom", message: "capacity" })
   })
 
+const casaPublicNoticeSchema = z
+  .object({
+    enabled: z.boolean(),
+    text: z.string().max(2000),
+  })
+  .strict()
+
+const casaPublicNoticesSchema = z
+  .object({
+    full: casaPublicNoticeSchema,
+    paused: casaPublicNoticeSchema,
+    closedDay: casaPublicNoticeSchema,
+    venueClosed: casaPublicNoticeSchema,
+  })
+  .strict()
+
 const casaOperationsSettingsSchema = z
   .object({
     ...fixture,
@@ -129,6 +145,7 @@ const casaOperationsSettingsSchema = z
     week: casaWeekSchema.nullable(),
     policies: casaPoliciesSchema,
     capacity: casaCapacityPolicySchema,
+    notices: casaPublicNoticesSchema.optional(),
     createdAt: stamp,
     updatedAt: stamp,
   })

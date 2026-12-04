@@ -7,8 +7,9 @@ import { inMemoryPersistence, sendEmailVerification, setPersistence, signInWithE
 import { Button } from "@/components/ui/button"
 import { FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { EmulatorLoginHint } from "@/components/features/admin/emulator-login-hint"
 import { getClientAuth } from "@/lib/firebase/client-auth"
-import { homeForRole } from "@/lib/auth/permissions"
+import { loginLandingForRole } from "@/lib/auth/permissions"
 import { adminRequestHeader, adminRequestValue } from "@/lib/auth/session-policy"
 
 type LoginMessage = {
@@ -89,7 +90,11 @@ function LoginForm() {
 
       const body: unknown = await response.json().catch(() => null)
       const role = typeof body === "object" && body !== null && "role" in body ? body.role : null
-      const next = role === "superadmin" || role === "admin" || role === "mesero" ? homeForRole(role) : "/admin"
+      const redirectFromServer =
+        typeof body === "object" && body !== null && "redirect" in body && typeof body.redirect === "string" ? body.redirect : null
+      const next =
+        redirectFromServer ??
+        (role === "superadmin" || role === "admin" || role === "mesero" ? loginLandingForRole(role) : "/admin")
       window.location.assign(next)
     } catch (caught) {
       const code = typeof caught === "object" && caught && "code" in caught ? String(caught.code) : ""
@@ -151,6 +156,7 @@ function LoginForm() {
         </div>
       </div>
 
+      <EmulatorLoginHint />
       <FieldError id="admin-login-error">{error || null}</FieldError>
 
       <Button type="submit" className="w-full" loading={pending}>

@@ -1,6 +1,6 @@
 import { Container, Section } from "@/components/ui/layout"
 import { Heading, Text } from "@/components/ui/typography"
-import { CasaFooter } from "@/components/casa/casa-footer"
+import { PublicSiteFooter } from "@/components/features/layout/public-site-footer"
 import { CasaHeader } from "@/components/casa/casa-header"
 
 function CasaClosed({
@@ -26,7 +26,7 @@ function CasaClosed({
           </Container>
         </Section>
       </main>
-      <CasaFooter />
+      <PublicSiteFooter />
     </div>
   )
 }

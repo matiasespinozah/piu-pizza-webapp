@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 
-import { CasaFooter } from "@/components/casa/casa-footer"
 import { CasaHeader } from "@/components/casa/casa-header"
 import { Button } from "@/components/ui/button"
 import { Container, Section } from "@/components/ui/layout"
@@ -91,7 +90,6 @@ function CasaReservationStatusLive() {
           </Container>
         </Section>
       </main>
-      <CasaFooter />
     </div>
   )
 }

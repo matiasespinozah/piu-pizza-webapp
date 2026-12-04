@@ -15,7 +15,11 @@ import {
   updateCasaMembership,
 } from "@/server/casa/authorization/service"
 import { acceptCasaInvitation, createCasaInvitation, revokeCasaInvitationDocument } from "@/server/casa/authorization/invitations"
+import { getAuth } from "firebase-admin/auth"
+
 import { liveStaffSession } from "@/server/auth/live-session"
+import { getAdminApp } from "@/server/firebase/admin"
+import { assertFirebaseDataEnabled } from "@/server/firebase/guard"
 import { getDb } from "@/server/firebase/firestore"
 
 async function restaurantRoleOf(uid: string) {
@@ -53,8 +57,14 @@ async function readCasaStaffBoard(actor: unknown) {
     Promise.all(
       members.docs.map(async (item) => {
         const data = item.data()
+        const account = await getAuth(getAdminApp())
+          .getUser(item.id)
+          .catch(() => null)
         return {
           uid: item.id,
+          name: account?.displayName?.trim() || "",
+          email: account?.email ?? "",
+          emailVerified: account?.emailVerified === true,
           template: String(data.template ?? ""),
           status: String(data.status ?? ""),
           revision: typeof data.revision === "number" ? data.revision : 0,
@@ -73,12 +83,14 @@ async function readCasaStaffBoard(actor: unknown) {
     members: memberCards,
     invitations: invitations.docs.map((item) => {
       const data = item.data()
+      const usedAt = typeof data.usedAt === "string" ? data.usedAt : undefined
       return {
         id: item.id,
         email: String(data.email ?? ""),
         template: String(data.template ?? ""),
         status: String(data.status ?? ""),
         expiresAt: String(data.expiresAt ?? ""),
+        usedAt,
       }
     }),
     audit: audit.docs.map((item) => {

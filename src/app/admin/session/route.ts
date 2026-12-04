@@ -3,7 +3,10 @@ import { NextResponse } from "next/server"
 
 import { requestIsTrusted } from "@/lib/auth/session-policy"
 import { StaffAccessError } from "@/server/auth/authorization"
-import { clearStaffSession, createStaffSession } from "@/server/auth/session"
+import { loginLandingForRole } from "@/lib/auth/permissions"
+import { createStaffSession } from "@/server/auth/session"
+import { clearTeamSessions } from "@/server/auth/team-sessions"
+import { linkCasaSessionFromStaff } from "@/server/casa/authorization/session"
 import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
 
 const tokenBody = z.object({ idToken: z.string().min(20).max(8192) }).strict()
@@ -38,7 +41,17 @@ export async function POST(request: Request) {
 
   try {
     const session = await createStaffSession(parsed.data.idToken)
-    return NextResponse.json({ ok: true, role: session.role }, { headers: { "Cache-Control": "no-store" } })
+    if (session.role === "superadmin") {
+      try {
+        await linkCasaSessionFromStaff()
+      } catch {
+        // Casa no disponible: Restaurant sigue abierto.
+      }
+    }
+    return NextResponse.json(
+      { ok: true, role: session.role, redirect: loginLandingForRole(session.role) },
+      { headers: { "Cache-Control": "no-store" } },
+    )
   } catch (error) {
     if (error instanceof StaffAccessError && error.code === "pending") {
       return NextResponse.json(
@@ -54,6 +67,6 @@ export async function DELETE(request: Request) {
   const blocked = await blockUnlessMaintenanceOwner(request)
   if (blocked) return blocked
   if (!trusted(request)) return denied(403)
-  await clearStaffSession()
+  await clearTeamSessions()
   return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } })
 }

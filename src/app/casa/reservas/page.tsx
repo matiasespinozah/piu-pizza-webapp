@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { CasaReservationLive } from "@/components/casa/casa-reservation-live"
 import { CasaReservationPreview } from "@/components/casa/casa-reservation-preview"
 import { CasaClosed } from "@/components/casa/casa-closed"
+import { CasaFooter } from "@/components/casa/casa-footer"
 import { casaReservationEmulatorEnabled, casaReservationPreviewEnabled, casaReservationPreviewSlots } from "@/lib/casa/reservation-preview"
 
 export const metadata: Metadata = {
@@ -11,7 +12,14 @@ export const metadata: Metadata = {
 }
 
 export default function CasaReservasPage() {
-  if (casaReservationEmulatorEnabled()) return <CasaReservationLive />
+  if (casaReservationEmulatorEnabled()) {
+    return (
+      <>
+        <CasaReservationLive />
+        <CasaFooter />
+      </>
+    )
+  }
   if (!casaReservationPreviewEnabled()) {
     return (
       <CasaClosed
@@ -21,5 +29,10 @@ export default function CasaReservasPage() {
       />
     )
   }
-  return <CasaReservationPreview slots={casaReservationPreviewSlots()} />
+  return (
+    <>
+      <CasaReservationPreview slots={casaReservationPreviewSlots()} />
+      <CasaFooter />
+    </>
+  )
 }

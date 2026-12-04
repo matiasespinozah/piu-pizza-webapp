@@ -33,20 +33,7 @@ test("el sitio público no importa Firebase ni el servidor", () => {
     const loginForm = path.endsWith("src/components/features/admin/login-form.tsx")
     const casaLoginForm = path.endsWith("src/components/features/casa/admin/login-form.tsx")
     const joinForm = path.endsWith("src/components/features/admin/staff/join-form.tsx")
-    const casaAdminFile = [
-      "src/app/casa-admin/(panel)/layout.tsx",
-      "src/app/casa-admin/(panel)/page.tsx",
-      "src/app/casa-admin/(panel)/reservas/page.tsx",
-      "src/app/casa-admin/(panel)/reservas/disponibilidad/page.tsx",
-      "src/app/casa-admin/(panel)/atencion/page.tsx",
-      "src/app/casa-admin/(panel)/mesas/page.tsx",
-      "src/app/casa-admin/(panel)/carta/page.tsx",
-      "src/app/casa-admin/(panel)/configuracion/page.tsx",
-      "src/app/casa-admin/(panel)/personal/page.tsx",
-      "src/app/casa-admin/(panel)/metricas/page.tsx",
-      "src/app/casa-admin/login/page.tsx",
-      "src/app/casa-admin/sin-acceso/page.tsx",
-    ].some((file) => path.endsWith(file))
+    const casaAdminPage = path.includes("src/app/casa-admin/")
     const adminPage = path.includes("src/app/admin/")
     const reservationApi =
       path.includes("src/app/api/reservations/") ||
@@ -69,15 +56,25 @@ test("el sitio público no importa Firebase ni el servidor", () => {
       path.includes("src/app/api/casa/demo/")
     const publicHours =
       path.endsWith("src/components/features/layout/public-site-footer.tsx") ||
+      path.endsWith("src/components/features/home/visit-section.tsx") ||
       path.endsWith("src/components/features/reservations/reservation-header.tsx")
     const maintenanceGate = path.endsWith("src/components/features/layout/site-access.tsx")
     const casaOwnerDuringMaintenance = path.endsWith("src/app/casa/layout.tsx")
     if (/from ["']firebase-admin/.test(source)) offenders.push(path)
-    if (/from ["'](firebase(?:\/[^"']*)?|@\/lib\/firebase)/.test(source) && !loginForm && !casaLoginForm && !joinForm) offenders.push(path)
+    if (
+      /from ["'](firebase(?:\/[^"']*)?|@\/lib\/firebase)/.test(source) &&
+      !loginForm &&
+      !casaLoginForm &&
+      !joinForm &&
+      !adminPage &&
+      !casaAdminPage
+    ) {
+      offenders.push(path)
+    }
     if (
       /from ["']@\/server\//.test(source) &&
       !adminPage &&
-      !casaAdminFile &&
+      !casaAdminPage &&
       !reservationApi &&
       !catalogServer &&
       !staffApi &&

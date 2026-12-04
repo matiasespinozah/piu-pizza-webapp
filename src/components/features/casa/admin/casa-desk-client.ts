@@ -1,4 +1,5 @@
 import { casaRequestHeader, casaRequestValue } from "@/lib/casa/session-policy"
+import type { PublicNotices } from "@/lib/reservations/operations"
 
 type DeskBody = {
   ok?: boolean
@@ -23,6 +24,9 @@ type CasaReservationItem = {
   proposedDate: string
   proposedTime: string
   createdAt?: string
+  revision?: number
+  internalNotes?: string
+  events?: { type: string; at: string }[]
 }
 
 type CasaDay = {
@@ -48,6 +52,7 @@ type CasaGraph = {
       slotMinutes: number | null
     }
     capacity: { operationalCovers: number | null; onlineCovers: number | null; walkInCovers: number | null }
+    notices?: PublicNotices
   } | null
 }
 

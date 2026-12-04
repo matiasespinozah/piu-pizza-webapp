@@ -12,8 +12,7 @@ import { readStaffSession } from "@/server/auth/session"
 import { readCasaSession } from "@/server/casa/authorization/session"
 
 /**
- * El panel solo abre con `piu_casa_session` del propietario.
- * `piu_session` se lee para el selector y no otorga permisos de Casa ni se reescribe.
+ * El panel abre con `piu_casa_session`. La cookie de Casa se crea en route handlers de sesión, no al renderizar páginas.
  */
 const readCasaPanel = cache(async () => {
   try {
@@ -52,7 +51,11 @@ const readCasaPanel = cache(async () => {
 async function requireCasaPanel() {
   const panel = await readCasaPanel()
   if (panel.state === "closed") notFound()
-  if (panel.state === "anonymous") redirect("/casa-admin/login")
+  if (panel.state === "anonymous") {
+    const staff = await readStaffSession()
+    if (staff?.role === "superadmin") redirect("/admin/casa/session/bootstrap")
+    redirect("/admin/login")
+  }
   if (panel.state === "denied") redirect("/casa-admin/sin-acceso")
   return panel
 }

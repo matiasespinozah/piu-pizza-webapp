@@ -9,7 +9,6 @@ import { VisitMeter } from "@/components/features/metrics/visit-meter"
 import { RestaurantJsonLd } from "@/components/features/seo/restaurant-json-ld"
 import { SiteHeader } from "@/components/features/site-header"
 import { getChefSuggestions } from "@/server/dal/catalog"
-import { hoursLines } from "@/lib/reservations/schedule"
 import { getPublicWeek } from "@/server/reservations/public-hours"
 
 async function PublicHomePage() {
@@ -27,7 +26,7 @@ async function PublicHomePage() {
           <ChefSuggestions suggestions={suggestions} />
           <EssenceSection />
           <ReserveSection />
-          <VisitSection hours={hoursLines(week)} />
+          <VisitSection />
         </main>
         <PublicSiteFooter />
       </div>

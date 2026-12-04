@@ -5,6 +5,7 @@ import Link from "next/link"
 import { ArrowLeft, CalendarDays, Contact, History, MessageSquareText, Phone, Table2, Zap } from "lucide-react"
 
 import { DetailFact, DetailSection, ReservationHistory } from "@/components/features/admin/reservations/reservation-admin-ui"
+import { casaActionLabel, casaEventsToHistory } from "@/lib/casa/admin/reservation-events"
 import { ReservationStatusBadge } from "@/components/features/reservations/reservation-status-badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"

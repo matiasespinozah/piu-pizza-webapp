@@ -91,7 +91,7 @@ function NotificationBell({
   const [notices, setNotices] = useState<Notice[]>([])
   const [unread, setUnread] = useState(0)
   const [banner, setBanner] = useState<Notice | null>(null)
-  const [sound, setSound] = useState(() => window.localStorage.getItem(soundKey) !== "0")
+  const [sound, setSound] = useState(true)
   const primed = useRef(false)
   const hideBanner = useRef<number | null>(null)
 

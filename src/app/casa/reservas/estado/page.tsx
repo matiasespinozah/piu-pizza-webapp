@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 
 import { CasaReservationStatusLive } from "@/components/casa/casa-reservation-status-live"
 import { CasaClosed } from "@/components/casa/casa-closed"
+import { CasaFooter } from "@/components/casa/casa-footer"
 import { casaReservationEmulatorEnabled } from "@/lib/casa/reservation-preview"
 
 export const metadata: Metadata = {
@@ -10,7 +11,14 @@ export const metadata: Metadata = {
 }
 
 export default function CasaReservationStatusPage() {
-  if (casaReservationEmulatorEnabled()) return <CasaReservationStatusLive />
+  if (casaReservationEmulatorEnabled()) {
+    return (
+      <>
+        <CasaReservationStatusLive />
+        <CasaFooter />
+      </>
+    )
+  }
   return (
     <CasaClosed
       page="reservas"

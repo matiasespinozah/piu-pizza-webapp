@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 
 import { casaSectionsFor } from "@/lib/casa/admin-nav"
+import { casaActionLabel, casaEventsToHistory } from "@/lib/casa/admin/reservation-events"
 import { getCasaEffectivePermissions } from "@/lib/casa/membership"
 import { permissionsForTemplate } from "@/lib/casa/permissions"
 

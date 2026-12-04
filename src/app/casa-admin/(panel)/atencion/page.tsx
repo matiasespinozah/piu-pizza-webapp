@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { CasaOps } from "@/components/features/casa/admin/casa-ops"
+import { CasaServiceBoard } from "@/components/features/casa/admin/casa-service-board"
 import { santiagoParts } from "@/lib/casa/time"
 import { requireCasaSection } from "@/server/casa/authorization/panel"
 
@@ -8,7 +8,13 @@ export const instant = false
 
 export const metadata: Metadata = { title: "Atención" }
 
-export default async function CasaAtencionPage() {
+function one(value: string | string[] | undefined) {
+  return typeof value === "string" ? value : undefined
+}
+
+export default async function CasaAtencionPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireCasaSection("atencion")
-  return <CasaOps mode="atencion" today={santiagoParts(new Date()).iso} />
+  const params = await searchParams
+  const today = santiagoParts(new Date()).iso
+  return <CasaServiceBoard today={today} selectedId={one(params.id)} />
 }

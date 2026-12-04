@@ -3,6 +3,14 @@ import { casaClosed, casaFailed, casaJson, casaTrusted } from "@/server/casa/aut
 import { readCasaSession } from "@/server/casa/authorization/session"
 import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
 
+function casaInviteLink(request: Request, token: string) {
+  const forwarded = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ?? ""
+  const host = forwarded || request.headers.get("host") || ""
+  const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || "http"
+  if (!/^[A-Za-z0-9.-]+(?::\d{1,5})?$/.test(host) || (proto !== "https" && proto !== "http")) return null
+  return `${proto}://${host}/casa-admin/login?invite=${encodeURIComponent(token)}`
+}
+
 export async function GET(request: Request) {
   const blocked = await blockUnlessMaintenanceOwner(request)
   if (blocked) return blocked
@@ -30,6 +38,10 @@ export async function POST(request: Request) {
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
     if (!body) return casaJson({ ok: false }, 400)
     const result = await runCasaStaff(identity, body)
+    if (body.action === "invite" && result && typeof result === "object" && "token" in result && typeof result.token === "string") {
+      const link = casaInviteLink(request, result.token)
+      return casaJson({ ok: true, result: { ...result, link } })
+    }
     return casaJson({ ok: true, result })
   } catch (error) {
     return casaFailed(error)

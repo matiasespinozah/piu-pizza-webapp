@@ -38,5 +38,10 @@ function homeForRole(role: StaffRole) {
   return role === "mesero" ? "/admin/atencion" : "/admin"
 }
 
-export { adminNav, adminSections, canViewSection, homeForRole, roleLabel }
+function loginLandingForRole(role: StaffRole) {
+  if (role === "superadmin") return "/admin/establecimientos"
+  return homeForRole(role)
+}
+
+export { adminNav, adminSections, canViewSection, homeForRole, loginLandingForRole, roleLabel }
 export type { AdminSection, GateSection }

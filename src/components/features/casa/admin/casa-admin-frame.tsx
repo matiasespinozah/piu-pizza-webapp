@@ -12,6 +12,7 @@ import {
   HomeIcon,
   SettingsIcon,
   UserRoundIcon,
+  UtensilsCrossedIcon,
   type LucideIcon,
 } from "lucide-react"
 
@@ -22,6 +23,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/compon
 import { Logo } from "@/components/ui/logo"
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import type { CasaAdminNavItem, CasaAdminSection } from "@/lib/casa/admin-nav"
+import { adminRequestHeader, adminRequestValue } from "@/lib/auth/session-policy"
 import { casaRequestHeader, casaRequestValue } from "@/lib/casa/session-policy"
 import { cn } from "cn"
 
@@ -33,7 +35,7 @@ const sectionIcon: Record<CasaAdminSection, LucideIcon> = {
   inicio: HomeIcon,
   reservas: CalendarDaysIcon,
   atencion: ClipboardListIcon,
-  mesas: HomeIcon,
+  mesas: UtensilsCrossedIcon,
   disponibilidad: CalendarRangeIcon,
   carta: BookOpenIcon,
   configuracion: SettingsIcon,
@@ -45,26 +47,36 @@ type CasaAdminFrameProps = {
   email: string
   roleLabel: string
   sections: readonly CasaAdminNavItem[]
-  restaurantAuthorized: boolean
-  restaurantOpen: boolean
   children: ReactNode
 }
 
-function CasaAdminFrame({ email, roleLabel, sections, restaurantAuthorized, restaurantOpen, children }: CasaAdminFrameProps) {
+type CasaNavItem = CasaAdminNavItem & { exact?: boolean; icon?: LucideIcon }
+
+function casaSidebarItems(items: readonly CasaAdminNavItem[]): CasaNavItem[] {
+  const disponibilidad = items.find((item) => item.section === "disponibilidad")
+  const visible = items.filter((item) => item.section !== "disponibilidad")
+  return visible.flatMap((item) => {
+    if (item.section !== "reservas") return [item]
+    const group: CasaNavItem[] = [{ ...item, exact: true }]
+    if (disponibilidad) group.push({ ...disponibilidad, exact: true, icon: CalendarRangeIcon })
+    return group
+  })
+}
+
+function CasaAdminFrame({ email, roleLabel, sections, children }: CasaAdminFrameProps) {
   const pathname = usePathname()
-  const sideItems = sections.filter((item) => item.section !== "atencion" && item.section !== "mesas" && item.section !== "metricas")
+  const sideItems = casaSidebarItems(sections.filter((item) => item.section !== "atencion" && item.section !== "mesas" && item.section !== "metricas"))
   const barItems = sideItems.filter((item) => item.section !== "personal" && item.section !== "disponibilidad")
   const who = email || "Cuenta del equipo"
 
   return (
     <div className="min-h-svh bg-background text-foreground">
-      <VenueBanner venue="Casa PIÙ" />
+      <VenueBanner venue="Casa PIÙ" showChangeLocal />
       <div className="lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
         <aside className="sticky top-8 hidden h-[calc(100svh-2rem)] flex-col bg-olive text-cream lg:flex">
           <Brand />
-          <VenueSwitch tone="sidebar" restaurantAuthorized={restaurantAuthorized} restaurantOpen={restaurantOpen} />
           <CasaNav items={sideItems} pathname={pathname} />
-          <AccountMenu who={who} email={email} roleLabel={roleLabel} restaurantAuthorized={restaurantAuthorized} restaurantOpen={restaurantOpen} />
+          <AccountMenu who={who} email={email} roleLabel={roleLabel} />
         </aside>
 
         <div className="min-w-0 bg-olive lg:bg-[#f3f1e6]">
@@ -74,7 +86,7 @@ function CasaAdminFrame({ email, roleLabel, sections, restaurantAuthorized, rest
               PIÙ <span className="font-semibold text-cream/80">Admin</span>
             </p>
             <CasaBell />
-            <AccountSheet who={who} email={email} roleLabel={roleLabel} restaurantAuthorized={restaurantAuthorized} restaurantOpen={restaurantOpen} />
+            <AccountSheet who={who} email={email} roleLabel={roleLabel} />
           </header>
           <div className="sticky top-8 z-30 hidden items-center justify-end gap-3 px-8 py-3 lg:flex">
             <CasaBell />
@@ -100,7 +112,7 @@ function CasaServiceFrame({ email, roleLabel, children }: { email: string; roleL
           PIÙ <span className="font-semibold text-cream/80">Atención</span>
         </p>
         <CasaBell />
-        <AccountSheet who={who} email={email} roleLabel={roleLabel} restaurantAuthorized={false} restaurantOpen={false} />
+        <AccountSheet who={who} email={email} roleLabel={roleLabel} />
       </header>
       <main className="admin-sheet min-w-0 rounded-t-[1.75rem] px-3.5 pt-4 pb-28">{children}</main>
       <nav
@@ -128,15 +140,15 @@ function CasaBell() {
     <NotificationBell
       endpoint="/admin/casa/notices"
       requestHeaders={casaNoticeHeaders}
-      markEnabled={false}
+      markEnabled={true}
       reservationPath={(id) => `/casa-admin/reservas?id=${id}`}
     />
   )
 }
 
-function isActive(pathname: string, href: string) {
+function isActive(pathname: string, href: string, exact = false) {
   if (href === "/casa-admin") return pathname === "/casa-admin"
-  if (href === "/casa-admin/reservas" || href.endsWith("/disponibilidad")) return pathname === href
+  if (exact) return pathname === href
   return pathname === href || pathname.startsWith(`${href}/`)
 }
 
@@ -152,43 +164,12 @@ function Brand() {
   )
 }
 
-function VenueSwitch({
-  tone,
-  restaurantAuthorized,
-  restaurantOpen,
-}: {
-  tone: "sidebar" | "sheet"
-  restaurantAuthorized: boolean
-  restaurantOpen: boolean
-}) {
-  const onDark = tone === "sidebar"
-  return (
-    <div className={onDark ? "px-3 pb-3" : "px-0 pb-1"}>
-      <p className={cn("px-3 pb-2 text-xs font-semibold tracking-wide uppercase", onDark ? "text-cream/60" : "text-olive-muted")}>Establecimiento</p>
-      <p className={cn("flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold", onDark ? "bg-cream text-olive" : "bg-olive text-cream")}>Casa PIÙ</p>
-      {restaurantAuthorized && restaurantOpen ? (
-        <Link
-          href="/admin"
-          className={cn("mt-1 flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold", onDark ? "text-cream/85 hover:bg-cream/10" : "text-olive hover:bg-olive/5")}
-        >
-          Restaurant PIÙ
-        </Link>
-      ) : null}
-      {restaurantAuthorized && !restaurantOpen ? (
-        <p className={cn("mt-1 px-3 text-xs leading-5", onDark ? "text-cream/70" : "text-olive-muted")}>
-          Restaurant PIÙ está autorizado. Su sesión no se abre desde Casa.
-        </p>
-      ) : null}
-    </div>
-  )
-}
-
-function CasaNav({ items, pathname }: { items: readonly CasaAdminNavItem[]; pathname: string }) {
+function CasaNav({ items, pathname }: { items: readonly CasaNavItem[]; pathname: string }) {
   return (
     <nav aria-label="Secciones del panel" className="flex flex-1 flex-col gap-1 px-3">
       {items.map((item) => {
-        const active = isActive(pathname, item.href)
-        const Icon = sectionIcon[item.section]
+        const active = isActive(pathname, item.href, item.exact)
+        const Icon = item.icon ?? sectionIcon[item.section]
         return (
           <Link
             key={item.href}
@@ -208,7 +189,7 @@ function CasaNav({ items, pathname }: { items: readonly CasaAdminNavItem[]; path
   )
 }
 
-function BottomNav({ items, pathname }: { items: readonly CasaAdminNavItem[]; pathname: string }) {
+function BottomNav({ items, pathname }: { items: readonly CasaNavItem[]; pathname: string }) {
   if (items.length === 0) return null
   return (
     <nav
@@ -258,19 +239,7 @@ function AccountAvatar({ initials, className }: { initials: string; className?: 
   )
 }
 
-function AccountPanel({
-  who,
-  email,
-  roleLabel,
-  restaurantAuthorized,
-  restaurantOpen,
-}: {
-  who: string
-  email: string
-  roleLabel: string
-  restaurantAuthorized: boolean
-  restaurantOpen: boolean
-}) {
+function AccountPanel({ who, email, roleLabel }: { who: string; email: string; roleLabel: string }) {
   const identity = accountIdentity(who, email)
   return (
     <div className="flex flex-col gap-4">
@@ -282,7 +251,6 @@ function AccountPanel({
           <p className="text-xs font-semibold tracking-wide text-terracotta uppercase">{roleLabel}</p>
         </div>
       </div>
-      <VenueSwitch tone="sheet" restaurantAuthorized={restaurantAuthorized} restaurantOpen={restaurantOpen} />
       <LogoutButton />
       <Link href="/" className="inline-flex h-11 items-center justify-center text-sm font-semibold text-olive">
         Ver el sitio
@@ -291,19 +259,7 @@ function AccountPanel({
   )
 }
 
-function AccountMenu({
-  who,
-  email,
-  roleLabel,
-  restaurantAuthorized,
-  restaurantOpen,
-}: {
-  who: string
-  email: string
-  roleLabel: string
-  restaurantAuthorized: boolean
-  restaurantOpen: boolean
-}) {
+function AccountMenu({ who, email, roleLabel }: { who: string; email: string; roleLabel: string }) {
   const identity = accountIdentity(who, email)
   return (
     <div className="mt-auto border-t border-cream/15 p-3">
@@ -318,26 +274,14 @@ function AccountMenu({
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start" className="admin-sheet min-w-72 rounded-2xl p-4">
-          <AccountPanel who={who} email={email} roleLabel={roleLabel} restaurantAuthorized={restaurantAuthorized} restaurantOpen={restaurantOpen} />
+          <AccountPanel who={who} email={email} roleLabel={roleLabel} />
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
   )
 }
 
-function AccountSheet({
-  who,
-  email,
-  roleLabel,
-  restaurantAuthorized,
-  restaurantOpen,
-}: {
-  who: string
-  email: string
-  roleLabel: string
-  restaurantAuthorized: boolean
-  restaurantOpen: boolean
-}) {
+function AccountSheet({ who, email, roleLabel }: { who: string; email: string; roleLabel: string }) {
   const [open, setOpen] = useState(false)
   const identity = accountIdentity(who, email)
   return (
@@ -356,7 +300,7 @@ function AccountSheet({
         <SheetTitle className="font-heading text-base text-olive">Mi cuenta</SheetTitle>
         <SheetDescription className="sr-only">Nombre, correo, rol y cierre de sesión</SheetDescription>
         <div className="mt-4">
-          <AccountPanel who={who} email={email} roleLabel={roleLabel} restaurantAuthorized={restaurantAuthorized} restaurantOpen={restaurantOpen} />
+          <AccountPanel who={who} email={email} roleLabel={roleLabel} />
         </div>
       </SheetContent>
     </Sheet>
@@ -370,13 +314,13 @@ function LogoutButton() {
     if (pending) return
     setPending(true)
     try {
-      await fetch("/admin/casa/session", {
+      await fetch("/admin/session", {
         method: "DELETE",
-        headers: { [casaRequestHeader]: casaRequestValue },
+        headers: { [adminRequestHeader]: adminRequestValue },
       })
     } finally {
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- recarga completa para borrar la sesión
-      window.location.assign("/casa-admin/login")
+      window.location.assign("/admin/login")
     }
   }
 
