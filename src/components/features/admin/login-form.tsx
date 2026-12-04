@@ -7,7 +7,6 @@ import { inMemoryPersistence, sendEmailVerification, setPersistence, signInWithE
 import { Button } from "@/components/ui/button"
 import { FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { EmulatorLoginHint } from "@/components/features/admin/emulator-login-hint"
 import { getClientAuth } from "@/lib/firebase/client-auth"
 import { loginLandingForRole } from "@/lib/auth/permissions"
 import { adminRequestHeader, adminRequestValue } from "@/lib/auth/session-policy"
@@ -156,7 +155,6 @@ function LoginForm() {
         </div>
       </div>
 
-      <EmulatorLoginHint />
       <FieldError id="admin-login-error">{error || null}</FieldError>
 
       <Button type="submit" className="w-full" loading={pending}>
