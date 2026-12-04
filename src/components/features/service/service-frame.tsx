@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { ClipboardListIcon } from "lucide-react"
 
 import { NotificationBell } from "@/components/features/admin/reservations/notification-bell"
+import { VenueBanner } from "@/components/features/admin/venue-banner"
 import { Button } from "@/components/ui/button"
 import { Logo } from "@/components/ui/logo"
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
@@ -29,7 +30,8 @@ function ServiceFrame({
   const attention = pathname.startsWith("/admin/atencion")
   return (
     <div className="min-h-svh bg-olive text-foreground">
-      <header className="sticky top-0 z-40 flex h-[4.25rem] items-center gap-3 bg-olive px-4 text-cream">
+      <VenueBanner venue="PIÙ Pizzas Restaurant" />
+      <header className="sticky top-8 z-40 flex h-[4.25rem] items-center gap-3 bg-olive px-4 text-cream">
         <Logo size={36} alt="PIÙ" className="rounded-full" />
         <p className="min-w-0 flex-1 truncate font-heading text-lg leading-none font-extrabold tracking-tight">
           PIÙ <span className="font-semibold text-cream/80">Atención</span>

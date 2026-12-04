@@ -22,6 +22,17 @@ function ExperienceGate() {
       {experiences.map((venue, index) => (
         <Fragment key={venue.id}>
           {index === 1 && <Seam />}
+          {venue.id === "casa" ? (
+            <section
+              aria-label="Casa PIÙ, pronto más novedades"
+              className={cn("experience-panel relative block min-h-0 overflow-hidden", index === 0 ? "experience-panel--before" : "experience-panel--after")}
+            >
+              <CasaPhoto />
+              <span className="experience-panel-scrim" aria-hidden />
+              <span className="experience-panel-edge" aria-hidden />
+              <PanelCopy venue={venue} />
+            </section>
+          ) : (
           <Link
             href={venue.href}
             className={cn(
@@ -29,34 +40,26 @@ function ExperienceGate() {
               index === 0 ? "experience-panel--before" : "experience-panel--after",
             )}
           >
-            {venue.id === "restaurant" ? <RestaurantPhoto /> : <CasaPhoto />}
+            <RestaurantPhoto />
             <span className="experience-panel-scrim" aria-hidden />
             <span className="experience-panel-edge" aria-hidden />
-            <span
-              className={cn(
-                "experience-panel-copy pointer-events-none absolute inset-x-0 bottom-0 z-[3] flex flex-col items-center px-5 text-center text-cream md:px-8",
-                index === 0
-                  ? "pb-[max(2.35rem,env(safe-area-inset-bottom))] max-md:pb-14 md:pb-12"
-                  : "pb-[max(2.35rem,env(safe-area-inset-bottom))] md:pb-12",
-              )}
-            >
-              <span className="font-label text-[0.65rem] font-semibold tracking-[0.16em] text-terracotta-soft uppercase">
-                {venue.kicker}
-              </span>
-              <span className="mt-1.5 block font-heading text-[1.5rem] leading-tight font-bold tracking-[-0.02em] md:text-[2.15rem]">
-                {venue.name}
-              </span>
-              <span className="mt-4 inline-flex min-h-11 items-center rounded-full bg-cream px-5 text-sm font-semibold text-olive shadow-tactile md:mt-5 md:px-6">
-                {venue.action}
-              </span>
-              <span className="mt-3 max-w-[18rem] text-sm leading-snug text-cream/90 md:mt-3.5 md:text-[0.9375rem]">
-                {venue.address}
-              </span>
-            </span>
+            <PanelCopy venue={venue} lift />
           </Link>
+          )}
         </Fragment>
       ))}
     </main>
+  )
+}
+
+function PanelCopy({ venue, lift = false }: { venue: (typeof experiences)[number]; lift?: boolean }) {
+  return (
+    <span className={cn("experience-panel-copy pointer-events-none absolute inset-x-0 bottom-0 z-[3] flex flex-col items-center px-5 pb-[max(2.35rem,env(safe-area-inset-bottom))] text-center text-cream md:px-8 md:pb-12", lift && "max-md:pb-14")}>
+      <span className="font-label text-[0.65rem] font-semibold tracking-[0.16em] text-terracotta-soft uppercase">{venue.kicker}</span>
+      <span className="mt-1.5 block font-heading text-[1.5rem] leading-tight font-bold tracking-[-0.02em] md:text-[2.15rem]">{venue.name}</span>
+      <span className="mt-4 inline-flex min-h-11 items-center rounded-full bg-cream px-5 text-sm font-semibold text-olive shadow-tactile md:mt-5 md:px-6">{venue.action}</span>
+      <span className="mt-3 max-w-[18rem] text-sm leading-snug text-cream/90 md:mt-3.5 md:text-[0.9375rem]">{venue.address}</span>
+    </span>
   )
 }
 
