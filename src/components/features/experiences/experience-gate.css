@@ -1,0 +1,313 @@
+.experience-split {
+  display: flex;
+  flex-direction: column;
+}
+
+.experience-panel {
+  flex: 1 1 50%;
+}
+
+.experience-photo {
+  transform: scale(1.085);
+  filter: blur(6px) brightness(0.88) saturate(0.92);
+  transition: transform 700ms ease, filter 500ms ease;
+}
+
+@media (max-width: 767px) {
+  .experience-photo {
+    filter: blur(5px) brightness(0.88) saturate(0.92);
+    transform: scale(1.07);
+  }
+}
+
+.experience-panel-scrim {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.5) 0%, rgb(0 0 0 / 0.14) 26%, rgb(0 0 0 / 0.06) 48%, rgb(0 0 0 / 0.42) 72%, rgb(0 0 0 / 0.84) 100%),
+    radial-gradient(120% 80% at 50% 100%, rgb(0 0 0 / 0.35) 0%, transparent 62%);
+}
+
+.experience-panel-copy {
+  text-shadow: 0 1px 18px rgb(0 0 0 / 0.45);
+}
+
+.experience-panel-edge {
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+}
+
+.experience-panel--before .experience-panel-edge {
+  inset-inline: 0;
+  bottom: 0;
+  height: 28%;
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.48) 0%, rgb(0 0 0 / 0.1) 45%, transparent 100%);
+}
+
+.experience-panel--after .experience-panel-edge {
+  inset-inline: 0;
+  top: 0;
+  height: 22%;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.38) 0%, transparent 100%);
+}
+
+.experience-seam {
+  position: relative;
+  z-index: 20;
+  flex: 0 0 0;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+}
+
+.experience-seam-glow {
+  position: absolute;
+  inset-inline: -12%;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(231 181 162 / 0.2) 12%,
+    rgb(231 181 162 / 0.55) 28%,
+    rgb(232 233 217 / 1) 50%,
+    rgb(231 181 162 / 0.55) 72%,
+    rgb(231 181 162 / 0.2) 88%,
+    transparent 100%
+  );
+  background-size: 220% 100%;
+  filter: blur(7px);
+  animation:
+    experience-seam-breathe 2.6s ease-in-out infinite,
+    experience-seam-flow-x 4.2s linear infinite;
+}
+
+.experience-seam-line {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(232 233 217 / 0.2) 12%,
+    rgb(232 233 217 / 0.95) 50%,
+    rgb(232 233 217 / 0.2) 88%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: experience-seam-line-x 3.4s ease-in-out infinite;
+}
+
+.experience-seam-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: 7px;
+  height: 7px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: rgb(244 240 228);
+  box-shadow:
+    0 0 0 2px rgb(231 181 162 / 0.55),
+    0 0 14px rgb(232 233 217 / 0.95),
+    0 0 28px rgb(231 181 162 / 0.65);
+  animation: experience-seam-spark 2.2s ease-in-out infinite;
+}
+
+@keyframes experience-seam-breathe {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: translateY(-50%) scaleX(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-50%) scaleX(1.12);
+  }
+}
+
+@keyframes experience-seam-flow-x {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes experience-seam-line-x {
+  0%,
+  100% {
+    background-position: 0% 50%;
+    opacity: 0.65;
+  }
+  50% {
+    background-position: 100% 50%;
+    opacity: 1;
+  }
+}
+
+@keyframes experience-seam-spark {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translate(-50%, -50%) scale(0.82);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+}
+
+@media (min-width: 768px) {
+  .experience-split {
+    flex-direction: row;
+  }
+
+  .experience-panel--before .experience-panel-edge {
+    inset-block: 0;
+    right: 0;
+    left: auto;
+    width: 18%;
+    height: auto;
+    background: linear-gradient(270deg, rgb(0 0 0 / 0.45) 0%, transparent 100%);
+  }
+
+  .experience-panel--after .experience-panel-edge {
+    inset-block: 0;
+    left: 0;
+    width: 18%;
+    height: auto;
+    background: linear-gradient(90deg, rgb(0 0 0 / 0.34) 0%, transparent 100%);
+  }
+
+  .experience-seam-glow {
+    inset-inline: auto;
+    inset-block: -8%;
+    left: 50%;
+    width: 4px;
+    height: auto;
+    transform: translateX(-50%);
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgb(231 181 162 / 0.2) 12%,
+      rgb(231 181 162 / 0.55) 28%,
+      rgb(232 233 217 / 1) 50%,
+      rgb(231 181 162 / 0.55) 72%,
+      rgb(231 181 162 / 0.2) 88%,
+      transparent 100%
+    );
+    background-size: 100% 220%;
+    animation:
+      experience-seam-breathe-y 2.6s ease-in-out infinite,
+      experience-seam-flow-y 4.2s linear infinite;
+  }
+
+  .experience-seam-line {
+    inset-inline: auto;
+    inset-block: 0;
+    left: 50%;
+    width: 1px;
+    height: auto;
+    transform: translateX(-50%);
+    background: linear-gradient(
+      180deg,
+      transparent 0%,
+      rgb(232 233 217 / 0.2) 12%,
+      rgb(232 233 217 / 0.95) 50%,
+      rgb(232 233 217 / 0.2) 88%,
+      transparent 100%
+    );
+    background-size: 100% 200%;
+    animation: experience-seam-line-y 3.4s ease-in-out infinite;
+  }
+
+  @keyframes experience-seam-breathe-y {
+    0%,
+    100% {
+      opacity: 0.5;
+      transform: translateX(-50%) scaleY(0.9);
+    }
+    50% {
+      opacity: 1;
+      transform: translateX(-50%) scaleY(1.12);
+    }
+  }
+
+  @keyframes experience-seam-flow-y {
+    0% {
+      background-position: 50% 0%;
+    }
+    100% {
+      background-position: 50% 200%;
+    }
+  }
+
+  @keyframes experience-seam-line-y {
+    0%,
+    100% {
+      background-position: 50% 0%;
+      opacity: 0.65;
+    }
+    50% {
+      background-position: 50% 100%;
+      opacity: 1;
+    }
+  }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .experience-panel {
+    transition: flex-grow 500ms ease;
+  }
+
+  .experience-split:hover .experience-panel {
+    flex-grow: 0.86;
+  }
+
+  .experience-split .experience-panel:hover,
+  .experience-split .experience-panel:focus-visible {
+    flex-grow: 1.22;
+  }
+
+  .experience-split:hover .experience-panel:not(:hover):not(:focus-visible) .experience-photo {
+    filter: blur(6px) brightness(0.72) saturate(0.88);
+    transform: scale(1.08);
+  }
+
+  .experience-panel:hover .experience-photo,
+  .experience-panel:focus-visible .experience-photo {
+    filter: blur(4px) brightness(0.94) saturate(0.96);
+    transform: scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-photo,
+  .experience-panel {
+    transition: none;
+  }
+
+  .experience-seam-glow,
+  .experience-seam-line,
+  .experience-seam-spark {
+    animation: none;
+  }
+
+  .experience-seam-glow {
+    opacity: 0.7;
+  }
+
+  .experience-seam-spark {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}

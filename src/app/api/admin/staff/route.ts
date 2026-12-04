@@ -6,6 +6,7 @@ import { InviteError, inviteFailureMessage, normalizeStaffEmail, staffEmailIsVal
 import { StaffAccessError } from "@/server/auth/authorization"
 import { readStaffGate } from "@/server/auth/session"
 import { createStaffInvitation, revokeStaffInvitation } from "@/server/staff/invitations"
+import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
 
 const noStore = { "Cache-Control": "private, no-store" }
 
@@ -39,6 +40,8 @@ function inviteLink(request: Request, token: string) {
 }
 
 export async function POST(request: Request) {
+  const blocked = await blockUnlessMaintenanceOwner(request)
+  if (blocked) return blocked
   if (!trusted(request)) return NextResponse.json({ ok: false, message: "No se pudo completar la operación." }, { status: 403, headers: noStore })
   const gate = await readStaffGate()
   if (gate.status !== 200) return NextResponse.json({ ok: false, message: "Tu sesión venció. Vuelve a entrar." }, { status: gate.status, headers: noStore })
@@ -65,6 +68,8 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const blocked = await blockUnlessMaintenanceOwner(request)
+  if (blocked) return blocked
   if (!trusted(request)) return NextResponse.json({ ok: false, message: "No se pudo completar la operación." }, { status: 403, headers: noStore })
   const gate = await readStaffGate()
   if (gate.status !== 200) return NextResponse.json({ ok: false, message: "Tu sesión venció. Vuelve a entrar." }, { status: gate.status, headers: noStore })

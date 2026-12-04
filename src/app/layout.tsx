@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Anybody, Roboto_Mono } from "next/font/google";
 import { siteUrl } from "@/lib/site";
 import { Analytics } from "@/components/features/analytics/analytics";
+import { SiteAccess } from "@/components/features/layout/site-access";
 import { cn } from "@/lib/utils";
 import "./globals.css";
 
@@ -45,7 +47,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={cn("h-full antialiased", anybody.variable, robotoMono.variable)}
     >
       <body className="flex min-h-full flex-col">
-        {children}
+        <Suspense fallback={children}>
+          <SiteAccess>{children}</SiteAccess>
+        </Suspense>
         <Analytics />
       </body>
     </html>

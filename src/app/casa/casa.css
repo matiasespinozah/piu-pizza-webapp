@@ -1,0 +1,25 @@
+@keyframes casa-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.casa-hero-rise {
+  animation: casa-hero-rise 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.casa-hero-rise-1 { animation-delay: 160ms; }
+.casa-hero-rise-2 { animation-delay: 300ms; }
+.casa-hero-rise-3 { animation-delay: 460ms; }
+.casa-hero-rise-4 { animation-delay: 740ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .casa-hero-rise {
+    animation: none;
+  }
+}

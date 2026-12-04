@@ -6,6 +6,7 @@ import { ReservationStatusBadge } from "@/components/features/reservations/reser
 import { ReservationCodeForm } from "@/components/features/reservations/reservation-code-form"
 import { ReservationStatusCard } from "@/components/features/reservations/reservation-status-card"
 import { ReservationSuccess } from "@/components/features/reservations/reservation-success"
+import { ReservationVenueCallout } from "@/components/features/reservations/reservation-venue-callout"
 import type { ReservationStatus } from "@/lib/reservations/types"
 import { statusLabel } from "@/lib/reservations/views"
 
@@ -32,6 +33,12 @@ function sampleStatus(status: ReservationStatus) {
 function ReservationScreensPreview() {
   return (
     <div className="flex flex-col gap-8">
+      <section className="grid max-w-xl gap-3" aria-label="Aviso de local en reservas">
+        <ReservationVenueCallout venueId="restaurant" phase="intro" />
+        <ReservationVenueCallout venueId="casa" phase="intro" />
+        <ReservationVenueCallout venueId="restaurant" phase="confirm" />
+        <ReservationVenueCallout venueId="casa" phase="confirm" />
+      </section>
       <div className="flex flex-wrap gap-2">
         {statuses.map((status) => (
           <ReservationStatusBadge key={status} status={status} label={statusLabel[status]} />

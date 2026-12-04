@@ -6,6 +6,7 @@ import { StaffAccessError } from "@/server/auth/authorization"
 import { readStaffGate } from "@/server/auth/session"
 import { maxUploadBytes } from "@/server/catalog/images"
 import { CatalogError, replaceProductPhoto } from "@/server/catalog/service"
+import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
 
 const noStore = { "Cache-Control": "private, no-store" }
 
@@ -17,6 +18,8 @@ function tooLarge() {
 }
 
 export async function POST(request: Request) {
+  const blocked = await blockUnlessMaintenanceOwner(request)
+  if (blocked) return blocked
   const trusted = requestIsTrusted({
     origin: request.headers.get("origin"),
     host: request.headers.get("host"),

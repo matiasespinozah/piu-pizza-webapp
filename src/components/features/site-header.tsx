@@ -20,7 +20,7 @@ import {
 import { textLinkVariants } from "@/components/ui/text-link"
 
 const links = [
-  { href: "/#inicio", id: "inicio", label: "Inicio" },
+  { href: "/restaurante#inicio", id: "inicio", label: "Inicio" },
   { href: "/carta", id: "carta", label: "Carta" },
   { href: "/nosotros", id: "nosotros", label: "Nosotros" },
   { href: "/reservas", id: "reservas", label: "Reservas" },
@@ -65,7 +65,7 @@ function SiteHeader({ page = "home" }: SiteHeaderProps) {
     >
       <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center gap-3 px-5 transition-[height] duration-300 motion-reduce:transition-none sm:px-6 md:h-16 md:group-data-[scrolled]:h-14 lg:gap-6 lg:px-8">
         <Link
-          href="/#inicio"
+          href="/experiencias"
           className="inline-flex shrink-0 rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-olive group-data-[solid]:focus-visible:outline-cream md:focus-visible:outline-cream"
         >
           <Logo size={56} alt="" priority className="size-[3.25rem] md:size-11" />

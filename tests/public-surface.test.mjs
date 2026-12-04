@@ -31,25 +31,64 @@ test("el sitio público no importa Firebase ni el servidor", () => {
     const source = text(file)
     const path = rel(file)
     const loginForm = path.endsWith("src/components/features/admin/login-form.tsx")
+    const casaLoginForm = path.endsWith("src/components/features/casa/admin/login-form.tsx")
     const joinForm = path.endsWith("src/components/features/admin/staff/join-form.tsx")
+    const casaAdminFile = [
+      "src/app/casa-admin/(panel)/layout.tsx",
+      "src/app/casa-admin/(panel)/page.tsx",
+      "src/app/casa-admin/(panel)/reservas/page.tsx",
+      "src/app/casa-admin/(panel)/reservas/disponibilidad/page.tsx",
+      "src/app/casa-admin/(panel)/atencion/page.tsx",
+      "src/app/casa-admin/(panel)/mesas/page.tsx",
+      "src/app/casa-admin/(panel)/carta/page.tsx",
+      "src/app/casa-admin/(panel)/configuracion/page.tsx",
+      "src/app/casa-admin/(panel)/personal/page.tsx",
+      "src/app/casa-admin/(panel)/metricas/page.tsx",
+      "src/app/casa-admin/login/page.tsx",
+      "src/app/casa-admin/sin-acceso/page.tsx",
+    ].some((file) => path.endsWith(file))
     const adminPage = path.includes("src/app/admin/")
     const reservationApi =
       path.includes("src/app/api/reservations/") ||
       path.includes("src/app/api/admin/reservations/") ||
-      path.includes("src/app/api/admin/service/")
+      path.includes("src/app/api/admin/service/") ||
+      path.endsWith("src/app/api/admin/maintenance/route.ts")
     const catalogServer =
       path.endsWith("src/app/page.tsx") ||
+      path.endsWith("src/app/restaurante/page.tsx") ||
+      path.endsWith("src/components/features/home/public-home-page.tsx") ||
       path.endsWith("src/app/carta/page.tsx") ||
+      path.endsWith("src/app/casa/carta/page.tsx") ||
       path.includes("src/app/api/admin/catalog/") ||
       path.includes("src/app/api/admin/tables/")
     const staffApi = path.includes("src/app/api/admin/staff/") || path.includes("src/app/api/admin/join/")
     const cartaVisitApi = path.endsWith("src/app/api/carta/visita/route.ts") || path.endsWith("src/app/api/visitas/route.ts")
+    const casaPreviewApi =
+      path.endsWith("src/app/api/casa/visitas/route.ts") ||
+      path.endsWith("src/app/api/casa/reminders/route.ts") ||
+      path.includes("src/app/api/casa/demo/")
     const publicHours =
       path.endsWith("src/components/features/layout/public-site-footer.tsx") ||
       path.endsWith("src/components/features/reservations/reservation-header.tsx")
+    const maintenanceGate = path.endsWith("src/components/features/layout/site-access.tsx")
+    const casaOwnerDuringMaintenance = path.endsWith("src/app/casa/layout.tsx")
     if (/from ["']firebase-admin/.test(source)) offenders.push(path)
-    if (/from ["'](firebase(?:\/[^"']*)?|@\/lib\/firebase)/.test(source) && !loginForm && !joinForm) offenders.push(path)
-    if (/from ["']@\/server\//.test(source) && !adminPage && !reservationApi && !catalogServer && !staffApi && !cartaVisitApi && !publicHours) offenders.push(path)
+    if (/from ["'](firebase(?:\/[^"']*)?|@\/lib\/firebase)/.test(source) && !loginForm && !casaLoginForm && !joinForm) offenders.push(path)
+    if (
+      /from ["']@\/server\//.test(source) &&
+      !adminPage &&
+      !casaAdminFile &&
+      !reservationApi &&
+      !catalogServer &&
+      !staffApi &&
+      !cartaVisitApi &&
+      !casaPreviewApi &&
+      !publicHours &&
+      !maintenanceGate &&
+      !casaOwnerDuringMaintenance
+    ) {
+      offenders.push(path)
+    }
   }
   assert.deepEqual(offenders, [])
 })
