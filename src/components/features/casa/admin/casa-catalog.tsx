@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { ArrowLeftIcon, BanIcon, ChevronRightIcon, EyeOffIcon, LayoutGridIcon, PizzaIcon, PlusIcon, SearchIcon, type LucideIcon } from "lucide-react"
+import { ArrowLeftIcon, BanIcon, ChevronRightIcon, EyeOffIcon, ImageOffIcon, LayoutGridIcon, PizzaIcon, PlusIcon, SearchIcon, type LucideIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
@@ -10,7 +10,11 @@ import { FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { formatCLP } from "@/components/ui/price"
 import { Heading, Text } from "@/components/ui/typography"
+import { ProductImage } from "@/components/features/menu/product-image"
+import { postCasaCatalogPhoto } from "@/components/features/casa/admin/casa-catalog-requests"
 import { casaRequestHeader, casaRequestValue } from "@/lib/casa/session-policy"
+
+import "@/components/features/admin/admin-shell.css"
 
 type Category = { id: string; name: string; description: string; sortOrder: number; active: boolean; isVisible: boolean }
 type Product = {
@@ -24,9 +28,10 @@ type Product = {
   isVisible: boolean
   active: boolean
   sortOrder: number
+  imageUrl?: string | null
 }
 type View = "home" | "products" | "categories"
-type Shortcut = "none" | "soldOut" | "hidden"
+type Shortcut = "none" | "soldOut" | "hidden" | "noPhoto"
 
 const headers = { "content-type": "application/json", [casaRequestHeader]: casaRequestValue }
 
@@ -99,11 +104,14 @@ function CasaCatalogBoard() {
     if (categoryId !== "all" && product.categoryId !== categoryId) return false
     if (shortcut === "soldOut" && product.availability !== "unavailable") return false
     if (shortcut === "hidden" && product.isVisible) return false
+    if (shortcut === "noPhoto" && product.imageUrl) return false
     if (query && !product.name.toLocaleLowerCase("es").includes(query.toLocaleLowerCase("es"))) return false
     return true
   })
   const soldOut = products.filter((product) => product.availability === "unavailable").length
   const hidden = products.filter((product) => !product.isVisible).length
+  const noPhoto = products.filter((product) => !product.imageUrl).length
+  const defaultCategoryId = categories.find((category) => category.active)?.id ?? categories[0]?.id ?? ""
 
   return (
     <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-4 lg:max-w-[76rem]">
@@ -114,7 +122,7 @@ function CasaCatalogBoard() {
         </header>
       ) : (
         <header className="flex min-w-0 flex-col gap-3">
-          <Button type="button" variant="ghost" size="sm" className="-ml-3 self-start" onClick={() => setView("home")}>
+          <Button type="button" variant="ghost" size="sm" className="-ml-3 self-start" onClick={() => setView(view === "categories" ? "products" : "home")}>
             <ArrowLeftIcon aria-hidden />
             Carta
           </Button>
@@ -137,12 +145,23 @@ function CasaCatalogBoard() {
       {view === "home" ? (
         <div className="flex flex-col gap-4">
           <div className="grid gap-3 sm:grid-cols-2">
-            <SectionTile icon={PizzaIcon} title="Productos" value={products.length} detail="Precio, descripción y disponibilidad" onClick={() => setView("products")} />
+            <SectionTile icon={PizzaIcon} title="Productos" value={products.length} detail="Precio, foto, descripción y disponibilidad" onClick={() => setView("products")} />
             <SectionTile icon={LayoutGridIcon} title="Categorías" value={categories.length} detail="Nombre y visibilidad en la carta" onClick={() => setView("categories")} />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-3 gap-3">
             <ShortcutTile icon={BanIcon} label="Agotados" value={soldOut} onClick={() => { setShortcut("soldOut"); setView("products") }} />
             <ShortcutTile icon={EyeOffIcon} label="Ocultos" value={hidden} onClick={() => { setShortcut("hidden"); setView("products") }} />
+            <ShortcutTile icon={ImageOffIcon} label="Sin foto" value={noPhoto} onClick={() => { setShortcut("noPhoto"); setView("products") }} />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Button type="button" variant="secondary" size="lg" disabled={!defaultCategoryId} onClick={() => setAddOpen(true)}>
+              <PlusIcon aria-hidden />
+              Nuevo producto
+            </Button>
+            <Button type="button" variant="secondary" size="lg" onClick={() => setView("categories")}>
+              <PlusIcon aria-hidden />
+              Añadir nueva categoría
+            </Button>
           </div>
         </div>
       ) : null}
@@ -184,6 +203,7 @@ function CasaCatalogBoard() {
             <Chip pressed={shortcut === "none"} onClick={() => setShortcut("none")}>Todos</Chip>
             <Chip pressed={shortcut === "soldOut"} onClick={() => setShortcut("soldOut")}>Agotados</Chip>
             <Chip pressed={shortcut === "hidden"} onClick={() => setShortcut("hidden")}>Ocultos</Chip>
+            <Chip pressed={shortcut === "noPhoto"} onClick={() => setShortcut("noPhoto")}>Sin foto</Chip>
             <Chip pressed={false} onClick={() => setView("categories")}>Categorías</Chip>
           </div>
           {visibleProducts.length === 0 ? (
@@ -199,7 +219,7 @@ function CasaCatalogBoard() {
                         <span className="block truncate font-heading text-base font-bold">{product.name}</span>
                         <span className="mt-1 block font-label text-sm font-bold text-olive">{formatCLP(product.priceClp)}</span>
                       </button>
-                      <button type="button" role="switch" aria-checked={product.availability === "available"} className="flex h-11 items-center justify-between rounded-xl bg-[#f3f1e6] px-3 text-sm font-semibold text-olive" disabled={pending} onClick={() => void act({ action: "product-update", ...product, availability: product.availability === "available" ? "unavailable" : "available" })}>
+                      <button type="button" role="switch" aria-checked={product.availability === "available"} className="flex h-11 items-center justify-between rounded-xl bg-cream px-3 text-sm font-semibold text-olive" disabled={pending} onClick={() => void act({ action: "product-update", ...product, availability: product.availability === "available" ? "unavailable" : "available" })}>
                         <span>{product.availability === "available" ? "Disponible" : "Agotado"}</span>
                         <span className={cn("relative h-7 w-12 rounded-full", product.availability === "available" ? "bg-status-good-solid" : "bg-olive-soft")}>
                           <span className={cn("absolute top-0.5 size-6 rounded-full bg-cream shadow-tactile", product.availability === "available" ? "right-0.5" : "left-0.5")} />
@@ -307,10 +327,14 @@ function ProductDialog({ open, categories, product, pending, onOpenChange, onSav
 
 function SectionTile({ icon: Icon, title, value, detail, onClick }: { icon: LucideIcon; title: string; value: number; detail: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="group flex min-h-40 flex-col justify-between gap-6 rounded-2xl border border-olive-line bg-surface-raised p-5 text-left shadow-tactile">
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex min-h-40 flex-col justify-between gap-6 rounded-2xl border border-olive-line bg-surface-raised p-5 text-left shadow-tactile outline-none transition-shadow hover:shadow-lift focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
       <span className="flex items-center justify-between">
         <span className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground"><Icon aria-hidden className="size-6" /></span>
-        <ChevronRightIcon aria-hidden className="size-5 text-olive-muted" />
+        <ChevronRightIcon aria-hidden className="size-5 text-olive-muted transition-transform group-hover:translate-x-0.5" />
       </span>
       <span className="flex flex-col gap-1">
         <span className="flex items-baseline gap-2">
@@ -325,7 +349,11 @@ function SectionTile({ icon: Icon, title, value, detail, onClick }: { icon: Luci
 
 function ShortcutTile({ icon: Icon, label, value, onClick }: { icon: LucideIcon; label: string; value: number; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex min-h-28 flex-col justify-between gap-3 rounded-2xl border border-olive-line bg-surface-raised p-3 text-left sm:p-4">
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex min-h-28 flex-col justify-between gap-3 rounded-2xl border border-olive-line bg-surface-raised p-3 text-left outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-4"
+    >
       <Icon aria-hidden className="size-5 text-olive-muted" />
       <span className="flex flex-col">
         <span className="font-heading text-2xl font-extrabold tabular-nums">{value}</span>

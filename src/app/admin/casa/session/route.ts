@@ -1,7 +1,8 @@
 import { CasaDataError } from "@/lib/casa/errors"
 import { casaCookieSecure, casaSessionCookieName } from "@/lib/casa/session-policy"
 import { resolveCasaMembership } from "@/server/casa/authorization/service"
-import { clearCasaSession, createCasaSession } from "@/server/casa/authorization/session"
+import { clearTeamSessions } from "@/server/auth/team-sessions"
+import { createCasaSession } from "@/server/casa/authorization/session"
 import { casaClosed, casaFailed, casaJson, casaTrusted } from "@/server/casa/authorization/http"
 import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
 
@@ -40,7 +41,7 @@ export async function DELETE(request: Request) {
   const closed = casaClosed()
   if (closed) return closed
   if (!casaTrusted(request)) return casaJson({ ok: false }, 403)
-  await clearCasaSession()
+  await clearTeamSessions()
   const response = casaJson({ ok: true })
   response.cookies.set(casaSessionCookieName, "", {
     httpOnly: true,

@@ -179,6 +179,7 @@ async function readCasaCatalogDraft() {
         isVisible: data.isVisible,
         active: data.active,
         sortOrder: data.sortOrder,
+        imageUrl: data.imageUrl ?? null,
       }
     }),
     published: published.exists,

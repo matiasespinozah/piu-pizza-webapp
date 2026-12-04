@@ -7,7 +7,7 @@ type FooterSocialLink = (typeof socialLinks)[number]
 
 function FooterSocialLinks({ links, className }: { links: readonly FooterSocialLink[]; className?: string }) {
   return (
-    <ul className={cn("flex flex-col gap-2 sm:max-w-[19rem]", className)}>
+    <ul className={cn("grid grid-cols-1 gap-2 sm:grid-cols-3", className)}>
       {links.map((link) => (
         <li key={link.id}>
           <a
@@ -22,7 +22,7 @@ function FooterSocialLinks({ links, className }: { links: readonly FooterSocialL
               alt=""
               width={32}
               height={32}
-              className="size-8 shrink-0 rounded-lg object-cover"
+              className="size-8 shrink-0 overflow-hidden rounded-[22%] object-cover"
             />
             <span className="min-w-0 text-left">
               <span className="block font-label text-[0.6875rem] font-semibold tracking-[0.14em] text-terracotta-soft uppercase">

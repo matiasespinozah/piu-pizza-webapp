@@ -36,11 +36,11 @@ type AdminFrameProps = {
   displayName: string
   role: StaffRole
   roleLabel: string
-  casaHref?: string | null
+  showEstablishmentHub?: boolean
   children: ReactNode
 }
 
-function AdminFrame({ email, displayName, role, roleLabel, casaHref = null, children }: AdminFrameProps) {
+function AdminFrame({ email, displayName, role, roleLabel, showEstablishmentHub = false, children }: AdminFrameProps) {
   const pathname = usePathname()
   const items = adminNav.filter((item) => canViewSection(role, item.section))
   const barItems = items.filter((item) => item.section !== "personal")
@@ -49,13 +49,12 @@ function AdminFrame({ email, displayName, role, roleLabel, casaHref = null, chil
 
   return (
     <div className="min-h-svh bg-background text-foreground">
-      <VenueBanner venue="PIÙ Pizzas Restaurant" />
+      <VenueBanner venue="PIÙ Pizzas Restaurant" showChangeLocal={showEstablishmentHub} />
       <div className="lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
         <aside className="sticky top-8 hidden h-[calc(100svh-2rem)] flex-col bg-olive text-cream lg:flex">
           <Brand />
-          <VenueSwitch casaHref={casaHref} />
           <AdminNav items={sideItems} pathname={pathname} />
-          <AccountMenu who={who} email={email} roleLabel={roleLabel} casaHref={casaHref} />
+          <AccountMenu who={who} email={email} roleLabel={roleLabel} />
         </aside>
 
         <div className="min-w-0 bg-olive lg:bg-[#f3f1e6]">
@@ -65,7 +64,7 @@ function AdminFrame({ email, displayName, role, roleLabel, casaHref = null, chil
               PIÙ <span className="font-semibold text-cream/80">Admin</span>
             </p>
             <NotificationBell />
-            <AccountSheet who={who} email={email} roleLabel={roleLabel} casaHref={casaHref} />
+            <AccountSheet who={who} email={email} roleLabel={roleLabel} />
           </header>
           <div className="sticky top-8 z-30 hidden items-center justify-end gap-3 px-8 py-3 lg:flex">
             <NotificationBell />
@@ -99,20 +98,6 @@ function isActive(pathname: string, href: string, exact = false) {
   if (href === "/admin") return pathname === "/admin"
   if (exact) return pathname === href
   return pathname === href || pathname.startsWith(`${href}/`)
-}
-
-function VenueSwitch({ casaHref, tone = "sidebar" }: { casaHref: string | null; tone?: "sidebar" | "sheet" }) {
-  if (!casaHref) return null
-  const onDark = tone === "sidebar"
-  return (
-    <div className={onDark ? "px-3 pb-3" : "px-0 pb-1"}>
-      <p className={cn("px-3 pb-2 text-xs font-semibold tracking-wide uppercase", onDark ? "text-cream/60" : "text-olive-muted")}>Establecimiento</p>
-      <p className={cn("flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold", onDark ? "bg-cream text-olive" : "bg-olive text-cream")}>Restaurant PIÙ</p>
-      <Link href={casaHref} className={cn("mt-1 flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold", onDark ? "text-cream/85 hover:bg-cream/10" : "text-olive hover:bg-olive/5")}>
-        Casa PIÙ
-      </Link>
-    </div>
-  )
 }
 
 function Brand() {
@@ -202,7 +187,7 @@ function AccountAvatar({ initials, className }: { initials: string; className?: 
   )
 }
 
-function AccountPanel({ who, email, roleLabel, casaHref = null }: { who: string; email: string; roleLabel: string; casaHref?: string | null }) {
+function AccountPanel({ who, email, roleLabel }: { who: string; email: string; roleLabel: string }) {
   const identity = accountIdentity(who, email)
   return (
     <div className="flex flex-col gap-4">
@@ -214,7 +199,6 @@ function AccountPanel({ who, email, roleLabel, casaHref = null }: { who: string;
           <p className="text-xs font-semibold tracking-wide text-terracotta uppercase">{roleLabel}</p>
         </div>
       </div>
-      <VenueSwitch casaHref={casaHref} tone="sheet" />
       <LogoutButton />
       <Link href="/" className="inline-flex h-11 items-center justify-center text-sm font-semibold text-olive">
         Ver el sitio
@@ -223,7 +207,7 @@ function AccountPanel({ who, email, roleLabel, casaHref = null }: { who: string;
   )
 }
 
-function AccountMenu({ who, email, roleLabel, casaHref = null }: { who: string; email: string; roleLabel: string; casaHref?: string | null }) {
+function AccountMenu({ who, email, roleLabel }: { who: string; email: string; roleLabel: string }) {
   const identity = accountIdentity(who, email)
   return (
     <div className="mt-auto border-t border-cream/15 p-3">
@@ -238,14 +222,14 @@ function AccountMenu({ who, email, roleLabel, casaHref = null }: { who: string; 
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start" className="admin-sheet min-w-72 rounded-2xl p-4">
-          <AccountPanel who={who} email={email} roleLabel={roleLabel} casaHref={casaHref} />
+          <AccountPanel who={who} email={email} roleLabel={roleLabel} />
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
   )
 }
 
-function AccountSheet({ who, email, roleLabel, casaHref = null }: { who: string; email: string; roleLabel: string; casaHref?: string | null }) {
+function AccountSheet({ who, email, roleLabel }: { who: string; email: string; roleLabel: string }) {
   const [open, setOpen] = useState(false)
   const identity = accountIdentity(who, email)
   return (
@@ -267,7 +251,7 @@ function AccountSheet({ who, email, roleLabel, casaHref = null }: { who: string;
         <SheetTitle className="font-heading text-base text-olive">Mi cuenta</SheetTitle>
         <SheetDescription className="sr-only">Nombre, correo, rol y cierre de sesión</SheetDescription>
         <div className="mt-4">
-          <AccountPanel who={who} email={email} roleLabel={roleLabel} casaHref={casaHref} />
+          <AccountPanel who={who} email={email} roleLabel={roleLabel} />
         </div>
       </SheetContent>
     </Sheet>

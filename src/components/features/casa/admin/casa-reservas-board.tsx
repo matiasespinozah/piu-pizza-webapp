@@ -16,7 +16,7 @@ import { loadCasaDesk, sendCasaDesk, type CasaGraph, type CasaReservationItem } 
 import { casaToListItem } from "@/lib/casa/admin/reservation-list"
 import { pastWindow, staffView } from "@/lib/reservations/staff-views"
 import { Heading } from "@/components/ui/typography"
-import { Button } from "@/components/ui/button"
+const reservationBackupHref = "https://drive.google.com/drive/folders/0AOGhjSyhqHexUk9PVA"
 
 type Query = {
   view?: string
@@ -48,13 +48,27 @@ function dayClosed(graph: CasaGraph | null, iso: string) {
   return (graph.exceptions ?? []).some((item) => item.data.date === iso && item.data.kind === "closed")
 }
 
-function CasaReservasBoard({ today, query }: { today: string; query: Query }) {
-  const [items, setItems] = useState<CasaReservationItem[]>([])
-  const [graph, setGraph] = useState<CasaGraph | null>(null)
-  const [nextCursor, setNextCursor] = useState<string | null>(null)
+function CasaReservasBoard({
+  today,
+  query,
+  initialItems = [],
+  initialNextCursor = null,
+  initialGraph = null,
+  initialReady = false,
+}: {
+  today: string
+  query: Query
+  initialItems?: CasaReservationItem[]
+  initialNextCursor?: string | null
+  initialGraph?: CasaGraph | null
+  initialReady?: boolean
+}) {
+  const [items, setItems] = useState<CasaReservationItem[]>(initialItems)
+  const [graph, setGraph] = useState<CasaGraph | null>(initialGraph)
+  const [nextCursor, setNextCursor] = useState<string | null>(initialNextCursor)
   const [error, setError] = useState("")
   const [pending, setPending] = useState(false)
-  const [ready, setReady] = useState(false)
+  const [ready, setReady] = useState(initialReady)
 
   const requested = query.view ? staffView(query.view) : undefined
   const filtersOnly = Boolean(query.date || query.status || query.zone || query.q)
@@ -75,6 +89,7 @@ function CasaReservasBoard({ today, query }: { today: string; query: Query }) {
   }, [])
 
   useEffect(() => {
+    if (initialReady) return
     let gone = false
     Promise.all([loadCasaDesk("reservations"), loadCasaDesk("floor").catch(() => null)])
       .then(([reservations, floor]) => {
@@ -93,7 +108,7 @@ function CasaReservasBoard({ today, query }: { today: string; query: Query }) {
     return () => {
       gone = true
     }
-  }, [])
+  }, [initialReady])
 
   async function act(payload: Record<string, unknown>) {
     setPending(true)
@@ -137,6 +152,14 @@ function CasaReservasBoard({ today, query }: { today: string; query: Query }) {
     <div className="mx-auto flex w-full max-w-[76rem] min-w-0 flex-col gap-4">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex min-w-0 flex-col items-start gap-2">
+          <a
+            href={reservationBackupHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-11 items-center rounded-lg border-2 border-status-done-solid bg-status-good-solid px-3 text-sm font-semibold text-cream shadow-tactile"
+          >
+            Respaldo
+          </a>
           <Heading as="h1" size="h3">
             Reservas
           </Heading>
@@ -234,10 +257,9 @@ function CasaReservasBoard({ today, query }: { today: string; query: Query }) {
               })}
             </ul>
             {nextCursor && !anyFilter && !view ? (
-              <Button
+              <button
                 type="button"
-                variant="secondary"
-                className="h-11"
+                className="inline-flex h-11 items-center justify-center rounded-xl border border-olive-line text-sm font-semibold text-olive disabled:opacity-60"
                 disabled={pending}
                 onClick={() => {
                   setPending(true)
@@ -254,7 +276,7 @@ function CasaReservasBoard({ today, query }: { today: string; query: Query }) {
                 }}
               >
                 Ver más
-              </Button>
+              </button>
             ) : null}
           </div>
         </div>

@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 
-import { CasaFooter } from "@/components/casa/casa-footer"
 import { CasaHeader } from "@/components/casa/casa-header"
 import { ReservationLegalConsents } from "@/components/features/legal/reservation-legal-consents"
 import { ReservationVenueCallout } from "@/components/features/reservations/reservation-venue-callout"
@@ -126,7 +125,6 @@ function CasaReservationPreview({ slots }: { slots: string[] }) {
           </Container>
         </Section>
       </main>
-      <CasaFooter />
     </div>
   )
 }

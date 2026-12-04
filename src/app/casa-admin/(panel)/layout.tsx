@@ -21,13 +21,7 @@ export default async function CasaAdminLayout({ children }: { children: ReactNod
     )
   }
   return (
-    <CasaAdminFrame
-      email={panel.email}
-      roleLabel={panel.roleLabel}
-      sections={panel.sections}
-      restaurantAuthorized={panel.restaurantAuthorized}
-      restaurantOpen={panel.restaurantOpen}
-    >
+    <CasaAdminFrame email={panel.email} roleLabel={panel.roleLabel} sections={panel.sections}>
       {children}
     </CasaAdminFrame>
   )

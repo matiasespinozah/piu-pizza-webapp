@@ -30,7 +30,7 @@ function casaToListItem(item: CasaReservationItem): ReservationListItem {
     customerName: item.name,
     customerEmail: null,
     createdAt: item.createdAt || item.date,
-    revision: 0,
+    revision: item.revision ?? 1,
   }
 }
 
