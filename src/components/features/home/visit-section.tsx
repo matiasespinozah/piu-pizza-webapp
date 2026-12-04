@@ -2,10 +2,12 @@ import { Reveal } from "@/components/features/home/reveal"
 import { VisitLocationCard } from "@/components/features/home/visit-location-card"
 import { Container, Section } from "@/components/ui/layout"
 import { Eyebrow, Heading } from "@/components/ui/typography"
-import type { HoursLine } from "@/lib/reservations/schedule"
+import { hoursLines } from "@/lib/reservations/schedule"
 import { visitVenues } from "@/lib/site"
+import { getPublicWeek } from "@/server/reservations/public-hours"
 
-function VisitSection({ hours }: { hours: HoursLine[] }) {
+async function VisitSection() {
+  const hours = hoursLines(await getPublicWeek())
   return (
     <Section id="ubicacion" spacing="sm" className="scroll-mt-24 bg-cream">
       <Container>

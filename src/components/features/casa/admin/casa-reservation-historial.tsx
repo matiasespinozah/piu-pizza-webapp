@@ -4,11 +4,13 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ChevronLeft, Search } from "lucide-react"
 
-import { ReservationListCard } from "@/components/features/admin/reservations/reservation-admin-ui"
+import { CasaReservationListCard } from "@/components/features/casa/admin/casa-reservation-list-card"
 import { Heading } from "@/components/ui/typography"
 import { loadCasaDesk } from "@/components/features/casa/admin/casa-desk-client"
 import { casaToListItem } from "@/lib/casa/admin/reservation-list"
 import type { ReservationListItem } from "@/lib/reservations/views"
+
+import "@/components/features/admin/admin-shell.css"
 
 function CasaReservationHistorial() {
   const [items, setItems] = useState<ReservationListItem[]>([])
@@ -21,7 +23,7 @@ function CasaReservationHistorial() {
     loadCasaDesk("reservations")
       .then((body) => {
         if (gone) return
-        setItems((body.items ?? []).map(casaToListItem))
+        setItems((body.items ?? []).map((row) => casaToListItem(row)))
         setNextCursor(body.nextCursor ?? null)
         setReady(true)
       })
@@ -64,7 +66,7 @@ function CasaReservationHistorial() {
             ) : null}
             {items.map((item) => (
               <li key={item.id}>
-                <ReservationListCard item={item} href={`/casa-admin/reservas?id=${item.id}#detalle`} selected={false} />
+                <CasaReservationListCard item={item} zoneLabel={item.zoneLabel ?? "Sin zona"} href={`/casa-admin/reservas?id=${item.id}#detalle`} selected={false} />
               </li>
             ))}
           </ul>
@@ -79,7 +81,12 @@ function CasaReservationHistorial() {
                   .then((body) => {
                     setItems((current) => {
                       const seen = new Set(current.map((item) => item.id))
-                      return [...current, ...(body.items ?? []).map(casaToListItem).filter((item) => !seen.has(item.id))]
+                      return [
+                        ...current,
+                        ...(body.items ?? [])
+                          .map((row) => casaToListItem(row))
+                          .filter((item) => !seen.has(item.id)),
+                      ]
                     })
                     setNextCursor(body.nextCursor ?? null)
                   })

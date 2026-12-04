@@ -34,6 +34,7 @@ export default async function CasaCartaPage() {
       </Suspense>
     )
   }
+  await connection()
   const menu = await readCasaMenu()
   return (
     <>

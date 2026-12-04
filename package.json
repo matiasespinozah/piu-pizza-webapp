@@ -7,6 +7,10 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:emulator": "node scripts/run-with-local-env.mjs next dev",
+    "emulators:local": "firebase emulators:start --only auth,firestore --project demo-piu-pizza",
+    "seed:local": "node scripts/run-with-local-env.mjs node --import ./tests/register-alias.mjs scripts/seed-local-emulator.mjs",
+    "perf:mobile": "node scripts/measure-mobile-perf.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

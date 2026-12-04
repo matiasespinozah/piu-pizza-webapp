@@ -90,13 +90,7 @@ function CasaReservationReception({
             <p className="text-xs font-semibold tracking-wide text-olive-muted uppercase">Reservas online</p>
             <p className="font-heading text-xl font-extrabold text-olive">Pausadas</p>
           </div>
-          <span
-            role="status"
-            aria-label="Reservas online en pausa"
-            className={cn("relative h-11 w-[4.75rem] shrink-0 rounded-full bg-olive-soft p-1 shadow-tactile")}
-          >
-            <span aria-hidden className="block size-9 rounded-full bg-popover shadow-lift" />
-          </span>
+          <ReceptionSwitch checked={false} disabled aria-label="Reservas online en pausa" />
         </div>
         <p className="text-sm text-olive-muted">Casa PIÙ todavía no recibe solicitudes desde experiencias. Las reservas se cargan desde este panel.</p>
       </div>
@@ -126,6 +120,38 @@ function CasaReservationReception({
         ) : null}
       </div>
     </section>
+  )
+}
+
+function ReceptionSwitch({
+  checked,
+  disabled,
+  "aria-label": ariaLabel,
+}: {
+  checked: boolean
+  disabled?: boolean
+  "aria-label"?: string
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={ariaLabel ?? (checked ? "Reservas online activas" : "Reservas online en pausa")}
+      disabled={disabled}
+      className={cn(
+        "relative h-11 w-[4.75rem] shrink-0 rounded-full p-1 shadow-tactile transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60",
+        checked ? "bg-status-good-solid" : "bg-olive-soft",
+      )}
+    >
+      <span
+        aria-hidden
+        className={cn(
+          "block size-9 rounded-full bg-popover shadow-lift transition-transform",
+          checked ? "translate-x-8" : "translate-x-0",
+        )}
+      />
+    </button>
   )
 }
 

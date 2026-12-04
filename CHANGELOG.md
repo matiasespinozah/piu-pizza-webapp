@@ -11,15 +11,32 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Cambiado
 
+- Los logos de Instagram y TikTok del pie se recortan con esquinas al 22% para tapar el blanco de las esquinas del archivo.
+- El inicio de Casa usa la misma estructura que el de Restaurant (foto, carta, reservas y ambos locales al final). El pie es el mismo en los dos sitios: menú y horarios con el nombre de cada local, en celular y en escritorio, en un bloque más corto. Las direcciones quedan solo en Visítanos.
+- Las páginas de cliente de Casa (`/casa`, carta y reservas) dejan de responder 404 antes de leer la sesión. En local las ve el propietario; el resto sigue en 404.
+- Hub `/admin/establecimientos`: «¿Dónde deseas trabajar?» con «Elige local» en terracotta debajo; tarjetas solo con foto y nombre del local. El banner verde sigue en 32 px; el propietario ve «Cambiar de local» dentro de esa franja. Un enlace de invitación Casa con `#token` pasa a `?invite=` antes del formulario.
+- Ingreso unificado en `/admin/login` para Restaurant y Casa del propietario: tras autenticarse, el propietario cae en `/admin/establecimientos` y elige local sin volver a pedir contraseña; `/casa-admin/login` sin hash redirige al login del equipo y, con hash de invitación, muestra el formulario de Casa. Las cookies de Casa se crean solo en handlers (`POST /admin/session`, `GET /admin/casa/session/bootstrap`); el cierre de sesión borra ambas cookies y revoca el ticket de Casa sin `revokeRefreshTokens` global. `NotificationBell` deja de leer `localStorage` en el render SSR; `/casa/carta` declara `connection()` antes de leer el menú en desarrollo.
+- Configuración y Reservas del admin Casa alinean el layout con Restaurant: tarjetas en el mismo orden, mensajes al cliente editables, sin bloque extra de integraciones ni «día completo» en Configuración, y botón **Respaldo** en Reservas.
+- Scripts locales `pnpm emulators:local`, `pnpm seed:local` y `pnpm dev:emulator` (con `scripts/local-emulator.env.example`) para revisar ambos paneles contra `demo-piu-pizza` sin tocar producción; `pnpm perf:mobile` mide rutas públicas con Lighthouse 4G simulado.
+- Personal de Casa replica la pantalla de Restaurant (invitaciones, lista y nómina) con datos en `branches/casa-piu/`. El test `public-surface` trata `src/app/casa-admin/` como panel privado, igual que `src/app/admin/`.
+- Administrador Casa: inicio y reservas cargan el desk en el servidor; disponibilidad usa la grilla compartida de cupos; carta sube fotos por `/admin/casa/catalog/image`; historial real de movimientos y campana con marcar leído; métricas con periodo y visitas de `branches/casa-piu/metricsDays`; integraciones externas listadas pero deshabilitadas hasta credenciales.
 - En experiencias, Casa PIÙ no se abre y el botón dice «Pronto más novedades». Restaurant sigue entrando a su sitio. Las páginas de Casa quedan solo para el propietario. El candado de mantenimiento del despliegue queda apagado para que Restaurant vuelva a estar abierto si no hay un documento que lo encienda.
 - En los dos administradores, una barra verde dice en qué local está la persona.
 - El administrador de Casa usa el mismo marco, inicio, orden de secciones y tarjetas que Restaurant. Atención queda para el mesero, las mesas dentro de Configuración y las métricas en el inicio. Los datos siguen siendo solo de `branches/casa-piu/`.
+- Paridad visual del panel Casa: **Disponibilidad** anidada bajo Reservas en el menú lateral, interruptor de recepción con el mismo estilo que Restaurant, `admin-shell` en pantallas cliente, inicio de **Carta** con atajos de tres columnas y botones «Nuevo producto» / «Añadir nueva categoría».
 - La foto de Casa en el selector pesa 221 KB en WebP (`casa-piu.webp`) en lugar del PNG de 3 MB. En el celular el restaurante descarga solo la foto móvil.
 - El candado de mantenimiento de esta noche (`2026-12-03-noche`) ignora un `deployLockReleased` anterior. El propietario lo suelta al apagarlo desde Configuración.
 - En `/carta` se quitan las luces laterales y el margen que empujaba las categorías. Las luces de arriba se mantienen y, al hacer scroll, se retiran con un fundido. Las categorías vuelven a ocupar el ancho del móvil.
 
 ### Corregido
 
+- Casa PIÙ: si ya hay sesión de Restaurant (`piu_session`) del mismo usuario autorizado, el panel enlaza `piu_casa_session` al entrar y el selector **Casa PIÙ** ya no manda al login otra vez.
+- Reservas de Casa: el botón Respaldo ya no importa `backup-drive` (Excel/node) en el cliente; usa la misma URL que Restaurant y evita el error de Turbopack.
+- Reservas de Casa: import de `ReservationListCard` faltante en `casa-reservas-board.tsx`.
+- Login local con cuentas `@piu.test`: el cliente usa el emulador Auth (`NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST` + `NEXT_PUBLIC_FIREBASE_PROJECT_ID=demo-piu-pizza`); `run-with-local-env` sobrescribe el bloque del emulador sobre `.env.local`.
+- Sintaxis rota en `src/server/casa/admin/staff.ts` que dejaba el `next dev` en error 500.
+
+- Atención de Casa replica la pantalla de Restaurant con datos de `/admin/casa/desk`. Las tarjetas de reserva en Casa usan componentes propios para no tocar Restaurant.
 - El administrador de Casa repite el diseño y las acciones de Reservas de Restaurant: recepción, filtros, historial, ficha con mesa e historial, cupos con actualización automática y tarjetas con confirmación rápida. Los datos siguen aislados en Casa.
 - Reservas, disponibilidad, carta, configuración y personal de Casa quedan con el mismo diseño que Restaurant y siguen guardando solo datos de Casa. El formulario de un producto se abre con sus datos, sin reiniciarse en un efecto.
 - La carta y el acceso de Casa en producción se resuelven dentro de una espera de solicitud. El build de App Hosting ya no prerenderiza Firebase en `/casa` ni en `/casa/carta`.

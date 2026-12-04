@@ -3,6 +3,8 @@ import type { Metadata } from "next"
 import { CasaReservasBoard, type Query } from "@/components/features/casa/admin/casa-reservas-board"
 import { santiagoParts } from "@/lib/casa/time"
 import { requireCasaSection } from "@/server/casa/authorization/panel"
+import { readCasaSession } from "@/server/casa/authorization/session"
+import { loadCasaFloorDesk, loadCasaReservationsDesk } from "@/server/casa/admin/panel-data"
 
 export const instant = false
 
@@ -14,6 +16,7 @@ function one(value: string | string[] | undefined) {
 
 export default async function CasaReservasPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireCasaSection("reservas")
+  const identity = await readCasaSession()
   const params = await searchParams
   const query: Query = {
     view: one(params.view),
@@ -25,5 +28,18 @@ export default async function CasaReservasPage({ searchParams }: { searchParams:
     id: one(params.id),
     serviceDate: one(params.serviceDate),
   }
-  return <CasaReservasBoard today={santiagoParts(new Date()).iso} query={query} />
+  const [reservations, floor] = identity
+    ? await Promise.all([loadCasaReservationsDesk(identity), loadCasaFloorDesk(identity).catch(() => null)])
+    : [{ items: [], nextCursor: null }, null]
+
+  return (
+    <CasaReservasBoard
+      today={santiagoParts(new Date()).iso}
+      query={query}
+      initialItems={reservations.items ?? []}
+      initialNextCursor={reservations.nextCursor ?? null}
+      initialGraph={floor?.operations?.graph ?? null}
+      initialReady={Boolean(identity)}
+    />
+  )
 }

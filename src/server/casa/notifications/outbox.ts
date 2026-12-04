@@ -203,13 +203,26 @@ async function sweepCasaReminders(now = new Date()) {
 async function listCasaNotices(actor: unknown) {
   await requireCasaPermission(actor, "reservations.read")
   const snap = await getDb().collection("branches").doc("casa-piu").collection("staffNotifications").orderBy("at", "desc").limit(30).get()
-  return snap.docs.map((item) => ({
-    id: item.id,
-    title: String(item.get("title") ?? ""),
-    kind: String(item.get("kind") ?? ""),
-    at: String(item.get("at") ?? ""),
-  }))
+  return snap.docs.map((item) => {
+    const read = item.get("read") === true
+    return {
+      id: item.id,
+      title: String(item.get("title") ?? "Aviso"),
+      kind: String(item.get("kind") ?? ""),
+      body: String(item.get("body") ?? ""),
+      reservationId: typeof item.get("reservationId") === "string" ? item.get("reservationId") : "",
+      at: String(item.get("at") ?? ""),
+      unread: !read,
+    }
+  })
 }
 
-export { deliverJob, listCasaNotices, notifyCasaInvitation, notifyCasaReservation, simulatedCasaTransport, sweepCasaReminders }
+async function markCasaNoticesRead(actor: unknown, ids: string[]) {
+  await requireCasaPermission(actor, "reservations.read")
+  const unique = [...new Set(ids)].filter((id) => id.length > 0 && id.length <= 120).slice(0, 20)
+  const root = getDb().collection("branches").doc("casa-piu").collection("staffNotifications")
+  await Promise.all(unique.map((id) => root.doc(id).update({ read: true }).catch(() => undefined)))
+}
+
+export { deliverJob, listCasaNotices, markCasaNoticesRead, notifyCasaInvitation, notifyCasaReservation, simulatedCasaTransport, sweepCasaReminders }
 export type { CasaTransport }

@@ -9,10 +9,17 @@ import {
   casaSessionHandleCookieName,
   casaSessionMaxAgeMs,
 } from "@/lib/casa/session-policy"
+import { sessionCookieName } from "@/lib/auth/session-policy"
 import { assertCasaAuthTarget } from "@/lib/casa/target"
+import { readStaffSession } from "@/server/auth/session"
 import { getAdminApp } from "@/server/firebase/admin"
 import { verifyCasaIdToken, verifyCasaSessionCookie } from "@/server/casa/authorization/identity"
-import { bindCasaSessionHandle, newCasaSessionHandle, revokeCasaSessionCookie } from "@/server/casa/authorization/session-gate"
+import {
+  assertCasaSessionNotRevoked,
+  bindCasaSessionHandle,
+  newCasaSessionHandle,
+  revokeCasaSessionCookie,
+} from "@/server/casa/authorization/session-gate"
 
 async function createCasaSession(idToken: string) {
   assertCasaAuthTarget()
@@ -42,6 +49,50 @@ async function readCasaSession() {
   return verifyCasaSessionCookie(value, handle)
 }
 
+/**
+ * Si el usuario ya entró al panel Restaurant (`piu_session`), abre Casa con la misma
+ * cookie de Firebase y un handle propio, sin pedir contraseña otra vez.
+ */
+async function linkCasaSessionFromStaff() {
+  assertCasaAuthTarget()
+  try {
+    const current = await readCasaSession()
+    if (current) return current
+  } catch {
+    // Cookie de Casa inválida o revocada: se intenta enlazar de nuevo.
+  }
+
+  const staff = await readStaffSession()
+  if (!staff || staff.role !== "superadmin") return null
+
+  const jar = await cookies()
+  const staffValue = jar.get(sessionCookieName)?.value
+  if (!staffValue) return null
+
+  try {
+    const decoded = await getAuth(getAdminApp()).verifySessionCookie(staffValue, true)
+    if (decoded.uid !== staff.uid) return null
+    await assertCasaSessionNotRevoked(staffValue, null)
+
+    const cookieOptions = {
+      httpOnly: true,
+      secure: casaCookieSecure(),
+      sameSite: "lax" as const,
+      path: "/",
+      maxAge: casaSessionMaxAgeMs / 1000,
+    }
+    const handle = newCasaSessionHandle()
+    jar.set(casaSessionCookieName, staffValue, cookieOptions)
+    jar.set(casaSessionHandleCookieName, handle, cookieOptions)
+    await bindCasaSessionHandle(handle, staff.uid, staffValue)
+    return await verifyCasaSessionCookie(staffValue, handle)
+  } catch {
+    jar.delete(casaSessionCookieName)
+    jar.delete(casaSessionHandleCookieName)
+    return null
+  }
+}
+
 /** Borra la cookie e invalida ese ticket de Casa sin revocar el usuario de Auth (Restaurant seguiría abierto). */
 async function clearCasaSession() {
   const jar = await cookies()
@@ -60,4 +111,4 @@ async function clearCasaSession() {
   jar.delete(casaSessionHandleCookieName)
 }
 
-export { clearCasaSession, createCasaSession, readCasaSession }
+export { clearCasaSession, createCasaSession, linkCasaSessionFromStaff, readCasaSession }

@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 
-import { CasaFooter } from "@/components/casa/casa-footer"
 import { CasaHeader } from "@/components/casa/casa-header"
 import { CasaVisitMeter } from "@/components/casa/casa-visit-meter"
 import { ReservationLegalConsents } from "@/components/features/legal/reservation-legal-consents"
@@ -236,7 +235,6 @@ function CasaReservationLive() {
           </Container>
         </Section>
       </main>
-      <CasaFooter />
     </div>
   )
 }

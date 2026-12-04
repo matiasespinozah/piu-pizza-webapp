@@ -60,6 +60,28 @@ function permissionFor(action: string): CasaPermission {
 
 const reservationPageSize = 40
 
+function eventAt(value: unknown) {
+  if (typeof value === "string") return value
+  if (value && typeof value === "object" && "toDate" in value && typeof (value as { toDate: () => Date }).toDate === "function") {
+    return (value as { toDate: () => Date }).toDate().toISOString()
+  }
+  return ""
+}
+
+function normalizeDeskEvents(raw: unknown) {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .map((item) => {
+      if (!item || typeof item !== "object") return null
+      const row = item as { type?: unknown; at?: unknown }
+      const type = typeof row.type === "string" ? row.type : ""
+      const at = eventAt(row.at)
+      if (!type || !at) return null
+      return { type, at }
+    })
+    .filter((item): item is { type: string; at: string } => item !== null)
+}
+
 function reservationCursor(value: string | null) {
   if (!value) return null
   const split = value.split("|")
@@ -92,6 +114,9 @@ async function listReservations(cursor: { date: string; createdAt: string } | nu
       proposedDate: typeof data.proposedDate === "string" ? data.proposedDate : "",
       proposedTime: typeof data.proposedTime === "string" ? data.proposedTime : "",
       createdAt: String(data.createdAt ?? ""),
+      revision: typeof data.revision === "number" ? data.revision : 1,
+      internalNotes: typeof data.internalNotes === "string" ? data.internalNotes : "",
+      events: normalizeDeskEvents(data.events),
     }
   })
   const last = snap.docs.at(-1)

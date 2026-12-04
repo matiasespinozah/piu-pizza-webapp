@@ -4,29 +4,48 @@ import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
-import { QuotaLegend } from "@/components/features/admin/quota-board"
+import { QuotaGrid, QuotaLegend } from "@/components/features/admin/quota-board"
 import { CasaAvailabilityRefresh } from "@/components/features/casa/admin/casa-availability-refresh"
 import { Button } from "@/components/ui/button"
 import { Heading } from "@/components/ui/typography"
 import { loadCasaDesk, type CasaGraph, type CasaReservationItem } from "@/components/features/casa/admin/casa-desk-client"
-import { quotaTone } from "@/lib/reservations/web-quota"
-import { cn } from "cn"
+import { casaQuotaRows } from "@/lib/casa/admin/quota-rows"
 
-const toneClass = {
-  free: "bg-status-good-soft text-status-good",
-  partial: "bg-status-waiting-soft text-status-waiting",
-  high: "bg-status-waiting-soft text-status-waiting",
-  none: "bg-status-closed-soft text-status-closed",
-} as const
+import "@/components/features/admin/admin-shell.css"
 
 const days = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const
 
-function CasaDisponibilidadBoard({ today, date, zone }: { today: string; date: string; zone: string }) {
+function zoneKey(graph: CasaGraph, zoneParam: string): "all" | "salon" | "terrace" {
+  const zones = graph.zones.filter((zone) => zone.data.status === "active")
+  if (zoneParam === "salon" || zoneParam === "terrace" || zoneParam === "all") return zoneParam
+  if (zoneParam === zones[0]?.id) return "salon"
+  if (zoneParam === zones[1]?.id) return "terrace"
+  return "all"
+}
+
+function zoneCapacity(graph: CasaGraph, zoneId: string) {
+  const seats = graph.tables.filter((table) => table.data.zoneId === zoneId && table.data.active).reduce((sum, table) => sum + table.data.seatsMax, 0)
+  return seats || Math.floor((graph.settings?.capacity.onlineCovers ?? 20) / Math.max(1, graph.zones.length))
+}
+
+function CasaDisponibilidadBoard({
+  today,
+  date,
+  zone,
+  initialGraph,
+  initialItems,
+}: {
+  today: string
+  date: string
+  zone: string
+  initialGraph?: CasaGraph | null
+  initialItems?: CasaReservationItem[]
+}) {
   const router = useRouter()
-  const [graph, setGraph] = useState<CasaGraph | null>(null)
-  const [items, setItems] = useState<CasaReservationItem[]>([])
+  const [graph, setGraph] = useState<CasaGraph | null>(initialGraph ?? null)
+  const [items, setItems] = useState<CasaReservationItem[]>(initialItems ?? [])
   const [error, setError] = useState("")
-  const [ready, setReady] = useState(false)
+  const [ready, setReady] = useState(Boolean(initialGraph))
 
   const refresh = useCallback(() => {
     Promise.all([loadCasaDesk("availability"), loadCasaDesk("reservations").catch(() => null)])
@@ -41,17 +60,18 @@ function CasaDisponibilidadBoard({ today, date, zone }: { today: string; date: s
   }, [])
 
   useEffect(() => {
+    if (initialGraph) return
     refresh()
-  }, [refresh])
+  }, [initialGraph, refresh])
 
   const chosen = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : today
   const weekday = days[new Date(`${chosen}T12:00:00`).getDay()] ?? "mon"
   const day = graph?.settings?.week?.[weekday]
   const window = day && !day.closed ? (day.reservations[0] ?? day.service[0]) : null
-  const zones = graph?.zones ?? []
-  const shown = zone === "all" ? zones : zones.filter((item) => item.id === zone)
-  const rows = window ? halfHours(window.opensAt, window.closesAt) : []
+  const zones = graph?.zones.filter((item) => item.data.status === "active") ?? []
   const closed = Boolean(day?.closed || (graph?.exceptions ?? []).some((item) => item.data.date === chosen && item.data.kind === "closed"))
+  const quotaRows = graph ? casaQuotaRows(graph, items, chosen) : null
+  const gridZone = graph ? zoneKey(graph, zone) : "all"
 
   return (
     <div className="mx-auto flex w-full max-w-[76rem] min-w-0 flex-col gap-4">
@@ -67,6 +87,7 @@ function CasaDisponibilidadBoard({ today, date, zone }: { today: string; date: s
         </Link>
       </header>
       <form
+        method="get"
         className="admin-card grid min-w-0 grid-cols-1 gap-2 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]"
         onSubmit={(event) => {
           event.preventDefault()
@@ -84,49 +105,39 @@ function CasaDisponibilidadBoard({ today, date, zone }: { today: string; date: s
           Zona
           <select name="zone" defaultValue={zone} className="admin-control">
             <option value="all">Todas las zonas</option>
-            {zones.map((item) => <option key={item.id} value={item.id}>{item.data.name}</option>)}
+            <option value="salon">{zones[0]?.data.name ?? "Zona 1"}</option>
+            {zones[1] ? <option value="terrace">{zones[1].data.name}</option> : null}
           </select>
         </label>
         <Button type="submit" className="h-11 self-end rounded-xl">Ver</Button>
       </form>
       {error ? <p className="text-sm font-semibold text-terracotta">{error}</p> : null}
-      {!ready ? null : !graph?.settings ? (
+      {!ready ? (
+        <p className="admin-card p-4 text-sm text-olive-strong">Cargando cupos de Casa…</p>
+      ) : !graph?.settings ? (
         <p className="admin-card p-4 text-sm text-olive-strong">La configuración del local no está conectada en este entorno.</p>
       ) : closed || !window ? (
         <p className="admin-card px-4 py-8 text-center text-sm text-olive-muted">
           {closed ? "Ese día está cerrado para reservas en línea." : "Falta el horario o la duración de una reserva para armar la grilla."}
         </p>
-      ) : rows.length === 0 ? (
+      ) : quotaRows === null || quotaRows.length === 0 ? (
         <p className="admin-card px-4 py-8 text-center text-sm text-olive-muted">Ese día no tiene franjas de reserva.</p>
       ) : (
         <section className="admin-card min-w-0 p-3 sm:p-4">
-          <div className={cn("mb-3 grid gap-2", shown.length > 1 ? "grid-cols-2" : "grid-cols-1")}>
-            {shown.map((item) => (
-              <p key={item.id} className="rounded-2xl bg-cream px-3 py-2">
-                <span className="block text-xs text-olive-muted">{item.data.name}</span>
-                <span className="font-heading text-xl font-extrabold text-olive">{seatsOf(graph, item.id)}</span>
-                <span className="block text-xs text-olive-muted">personas</span>
-              </p>
-            ))}
-          </div>
-          <div className={cn("grid gap-5", shown.length > 1 && "lg:grid-cols-2")}>
-            {shown.map((item) => (
-              <section key={item.id}>
-                <h2 className="mb-2 font-heading text-lg font-extrabold text-olive">{item.data.name}</h2>
-                <ul className="flex flex-col gap-2">
-                  {rows.map((time) => {
-                    const cell = cellOf(items, chosen, time, item.id, seatsOf(graph, item.id))
-                    return (
-                      <li key={time} className={cn("flex min-h-11 items-center rounded-2xl px-3 py-2 text-sm font-semibold", toneClass[quotaTone(cell)])}>
-                        {line(time, item.data.name, cell)}
-                      </li>
-                    )
-                  })}
-                </ul>
-              </section>
-            ))}
+          <div className="mb-3 grid grid-cols-2 gap-2">
+            <p className="rounded-2xl bg-cream px-3 py-2">
+              <span className="block text-xs text-olive-muted">{zones[0]?.data.name ?? "Zona 1"}</span>
+              <span className="font-heading text-xl font-extrabold text-olive">{zones[0] ? zoneCapacity(graph, zones[0].id) : 0}</span>
+              <span className="block text-xs text-olive-muted">personas</span>
+            </p>
+            <p className="rounded-2xl bg-cream px-3 py-2">
+              <span className="block text-xs text-olive-muted">{zones[1]?.data.name ?? "Zona 2"}</span>
+              <span className="font-heading text-xl font-extrabold text-olive">{zones[1] ? zoneCapacity(graph, zones[1].id) : zones[0] ? zoneCapacity(graph, zones[0].id) : 0}</span>
+              <span className="block text-xs text-olive-muted">personas</span>
+            </p>
           </div>
           <CasaAvailabilityRefresh onTick={refresh} />
+          <QuotaGrid rows={quotaRows} zone={gridZone} />
           <div className="mt-4">
             <QuotaLegend />
           </div>
@@ -134,44 +145,6 @@ function CasaDisponibilidadBoard({ today, date, zone }: { today: string; date: s
       )}
     </div>
   )
-}
-
-function seatsOf(graph: CasaGraph, zoneId: string) {
-  const seats = graph.tables.filter((table) => table.data.zoneId === zoneId && table.data.active).reduce((sum, table) => sum + table.data.seatsMax, 0)
-  return seats || graph.settings?.capacity.onlineCovers || 0
-}
-
-function cellOf(items: CasaReservationItem[], date: string, time: string, zoneId: string, web: number) {
-  const used = items
-    .filter((item) => item.date === date && item.time === time && item.zoneId === zoneId && (item.status === "confirmed" || item.status === "arrived"))
-    .reduce((sum, item) => sum + item.partySize, 0)
-  return { used, web }
-}
-
-function line(time: string, label: string, cell: { used: number; web: number }) {
-  const who = cell.used === 1 ? "llega 1 persona" : `llegan ${cell.used} personas`
-  if (cell.web <= 0) return `${time} — ${label}: sin lugar · ${who}`
-  return `${time} — ${label}: quedan ${Math.max(0, cell.web - cell.used)} de ${cell.web} personas · ${who}`
-}
-
-function halfHours(opensAt: string, closesAt: string) {
-  const rows: string[] = []
-  let cursor = minutes(opensAt)
-  const end = minutes(closesAt)
-  while (cursor < end && rows.length < 48) {
-    rows.push(clock(cursor))
-    cursor += 30
-  }
-  return rows
-}
-
-function minutes(value: string) {
-  const [hour, minute] = value.split(":").map(Number)
-  return hour * 60 + minute
-}
-
-function clock(value: number) {
-  return `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`
 }
 
 export { CasaDisponibilidadBoard }

@@ -401,7 +401,7 @@ async function applyTransition(
       if (action === "note") {
         const notes = extra?.notes?.trim() ?? ""
         if (notes.length > 280) throw new CasaDataError("invalid-document")
-        patch.notes = notes
+        patch.internalNotes = notes
       }
       if (action === "assign") {
         const tableIds = extra?.tableIds ?? []
