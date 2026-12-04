@@ -45,6 +45,8 @@ function payload(overrides = {}) {
     customerName: "Ana Soto",
     customerPhone: "+56 9 2887 3619",
     customerEmail: "ana.soto@correo.cl",
+    marketingOptIn: false,
+    termsAccepted: true,
     notes: "Sin cebolla",
     ...overrides,
   }

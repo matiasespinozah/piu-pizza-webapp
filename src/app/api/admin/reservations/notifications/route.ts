@@ -5,6 +5,7 @@ import { requestIsTrusted } from "@/lib/auth/session-policy"
 import { StaffAccessError } from "@/server/auth/authorization"
 import { readStaffGate } from "@/server/auth/session"
 import { listStaffNotices, markStaffNoticesRead } from "@/server/reservations/notifications"
+import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
 
 const noStore = { "Cache-Control": "no-store" }
 
@@ -19,7 +20,9 @@ function trusted(request: Request) {
   })
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  const blocked = await blockUnlessMaintenanceOwner(request)
+  if (blocked) return blocked
   const gate = await readStaffGate()
   if (gate.status !== 200) return NextResponse.json({ ok: false }, { status: gate.status, headers: noStore })
   try {
@@ -32,6 +35,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const blocked = await blockUnlessMaintenanceOwner(request)
+  if (blocked) return blocked
   if (!trusted(request)) return NextResponse.json({ ok: false }, { status: 403, headers: noStore })
   const gate = await readStaffGate()
   if (gate.status !== 200) return NextResponse.json({ ok: false }, { status: gate.status, headers: noStore })

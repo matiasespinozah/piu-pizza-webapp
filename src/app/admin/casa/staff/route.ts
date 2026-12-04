@@ -1,0 +1,37 @@
+import { readCasaStaffBoard, runCasaStaff } from "@/server/casa/admin/staff"
+import { casaClosed, casaFailed, casaJson, casaTrusted } from "@/server/casa/authorization/http"
+import { readCasaSession } from "@/server/casa/authorization/session"
+import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
+
+export async function GET(request: Request) {
+  const blocked = await blockUnlessMaintenanceOwner(request)
+  if (blocked) return blocked
+  const closed = casaClosed()
+  if (closed) return closed
+  try {
+    const identity = await readCasaSession()
+    if (!identity) return casaJson({ ok: false }, 401)
+    const board = await readCasaStaffBoard(identity)
+    return casaJson({ ok: true, ...board })
+  } catch (error) {
+    return casaFailed(error)
+  }
+}
+
+export async function POST(request: Request) {
+  const blocked = await blockUnlessMaintenanceOwner(request)
+  if (blocked) return blocked
+  const closed = casaClosed()
+  if (closed) return closed
+  if (!casaTrusted(request)) return casaJson({ ok: false }, 403)
+  try {
+    const identity = await readCasaSession()
+    if (!identity) return casaJson({ ok: false }, 401)
+    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
+    if (!body) return casaJson({ ok: false }, 400)
+    const result = await runCasaStaff(identity, body)
+    return casaJson({ ok: true, result })
+  } catch (error) {
+    return casaFailed(error)
+  }
+}

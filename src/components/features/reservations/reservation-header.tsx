@@ -4,6 +4,7 @@ import Image from "next/image"
 
 import reserva from "@/assets/reservations/reserva.webp"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
+import { ReservationVenueCallout } from "@/components/features/reservations/reservation-venue-callout"
 import { Eyebrow, Heading } from "@/components/ui/typography"
 import { getPublicOpeningHours, type HoursLine } from "@/server/reservations/public-hours"
 
@@ -34,6 +35,7 @@ async function ReservationHeader() {
       <Heading as="h1" size="h3" className="mt-1">
         Tu reserva te espera.
       </Heading>
+      <ReservationVenueCallout venueId="restaurant" phase="intro" className="mt-4 lg:mt-5" />
       <Accordion type="single" collapsible className="mt-3 rounded-2xl border border-olive-line bg-surface-raised px-4 lg:hidden">
         <AccordionItem value="hours">
           <AccordionTrigger className="min-h-11 items-center py-2 text-sm font-semibold text-olive hover:no-underline">

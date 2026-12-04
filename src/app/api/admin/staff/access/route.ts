@@ -6,6 +6,7 @@ import { requestIsTrusted } from "@/lib/auth/session-policy"
 import { StaffAccessError } from "@/server/auth/authorization"
 import { readStaffGate } from "@/server/auth/session"
 import { StaffControlError, approveStaff, changeStaffRole, reactivateStaff, rejectStaff, revokeStaffAccess, suspendStaff } from "@/server/staff/access"
+import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
 
 const noStore = { "Cache-Control": "private, no-store" }
 
@@ -38,6 +39,8 @@ function failure(error: unknown) {
 }
 
 export async function POST(request: Request) {
+  const blocked = await blockUnlessMaintenanceOwner(request)
+  if (blocked) return blocked
   if (!trusted(request)) return NextResponse.json({ ok: false, message: "No se pudo completar la operación." }, { status: 403, headers: noStore })
   const gate = await readStaffGate()
   if (gate.status !== 200) return NextResponse.json({ ok: false, message: "Tu sesión venció. Vuelve a entrar." }, { status: gate.status, headers: noStore })

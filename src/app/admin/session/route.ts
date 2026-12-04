@@ -4,6 +4,7 @@ import { NextResponse } from "next/server"
 import { requestIsTrusted } from "@/lib/auth/session-policy"
 import { StaffAccessError } from "@/server/auth/authorization"
 import { clearStaffSession, createStaffSession } from "@/server/auth/session"
+import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
 
 const tokenBody = z.object({ idToken: z.string().min(20).max(8192) }).strict()
 
@@ -21,6 +22,8 @@ function denied(status: number) {
 }
 
 export async function POST(request: Request) {
+  const blocked = await blockUnlessMaintenanceOwner(request)
+  if (blocked) return blocked
   if (!trusted(request)) return denied(403)
 
   let body: unknown
@@ -48,6 +51,8 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const blocked = await blockUnlessMaintenanceOwner(request)
+  if (blocked) return blocked
   if (!trusted(request)) return denied(403)
   await clearStaffSession()
   return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } })

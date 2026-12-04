@@ -69,12 +69,12 @@ function oldest(files: DriveFile[]) {
   return [...files].sort((left, right) => (left.createdTime ?? "").localeCompare(right.createdTime ?? "") || left.id.localeCompare(right.id))[0]
 }
 
-async function keepPreviousCopy(drive: BackupDrive, current: DriveFile) {
+async function keepNamedCopy(drive: BackupDrive, current: DriveFile, previousName: string) {
   const bytes = await drive.download(current.id)
   if (bytes.byteLength < 64) throw Object.assign(new Error("drive_request_failed"), { status: 502 })
-  const previous = await drive.list(backupPreviousName)
+  const previous = await drive.list(previousName)
   if (previous.length === 0) {
-    await drive.create(backupPreviousName, bytes)
+    await drive.create(previousName, bytes)
     return
   }
   const target = oldest(previous)
@@ -82,17 +82,21 @@ async function keepPreviousCopy(drive: BackupDrive, current: DriveFile) {
   await drive.update(target.id, bytes)
 }
 
-async function publishReservationWorkbook(drive: BackupDrive, bytes: Buffer): Promise<DrivePublishResult> {
+async function publishReservationWorkbook(
+  drive: BackupDrive,
+  bytes: Buffer,
+  names: { file: string; previous: string } = { file: backupFileName, previous: backupPreviousName },
+): Promise<DrivePublishResult> {
   if (bytes.byteLength < 64) return { ok: false, alert: "generation_failed" }
   let files: DriveFile[]
   try {
-    files = await drive.list(backupFileName)
+    files = await drive.list(names.file)
   } catch (error) {
     return { ok: false, alert: publishAlert(error) }
   }
   if (files.length === 0) {
     try {
-      const created = await drive.create(backupFileName, bytes)
+      const created = await drive.create(names.file, bytes)
       if (!created.id) return { ok: false, alert: "write_failed" }
       return { ok: true, fileId: created.id, created: true, duplicate: false }
     } catch (error) {
@@ -102,7 +106,7 @@ async function publishReservationWorkbook(drive: BackupDrive, bytes: Buffer): Pr
   const current = oldest(files)
   if (!current) return { ok: false, alert: "write_failed" }
   try {
-    await keepPreviousCopy(drive, current)
+    await keepNamedCopy(drive, current, names.previous)
     await drive.update(current.id, bytes)
   } catch (error) {
     return { ok: false, alert: publishAlert(error) }

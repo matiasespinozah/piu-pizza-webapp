@@ -1,8 +1,8 @@
-import Image from "next/image"
 import Link from "next/link"
 import { cn } from "cn"
 
 import { CopyrightYear } from "@/components/features/layout/copyright-year"
+import { FooterSocialLinks } from "@/components/features/layout/footer-social-links"
 import { Button } from "@/components/ui/button"
 import { Logo } from "@/components/ui/logo"
 import { Container } from "@/components/ui/layout"
@@ -16,7 +16,7 @@ function SiteFooter({ hours }: { hours: HoursLine[] }) {
       <Container className="grid gap-12 py-16 sm:py-20 lg:grid-cols-3 lg:gap-16 lg:py-24">
         <div>
           <Link
-            href="/#inicio"
+            href="/experiencias"
             className="inline-flex rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cream md:hidden"
           >
             <Logo size={88} className="size-[5.5rem]" />
@@ -72,27 +72,7 @@ function SiteFooter({ hours }: { hours: HoursLine[] }) {
             <p className="font-label text-xs font-semibold tracking-[0.16em] text-terracotta-soft uppercase">
               Síguenos
             </p>
-            <ul className="mt-4 flex gap-2">
-              {socialLinks.map((link) => (
-                <li key={link.id}>
-                  <a
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${link.label}, se abre en una pestaña nueva`}
-                    className="inline-flex size-11 items-center justify-center rounded-xl outline-none transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cream"
-                  >
-                    <Image
-                      src={link.icon}
-                      alt=""
-                      width={32}
-                      height={32}
-                      className="size-8 overflow-hidden rounded-xl object-cover"
-                    />
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <FooterSocialLinks links={socialLinks} className="mt-4" />
           </div>
         </div>
       </Container>

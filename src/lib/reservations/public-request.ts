@@ -16,6 +16,7 @@ const publicRequestSchema = z
     customerPhone: z.string(),
     customerEmail: z.string(),
     marketingOptIn: z.boolean().optional(),
+    termsAccepted: z.literal(true, { message: "Debes aceptar las condiciones de reserva y declarar conocer la política de privacidad." }),
     notes: z.string().optional(),
   })
   .strict()
@@ -30,6 +31,7 @@ type PublicReservationInput = {
   customerPhone: string
   customerEmail: string
   marketingOptIn: boolean
+  termsAccepted: true
   notes: string
 }
 
@@ -61,6 +63,7 @@ function readPublicBody(raw: string, now = new Date(), rules?: Parameters<typeof
     customerPhone: parsed.data.customerPhone,
     customerEmail: parsed.data.customerEmail,
     marketingOptIn: parsed.data.marketingOptIn === true,
+    termsAccepted: parsed.data.termsAccepted,
     notes: parsed.data.notes ?? "",
   }
   const errors = validateContact(draft, now, rules)
@@ -80,6 +83,7 @@ function readPublicBody(raw: string, now = new Date(), rules?: Parameters<typeof
     customerPhone: draft.customerPhone,
     customerEmail: email.email,
     marketingOptIn: draft.marketingOptIn,
+    termsAccepted: parsed.data.termsAccepted,
     notes: draft.notes.trim(),
   }
 }

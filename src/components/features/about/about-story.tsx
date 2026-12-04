@@ -6,13 +6,12 @@ import { Fraunces } from "next/font/google"
 import cocina from "@/assets/about/cocina-nosotros.webp"
 import cocinaSmall from "@/assets/about/cocina-nosotros-1200.webp"
 import equipo from "@/assets/about/equipo-2-anos.webp"
-import interior from "@/assets/about/interior-nosotros.webp"
-import interiorSmall from "@/assets/about/interior-nosotros-1200.webp"
 import horno from "@/assets/about/llegada-horno.webp"
 import maestro from "@/assets/about/maestro-2023.webp"
 import primerDia from "@/assets/about/primer-dia.webp"
 import daniele from "@/assets/about/primera-visita-maestro.webp"
 import italia from "@/assets/about/segundo-lugar-2026.webp"
+import { AboutHero } from "@/components/features/about/about-hero"
 import { StoryFrame } from "@/components/features/about/story-frame"
 import { Button } from "@/components/ui/button"
 import { ResponsivePhoto } from "@/components/ui/responsive-photo"
@@ -97,27 +96,10 @@ function HistoryPhoto({
 function AboutStory() {
   return (
     <div>
+      <AboutHero />
+
       <div className="mx-auto flex w-full max-w-[1200px] flex-col px-4 sm:px-6 lg:px-8">
-        <header className="pt-8 pb-12 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-24">
-          <Eyebrow className="text-terracotta">Nuestra historia</Eyebrow>
-          <Heading as="h1" size="display" className="mt-4 max-w-[10ch] text-olive">
-            Quiénes somos
-          </Heading>
-          <Text size="lead" className="mt-5 max-w-[34rem] border-t border-olive-line pt-5">
-            Somos Felipe y Camila, una familia detrás de un sueño que comenzó en la cocina de nuestra casa, en Maipú.
-          </Text>
-        </header>
-
-        <section className="border-l-2 border-terracotta py-1 pl-5 pb-14 md:max-w-[38rem] md:pb-20">
-          <Eyebrow className="text-terracotta">La casa</Eyebrow>
-          <Text className="mt-4">
-            Todo partió durante la pandemia, cuando Felipe comenzó a preparar pizzas para amigos y conocidos, con un horno
-            convencional, apenas $50.000 y muchas ganas de aprender. Lo que empezó como algo pequeño fue creciendo, y con
-            ello también las ganas de llevar nuestras pizzas a otro nivel.
-          </Text>
-        </section>
-
-        <section className="pb-16 md:pb-28">
+        <section className="pb-16 pt-10 sm:pt-12 md:pb-28 md:pt-14">
           <Eyebrow className="text-terracotta">2023</Eyebrow>
           <Text className="mt-4 max-w-[40rem]">
             Después de años de práctica, de aprender con chefs profesionales y con nuestro maestro Daniele, y de mucho
@@ -245,33 +227,24 @@ function AboutStory() {
       </section>
 
       <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
-        <section className="grid items-start gap-8 py-14 md:grid-cols-12 md:gap-12 md:py-24">
-          <HistoryPhoto
-            side="left"
-            image={interior}
-            small={interiorSmall}
-            alt="Interior de PIÙ: mesas, mesón y el logo junto a la barra."
-            className="md:sticky md:top-24 md:col-span-5"
-            frameClassName="-mx-4 sm:-mx-6 md:mx-0 md:rounded-2xl"
-            sizes="(max-width: 768px) 100vw, 40vw"
-          />
-          <div className="md:col-span-6 md:col-start-7">
-            <Text>Hoy seguimos creciendo, aprendiendo y disfrutando lo que hacemos, sin olvidar de dónde venimos.</Text>
-            <Heading as="h2" size="h2" className="mt-10 text-olive">
-              Lo que nos mueve
-            </Heading>
-            <ol className="mt-6">
-              {drives.map((item) => (
-                <li key={item.number} className="grid grid-cols-[2.5rem_1fr] gap-3 border-t border-olive-line py-5">
-                  <span className="pt-1 font-label text-xs font-semibold tracking-[0.14em] text-terracotta">{item.number}</span>
-                  <div>
-                    <h3 className="font-heading text-xl font-bold tracking-[-0.02em] text-olive">{item.title}</h3>
-                    <Text className="mt-2 max-w-[58ch]">{item.body}</Text>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
+        <section className="py-14 md:py-24">
+          <Text className="max-w-[40rem]">
+            Hoy seguimos creciendo, aprendiendo y disfrutando lo que hacemos, sin olvidar de dónde venimos.
+          </Text>
+          <Heading as="h2" size="h2" className="mt-10 text-olive">
+            Lo que nos mueve
+          </Heading>
+          <ol className="mt-6 max-w-3xl">
+            {drives.map((item) => (
+              <li key={item.number} className="grid grid-cols-[2.5rem_1fr] gap-3 border-t border-olive-line py-5">
+                <span className="pt-1 font-label text-xs font-semibold tracking-[0.14em] text-terracotta">{item.number}</span>
+                <div>
+                  <h3 className="font-heading text-xl font-bold tracking-[-0.02em] text-olive">{item.title}</h3>
+                  <Text className="mt-2 max-w-[58ch]">{item.body}</Text>
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
 
         <footer className="border-t border-olive-line py-14 sm:py-20 lg:py-28">

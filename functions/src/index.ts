@@ -23,7 +23,8 @@ import type { ReservationStatus, ReservationZone } from "@/lib/reservations/type
 
 import type { BackupDatabase } from "../../src/lib/reservations/backup-source"
 import { backupDriveClient, type GoogleDriveApi } from "../../src/lib/reservations/backup-drive-client"
-import { backupServiceAccount, runReservationDriveBackup } from "../../src/lib/reservations/backup-drive"
+import { runHourlyBackups } from "../../src/lib/reservations/backup-hourly"
+import { backupServiceAccount } from "../../src/lib/reservations/backup-drive"
 
 const resendApiKey = defineSecret("RESEND_API_KEY")
 const reservationEmails = defineString("PIU_RESERVATION_EMAILS", { default: "off" })
@@ -56,8 +57,27 @@ const reservationBackup = onSchedule(
     retryCount: 0,
   },
   async () => {
-    const result = await runReservationDriveBackup(getFirestore() as unknown as BackupDatabase, cloudDrive())
-    if (!result.ok) throw new Error(`reservation_backup_failed:${result.alert}`)
+    const closedDrive = {
+      async list() {
+        throw new Error("drive_closed")
+      },
+      async create() {
+        throw new Error("drive_closed")
+      },
+      async update() {
+        throw new Error("drive_closed")
+      },
+      async download() {
+        throw new Error("drive_closed")
+      },
+    }
+    const result = await runHourlyBackups({
+      db: getFirestore() as unknown as BackupDatabase,
+      drive: cloudDrive(),
+      restaurantHistory: { folderId: "", drive: closedDrive, read: async () => ({ complete: false }), lock: { busy: false } },
+      casa: { folderId: "", drive: closedDrive, read: async () => ({ complete: false }), lock: { busy: false } },
+    })
+    if (!result.operational.ok) throw new Error(`reservation_backup_failed:${result.operational.alert}`)
   },
 )
 

@@ -35,6 +35,8 @@ function body(overrides = {}) {
     customerName: "Ana Soto",
     customerPhone: "+56 9 2887 3619",
     customerEmail: "ana.soto@correo.cl",
+    marketingOptIn: false,
+    termsAccepted: true,
     notes: "",
     ...overrides,
   }
@@ -178,6 +180,8 @@ test("una solicitud válida queda limitada a los datos del cliente", () => {
   assert.equal(parsed.marketingOptIn, false)
   assert.equal(readPublicBody(JSON.stringify(body({ marketingOptIn: true })), now).marketingOptIn, true)
   fails({ ...body(), marketingOptIn: "si" }, 400)
+  fails({ ...body(), termsAccepted: false }, 400)
+  fails({ ...body(), termsAccepted: undefined }, 400)
   const normalized = readPublicBody(JSON.stringify(body({ customerEmail: "  ANA.SOTO@Correo.CL " })), now)
   assert.equal(normalized.customerEmail, "ana.soto@correo.cl")
   fails({ ...body(), customerEmail: "ana" }, 422)
@@ -682,13 +686,22 @@ test("la casilla de promociones nace marcada y la aceptación queda en la reserv
   assert.equal(readPublicBody(JSON.stringify(body({ marketingOptIn: false })), now).marketingOptIn, false)
   const form = readFileSync(new URL("../src/components/features/reservations/reservation-form.tsx", import.meta.url), "utf8")
   assert.match(form, /marketingOptIn: true/)
-  assert.match(form, /Acepto recibir información, novedades y promociones de PIÙ Pizza & Dolce por correo electrónico/)
-  assert.match(form, /Si no la quieres, desmárcala/)
+  assert.match(form, /termsAccepted: false/)
+  assert.match(form, /ReservationLegalConsents/)
+  assert.match(form, /!draft\.termsAccepted/)
+  const consents = readFileSync(new URL("../src/components/features/legal/reservation-legal-consents.tsx", import.meta.url), "utf8")
+  assert.match(consents, /target="_blank"/)
+  assert.match(consents, /legalCondicionesHref/)
+  const legalMeta = readFileSync(new URL("../src/lib/legal/meta.ts", import.meta.url), "utf8")
+  assert.match(legalMeta, /#condiciones/)
+  assert.match(legalMeta, /#privacidad/)
+  assert.match(consents, /promociones, descuentos y novedades/)
   const service = readFileSync(new URL("../src/server/reservations/service.ts", import.meta.url), "utf8")
-  assert.match(service, /marketingConsent: true/)
+  assert.match(service, /marketingConsent: input\.marketingOptIn/)
   assert.match(service, /marketingConsentAt: stamp/)
   assert.match(service, /marketingConsentSource: "web_reservation"/)
-  assert.match(service, /marketingConsentVersion: "v1"/)
+  assert.match(service, /termsAcceptedAt: stamp/)
+  assert.match(service, /termsAcceptedVersion: legalDocumentVersion/)
   assert.match(service, /input\.marketingOptIn/)
   assert.doesNotMatch(service, /marketingSubscribers|marketingTokens|confirmToken|createMarketingToken/)
   assert.doesNotMatch(service, /reservationGuests/)
