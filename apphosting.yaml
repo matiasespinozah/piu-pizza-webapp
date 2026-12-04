@@ -12,16 +12,14 @@ runConfig:
   concurrency: 80
 
 env:
-  # Mantenimiento armado en el despliegue. Si no existe restaurantSettings/maintenance,
-  # la primera solicitud deja el sitio en mantenimiento y solo entra el propietario.
+  # El mantenimiento queda disponible para el propietario, sin candado de despliegue.
+  # Sin documento, Restaurant está abierto. Casa sigue cerrada al público.
   - variable: PIU_MAINTENANCE_MODE
     value: "on"
   - variable: PIU_MAINTENANCE_IF_UNSET
-    value: "on"
-  # Obliga el mantenimiento en el primer despliegue aunque el documento esté apagado.
-  # El propietario lo suelta desde Configuración; eso graba deployLockReleased.
+    value: "off"
   - variable: PIU_MAINTENANCE_DEPLOY_LOCK
-    value: "on"
+    value: "off"
   - variable: PIU_MAINTENANCE_LOCK_ID
     value: "2026-12-03-noche"
   # Casa contra Firebase real. El sitio público sigue cerrado.

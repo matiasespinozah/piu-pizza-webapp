@@ -136,12 +136,12 @@ test("el panel de Casa abre según la membresía y no según la sesión de Resta
     const casaOnly = await casaSession("panel.casa@example.test")
     assert.equal(casaOnly.body.casa, true)
     assert.equal(casaOnly.body.restaurant, false)
-    const casaHtml = await (await page("/casa-admin", casaOnly.cookie)).text()
-    assert.equal(casaHtml.includes("Restaurant PIÙ"), false)
-    assert.equal(casaHtml.includes("Personal"), false)
+    const casaHome = await page("/casa-admin", casaOnly.cookie)
+    assert.equal(casaHome.status, 307)
+    assert.match(casaHome.headers.get("location") ?? "", /\/casa-admin\/sin-acceso$/)
     const casaPersonal = await page("/casa-admin/personal", casaOnly.cookie)
     assert.equal(casaPersonal.status, 307)
-    assert.match(casaPersonal.headers.get("location") ?? "", /\/casa-admin$/)
+    assert.match(casaPersonal.headers.get("location") ?? "", /\/casa-admin\/sin-acceso$/)
     const restaurantFromCasa = await fetch(`${origin}/admin/session`, {
       method: "POST",
       headers: {
@@ -179,14 +179,17 @@ test("el panel de Casa abre según la membresía y no según la sesión de Resta
     assert.match(casaWithRestaurantCookie.headers.get("location") ?? "", /\/casa-admin\/login$/)
 
     const carta = await casaSession("panel.carta@example.test")
-    assert.equal((await page("/casa-admin/carta", carta.cookie)).status, 200)
+    const cartaHome = await page("/casa-admin/carta", carta.cookie)
+    assert.equal(cartaHome.status, 307)
+    assert.match(cartaHome.headers.get("location") ?? "", /\/casa-admin\/sin-acceso$/)
     const cartaReservas = await page("/casa-admin/reservas", carta.cookie)
     assert.equal(cartaReservas.status, 307)
-    assert.match(cartaReservas.headers.get("location") ?? "", /\/casa-admin$/)
+    assert.match(cartaReservas.headers.get("location") ?? "", /\/casa-admin\/sin-acceso$/)
 
     const both = await casaSession("panel.ambos@example.test")
-    const bothClosed = await (await page("/casa-admin", both.cookie)).text()
-    assert.match(bothClosed, /Su sesión no se abre desde Casa/)
+    const bothClosed = await page("/casa-admin", both.cookie)
+    assert.equal(bothClosed.status, 307)
+    assert.match(bothClosed.headers.get("location") ?? "", /\/casa-admin\/sin-acceso$/)
     const bothRestaurant = await fetch(`${origin}/admin/session`, {
       method: "POST",
       headers: {
@@ -197,8 +200,9 @@ test("el panel de Casa abre según la membresía y no según la sesión de Resta
       },
       body: JSON.stringify({ idToken: both.idToken }),
     })
-    const bothHtml = await (await page("/casa-admin", `${both.cookie}; ${cookieFrom(bothRestaurant, "piu_session")}`)).text()
-    assert.match(bothHtml, /href="\/admin"/)
+    const bothHtml = await page("/casa-admin", `${both.cookie}; ${cookieFrom(bothRestaurant, "piu_session")}`)
+    assert.equal(bothHtml.status, 307)
+    assert.match(bothHtml.headers.get("location") ?? "", /\/casa-admin\/sin-acceso$/)
 
     const nobody = await casaSession("panel.nadie@example.test")
     assert.equal(nobody.body.casa, false)
