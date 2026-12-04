@@ -11,6 +11,7 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Cambiado
 
+- El administrador de Casa usa el mismo marco, inicio, orden de secciones y tarjetas que Restaurant. Atención queda para el mesero, las mesas dentro de Configuración y las métricas en el inicio. Los datos siguen siendo solo de `branches/casa-piu/`.
 - La foto de Casa en el selector pesa 221 KB en WebP (`casa-piu.webp`) en lugar del PNG de 3 MB. En el celular el restaurante descarga solo la foto móvil.
 - El candado de mantenimiento de esta noche (`2026-12-03-noche`) ignora un `deployLockReleased` anterior. El propietario lo suelta al apagarlo desde Configuración.
 - En `/carta` se quitan las luces laterales y el margen que empujaba las categorías. Las luces de arriba se mantienen y, al hacer scroll, se retiran con un fundido. Las categorías vuelven a ocupar el ancho del móvil.

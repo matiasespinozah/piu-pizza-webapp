@@ -39,10 +39,10 @@ function labels(template) {
 }
 
 test("el menú de Casa sigue el permiso y no el rol de Restaurant", () => {
-  assert.deepEqual(labels("administrador"), ["inicio", "reservas", "atencion", "mesas", "disponibilidad", "carta", "configuracion", "metricas"])
-  assert.deepEqual(labels("reservas"), ["inicio", "reservas", "atencion", "mesas", "disponibilidad"])
+  assert.deepEqual(labels("administrador"), ["inicio", "reservas", "disponibilidad", "carta", "configuracion"])
+  assert.deepEqual(labels("reservas"), ["inicio", "reservas", "disponibilidad"])
   assert.deepEqual(labels("carta"), ["inicio", "carta"])
-  assert.deepEqual(labels("mesero"), ["inicio", "reservas", "atencion", "mesas"])
+  assert.deepEqual(labels("mesero"), ["atencion"])
   assert.equal(labels("carta").includes("reservas"), false)
   assert.equal(labels("reservas").includes("carta"), false)
   assert.equal(labels("reservas").includes("personal"), false)
@@ -62,7 +62,7 @@ test("el menú de Casa sigue el permiso y no el rol de Restaurant", () => {
       null,
     ),
   ).map((item) => item.section)
-  assert.deepEqual(owner, ["inicio", "reservas", "atencion", "mesas", "disponibilidad", "carta", "configuracion", "personal", "metricas"])
+  assert.deepEqual(owner, ["inicio", "reservas", "disponibilidad", "carta", "configuracion", "personal"])
 })
 
 test("el panel de Casa no escribe la sesión ni el claim de Restaurant", () => {

@@ -94,11 +94,11 @@ function CasaCatalogBoard() {
     <section className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <header className="flex flex-col gap-2">
         <Heading as="h1" size="h3">Carta</Heading>
-        <Text tone="muted">Los cambios quedan en Casa y se publican aparte, en /casa/carta. Las fotografías siguen pendientes.</Text>
+        <Text tone="muted">Los cambios se publican en la carta de Casa.</Text>
       </header>
       {error ? <p className="text-sm font-semibold text-terracotta">{error}</p> : null}
       <form
-        className="admin-sheet flex flex-col gap-3 rounded-2xl p-4"
+        className="admin-card flex flex-col gap-3 rounded-2xl p-4"
         onSubmit={(event) => {
           event.preventDefault()
           void act({ action: "category-create", name, description, sortOrder })
@@ -115,7 +115,7 @@ function CasaCatalogBoard() {
       </form>
       <ul className="flex flex-col gap-2">
         {categories.map((category) => (
-          <li key={category.id} className="admin-sheet flex flex-col gap-2 rounded-2xl p-4">
+          <li key={category.id} className="admin-card flex flex-col gap-2 rounded-2xl p-4">
             <p className="font-heading text-lg font-bold text-olive">{category.name}</p>
             <p className="text-sm text-olive-muted">{category.isVisible ? "Visible" : "Oculta"} · orden {category.sortOrder}</p>
             <Button type="button" variant="secondary" className="min-h-11" disabled={pending} onClick={() => void act({ action: "category-update", id: category.id, name: category.name, description: category.description, sortOrder: category.sortOrder, active: category.active, isVisible: !category.isVisible })}>
@@ -125,7 +125,7 @@ function CasaCatalogBoard() {
         ))}
       </ul>
       <form
-        className="admin-sheet flex flex-col gap-3 rounded-2xl p-4"
+        className="admin-card flex flex-col gap-3 rounded-2xl p-4"
         onSubmit={(event) => {
           event.preventDefault()
           void act({
@@ -162,7 +162,7 @@ function CasaCatalogBoard() {
       </form>
       <ul className="flex flex-col gap-2">
         {products.map((product) => (
-          <li key={product.id} className="admin-sheet flex flex-col gap-2 rounded-2xl p-4">
+          <li key={product.id} className="admin-card flex flex-col gap-2 rounded-2xl p-4">
             <p className="font-heading text-lg font-bold text-olive">{product.name}</p>
             <p className="text-sm text-olive-muted">${product.priceClp.toLocaleString("es-CL")} · {product.availability === "available" ? "Disponible" : "Agotado"}{product.isFeatured ? " · Destacado" : ""}</p>
             <div className="grid grid-cols-2 gap-2">
@@ -177,7 +177,7 @@ function CasaCatalogBoard() {
         ))}
       </ul>
       <Button type="button" className="min-h-11" loading={pending} onClick={() => void act({ action: "publish" })}>
-        {published ? "Publicar de nuevo en /casa/carta" : "Publicar en /casa/carta"}
+        {published ? "Publicar de nuevo" : "Publicar carta"}
       </Button>
     </section>
   )

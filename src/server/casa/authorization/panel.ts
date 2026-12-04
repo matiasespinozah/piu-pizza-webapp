@@ -4,7 +4,7 @@ import { cache } from "react"
 import { notFound, redirect } from "next/navigation"
 
 import { CasaAccessError } from "@/lib/casa/access"
-import { casaRoleLabel, casaSectionsFor, type CasaAdminSection } from "@/lib/casa/admin-nav"
+import { casaCanOpen, casaRoleLabel, casaSectionsFor, isCasaServiceOnly, type CasaAdminSection } from "@/lib/casa/admin-nav"
 import { CasaDataError } from "@/lib/casa/errors"
 import { getCasaEffectivePermissions } from "@/lib/casa/membership"
 import { assertCasaAuthTarget } from "@/lib/casa/target"
@@ -43,6 +43,8 @@ const readCasaPanel = cache(async () => {
     state: "ready" as const,
     email: identity.email,
     roleLabel: casaRoleLabel(identity.globalOwner, membership?.template ?? null),
+    permissions,
+    serviceOnly: isCasaServiceOnly(permissions),
     sections: casaSectionsFor(permissions),
     restaurantAuthorized: identity.restaurantRole !== null,
     restaurantOpen: Boolean(staff && staff.uid === identity.uid),
@@ -59,7 +61,7 @@ async function requireCasaPanel() {
 
 async function requireCasaSection(section: CasaAdminSection) {
   const panel = await requireCasaPanel()
-  if (!panel.sections.some((item) => item.section === section)) redirect("/casa-admin")
+  if (!casaCanOpen(section, panel.permissions)) redirect(panel.serviceOnly ? "/casa-admin/atencion" : "/casa-admin")
   return panel
 }
 

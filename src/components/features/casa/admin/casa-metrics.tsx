@@ -21,7 +21,7 @@ function amount(value: number | null) {
 
 function Figure({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-olive-line bg-surface-raised px-4 py-4">
+    <div className="admin-card px-4 py-4">
       <dt className="text-sm text-olive-muted">{label}</dt>
       <dd className="font-heading text-3xl font-extrabold text-olive">{value}</dd>
     </div>
@@ -51,8 +51,8 @@ function CasaMetricsBoard() {
   return (
     <section className="mx-auto flex w-full max-w-3xl flex-col gap-6">
       <header className="flex flex-col gap-1">
-        <Heading as="h1" size="h3">Métricas</Heading>
-        <Text tone="muted">Reservas de Casa PIÙ. No incluye las del restaurante.</Text>
+        <Heading as="h1" size="h3">Medicion de pruebas</Heading>
+        <Text tone="muted">Reservas de Casa PIÙ.</Text>
       </header>
       {error ? <p className="rounded-xl bg-olive-hover px-4 py-3 text-base">{error}</p> : null}
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
