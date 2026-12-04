@@ -253,8 +253,8 @@ function CasaCatalogBoard() {
           )}
         </div>
       ) : null}
-      <ProductDialog open={addOpen} categories={categories} product={null} pending={pending} onOpenChange={setAddOpen} onSave={(input) => { setAddOpen(false); void act({ action: "product-create", ...input, availability: "available", isVisible: true, sortOrder: 1 }, "Producto agregado.") }} />
-      <ProductDialog open={editing !== null} categories={categories} product={editing} pending={pending} onOpenChange={(next) => { if (!next) setEditing(null) }} onSave={(input) => { const current = editing; setEditing(null); if (current) void act({ action: "product-update", ...current, ...input }, "Producto guardado.") }} />
+      <ProductDialog key="new" open={addOpen} categories={categories} product={null} pending={pending} onOpenChange={setAddOpen} onSave={(input) => { setAddOpen(false); void act({ action: "product-create", ...input, availability: "available", isVisible: true, sortOrder: 1 }, "Producto agregado.") }} />
+      {editing ? <ProductDialog key={editing.id} open categories={categories} product={editing} pending={pending} onOpenChange={(next) => { if (!next) setEditing(null) }} onSave={(input) => { const current = editing; setEditing(null); void act({ action: "product-update", ...current, ...input }, "Producto guardado.") }} /> : null}
     </div>
   )
 }
@@ -280,13 +280,6 @@ function ProductDialog({ open, categories, product, pending, onOpenChange, onSav
   const [price, setPrice] = useState(String(product?.priceClp ?? 0))
   const [categoryId, setCategoryId] = useState(product?.categoryId ?? categories[0]?.id ?? "")
   const [featured, setFeatured] = useState(product?.isFeatured ?? false)
-  useEffect(() => {
-    setName(product?.name ?? "")
-    setDescription(product?.description ?? "")
-    setPrice(String(product?.priceClp ?? 0))
-    setCategoryId(product?.categoryId ?? categories[0]?.id ?? "")
-    setFeatured(product?.isFeatured ?? false)
-  }, [product, categories, open])
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
