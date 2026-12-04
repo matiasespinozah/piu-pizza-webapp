@@ -16,6 +16,7 @@ import {
 } from "lucide-react"
 
 import { NotificationBell } from "@/components/features/admin/reservations/notification-bell"
+import { VenueBanner } from "@/components/features/admin/venue-banner"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Logo } from "@/components/ui/logo"
@@ -57,8 +58,9 @@ function CasaAdminFrame({ email, roleLabel, sections, restaurantAuthorized, rest
 
   return (
     <div className="min-h-svh bg-background text-foreground">
+      <VenueBanner venue="Casa PIÙ" />
       <div className="lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-svh flex-col bg-olive text-cream lg:flex">
+        <aside className="sticky top-8 hidden h-[calc(100svh-2rem)] flex-col bg-olive text-cream lg:flex">
           <Brand />
           <VenueSwitch tone="sidebar" restaurantAuthorized={restaurantAuthorized} restaurantOpen={restaurantOpen} />
           <CasaNav items={sideItems} pathname={pathname} />
@@ -66,7 +68,7 @@ function CasaAdminFrame({ email, roleLabel, sections, restaurantAuthorized, rest
         </aside>
 
         <div className="min-w-0 bg-olive lg:bg-[#f3f1e6]">
-          <header className="sticky top-0 z-40 flex h-[4.25rem] items-center gap-3 bg-olive px-4 text-cream lg:hidden">
+          <header className="sticky top-8 z-40 flex h-[4.25rem] items-center gap-3 bg-olive px-4 text-cream lg:hidden">
             <Logo size={36} alt="PIÙ" className="rounded-full" />
             <p className="min-w-0 flex-1 truncate font-heading text-lg leading-none font-extrabold tracking-tight">
               PIÙ <span className="font-semibold text-cream/80">Admin</span>
@@ -74,7 +76,7 @@ function CasaAdminFrame({ email, roleLabel, sections, restaurantAuthorized, rest
             <CasaBell />
             <AccountSheet who={who} email={email} roleLabel={roleLabel} restaurantAuthorized={restaurantAuthorized} restaurantOpen={restaurantOpen} />
           </header>
-          <div className="sticky top-0 z-30 hidden items-center justify-end gap-3 px-8 py-3 lg:flex">
+          <div className="sticky top-8 z-30 hidden items-center justify-end gap-3 px-8 py-3 lg:flex">
             <CasaBell />
           </div>
           <main className="admin-sheet min-w-0 rounded-t-[1.75rem] px-3.5 pt-4 pb-28 lg:rounded-none lg:px-8 lg:py-8 lg:pb-10 lg:pt-0">{children}</main>
@@ -91,7 +93,8 @@ function CasaServiceFrame({ email, roleLabel, children }: { email: string; roleL
   const who = email || "Cuenta del equipo"
   return (
     <div className="min-h-svh bg-olive text-foreground">
-      <header className="sticky top-0 z-40 flex h-[4.25rem] items-center gap-3 bg-olive px-4 text-cream">
+      <VenueBanner venue="Casa PIÙ" />
+      <header className="sticky top-8 z-40 flex h-[4.25rem] items-center gap-3 bg-olive px-4 text-cream">
         <Logo size={36} alt="PIÙ" className="rounded-full" />
         <p className="min-w-0 flex-1 truncate font-heading text-lg leading-none font-extrabold tracking-tight">
           PIÙ <span className="font-semibold text-cream/80">Atención</span>

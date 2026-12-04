@@ -6,7 +6,6 @@ import { Suspense } from "react"
 import { casaProductionEnabled } from "@/lib/casa/target"
 import { casaPreviewEnabled, casaPublicSiteEnabled } from "@/lib/casa/preview"
 import { maintenanceOwnerSession } from "@/server/maintenance/access"
-import { isMaintenanceActive } from "@/server/maintenance/settings"
 
 import "./casa.css"
 
@@ -17,7 +16,7 @@ export const metadata: Metadata = {
 }
 
 async function CasaOwnerGate({ children }: { children: ReactNode }) {
-  if ((await isMaintenanceActive()) && (await maintenanceOwnerSession())) return children
+  if (await maintenanceOwnerSession()) return children
   notFound()
 }
 

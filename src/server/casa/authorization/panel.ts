@@ -9,11 +9,10 @@ import { CasaDataError } from "@/lib/casa/errors"
 import { getCasaEffectivePermissions } from "@/lib/casa/membership"
 import { assertCasaAuthTarget } from "@/lib/casa/target"
 import { readStaffSession } from "@/server/auth/session"
-import { resolveCasaMembership } from "@/server/casa/authorization/service"
 import { readCasaSession } from "@/server/casa/authorization/session"
 
 /**
- * El panel solo abre con `piu_casa_session` verificada.
+ * El panel solo abre con `piu_casa_session` del propietario.
  * `piu_session` se lee para el selector y no otorga permisos de Casa ni se reescribe.
  */
 const readCasaPanel = cache(async () => {
@@ -32,17 +31,16 @@ const readCasaPanel = cache(async () => {
     if (!(error instanceof CasaAccessError)) throw error
   }
   if (!identity) return { state: "anonymous" as const }
+  if (!identity.globalOwner) return { state: "denied" as const }
 
-  const membership = identity.globalOwner ? null : await resolveCasaMembership(identity.uid)
-  const permissions = getCasaEffectivePermissions(identity, membership)
-  const allowed = identity.globalOwner || membership?.status === "active"
-  if (!allowed || permissions.length === 0) return { state: "denied" as const }
+  const permissions = getCasaEffectivePermissions(identity, null)
+  if (permissions.length === 0) return { state: "denied" as const }
 
   const staff = await readStaffSession()
   return {
     state: "ready" as const,
     email: identity.email,
-    roleLabel: casaRoleLabel(identity.globalOwner, membership?.template ?? null),
+    roleLabel: casaRoleLabel(true, null),
     permissions,
     serviceOnly: isCasaServiceOnly(permissions),
     sections: casaSectionsFor(permissions),
