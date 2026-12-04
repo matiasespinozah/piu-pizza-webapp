@@ -22,6 +22,7 @@ type CasaReservationItem = {
   tableIds: string[]
   proposedDate: string
   proposedTime: string
+  createdAt?: string
 }
 
 type CasaDay = {

@@ -46,7 +46,7 @@ function CasaCatalogBoard() {
   const [categories, setCategories] = useState<Category[]>([])
   const [products, setProducts] = useState<Product[]>([])
   const [published, setPublished] = useState(false)
-  const [view, setView] = useState<View>("home")
+  const [view, setView] = useState<View>("products")
   const [query, setQuery] = useState("")
   const [categoryId, setCategoryId] = useState("all")
   const [shortcut, setShortcut] = useState<Shortcut>("none")
