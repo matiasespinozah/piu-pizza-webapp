@@ -110,7 +110,7 @@ function CasaSettingsBoard() {
     <div className="mx-auto grid w-full max-w-3xl min-w-0 grid-cols-1 gap-3 lg:max-w-[76rem] lg:grid-cols-2 lg:items-start lg:gap-4">
       <header className="lg:col-span-2">
         <Heading as="h1" size="h3">Configuración</Heading>
-        <Text tone="muted">La pausa y el día completo se manejan aquí, para Casa.</Text>
+        <Text tone="muted">La pausa y el día completo se manejan en Mesas.</Text>
       </header>
       {error ? <p className="text-sm font-semibold text-terracotta lg:col-span-2">{error}</p> : null}
       <section className="admin-card p-4 lg:col-span-2">

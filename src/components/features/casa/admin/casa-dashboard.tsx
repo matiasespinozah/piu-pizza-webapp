@@ -39,7 +39,7 @@ function CasaDashboard({ today, measure }: { today: string; measure: boolean }) 
     { title: "Reservas de hoy", value: ready ? confirmedToday.length : null, icon: CalendarCheck, href: "/casa-admin/reservas?view=today" },
     { title: "Solicitudes pendientes", value: ready ? pending.length : null, icon: Clock, href: "/casa-admin/reservas?view=pending" },
     { title: "Reservas confirmadas", value: ready ? upcoming.length : null, icon: Users, href: "/casa-admin/reservas?view=upcoming" },
-    { title: "Requieren atención", value: ready ? pending.length : null, icon: AlertCircle, href: "/casa-admin/reservas?view=attention" },
+    { title: "Requieren atención", value: ready ? items.filter((item) => item.status === "pending" || item.status === "reschedule_requested").length : null, icon: AlertCircle, href: "/casa-admin/reservas?view=attention" },
   ]
   const rows = chartRows(confirmedToday)
   const alerts = ready ? alertItems({ paused: false, closed: false, full: false, pending: pending.length }) : []
