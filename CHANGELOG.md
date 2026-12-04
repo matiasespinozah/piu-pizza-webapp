@@ -11,6 +11,7 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Cambiado
 
+- Las rutas de Casa marcan `instant = false` y la carta usa `Suspense` para que el build de CI no falle al prerenderizar con el candado del propietario.
 - Los logos de Instagram y TikTok del pie se recortan con esquinas al 22% para tapar el blanco de las esquinas del archivo.
 - El inicio de Casa usa la misma estructura que el de Restaurant (foto, carta, reservas y ambos locales al final). El pie es el mismo en los dos sitios: menú y horarios con el nombre de cada local, en celular y en escritorio, en un bloque más corto. Las direcciones quedan solo en Visítanos.
 - Las páginas de cliente de Casa (`/casa`, carta y reservas) dejan de responder 404 antes de leer la sesión. En local las ve el propietario; el resto sigue en 404.

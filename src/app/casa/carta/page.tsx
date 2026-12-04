@@ -4,7 +4,6 @@ import { connection } from "next/server"
 
 import { CasaFooter } from "@/components/casa/casa-footer"
 import { CasaCartaPanel } from "@/components/casa/casa-carta-panel"
-import { casaProductionEnabled } from "@/lib/casa/target"
 import { readCasaMenu } from "@/server/casa/catalog/read"
 
 import "../../home.css"
@@ -26,20 +25,10 @@ async function CasaCartaLive() {
   )
 }
 
-export default async function CasaCartaPage() {
-  if (casaProductionEnabled()) {
-    return (
-      <Suspense fallback={null}>
-        <CasaCartaLive />
-      </Suspense>
-    )
-  }
-  await connection()
-  const menu = await readCasaMenu()
+export default function CasaCartaPage() {
   return (
-    <>
-      <CasaCartaPanel source={menu.source} categories={menu.categories} products={menu.products} />
-      <CasaFooter />
-    </>
+    <Suspense fallback={null}>
+      <CasaCartaLive />
+    </Suspense>
   )
 }

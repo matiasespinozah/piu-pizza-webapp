@@ -8,6 +8,8 @@ import { maintenanceOwnerSession } from "@/server/maintenance/access"
 
 import "./casa.css"
 
+export const instant = false
+
 export const metadata: Metadata = {
   title: "Casa PIÙ",
   description: "Vista previa local de Casa PIÙ. El establecimiento no está publicado.",
