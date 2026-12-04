@@ -18,6 +18,7 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 ### Corregido
 
 - La carta y el acceso de Casa en producción se resuelven dentro de una espera de solicitud. El build de App Hosting ya no prerenderiza Firebase en `/casa` ni en `/casa/carta`.
+- Con el candado de esta noche, la primera respuesta del sitio es la pantalla de mantenimiento con ambos WhatsApp. La página pública deja de viajar como respaldo mientras se confirma el acceso.
 
 ### Agregado
 
