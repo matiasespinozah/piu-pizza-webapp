@@ -22,6 +22,8 @@ env:
   # El propietario lo suelta desde Configuración; eso graba deployLockReleased.
   - variable: PIU_MAINTENANCE_DEPLOY_LOCK
     value: "on"
+  - variable: PIU_MAINTENANCE_LOCK_ID
+    value: "2026-12-03-noche"
   # Casa contra Firebase real. El sitio público sigue cerrado.
   - variable: PIU_CASA_PRODUCTION
     value: "on"

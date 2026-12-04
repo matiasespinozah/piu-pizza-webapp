@@ -8,9 +8,13 @@ function maintenanceLocksUntilConfigured(env: Record<string, string | undefined>
   return maintenanceHostingArmed(env) && env.PIU_MAINTENANCE_IF_UNSET === "on"
 }
 
-/** El despliegue nuevo nace en mantenimiento aunque el documento diga apagado, hasta que el propietario lo suelte. */
-function maintenanceDeployLock(env: Record<string, string | undefined> = process.env) {
-  return env.PIU_MAINTENANCE_DEPLOY_LOCK === "on"
+const currentDeployLockId = "2026-12-03-noche"
+
+/** El despliegue nuevo nace en mantenimiento aunque el documento diga apagado o traiga un release viejo. */
+function maintenanceLockId(env: Record<string, string | undefined> = process.env) {
+  if (env.PIU_MAINTENANCE_DEPLOY_LOCK !== "on") return null
+  const id = env.PIU_MAINTENANCE_LOCK_ID?.trim()
+  return id || currentDeployLockId
 }
 
-export { maintenanceDeployLock, maintenanceHostingArmed, maintenanceLocksUntilConfigured }
+export { currentDeployLockId, maintenanceHostingArmed, maintenanceLockId, maintenanceLocksUntilConfigured }

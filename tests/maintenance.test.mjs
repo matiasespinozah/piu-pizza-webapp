@@ -37,9 +37,9 @@ test("el mantenimiento del hosting nace apagado sin PIU_MAINTENANCE_MODE", () =>
   assert.equal(maintenanceHostingArmed({ PIU_MAINTENANCE_MODE: "on" }), true)
   assert.equal(maintenanceLocksUntilConfigured({ PIU_MAINTENANCE_MODE: "on", PIU_MAINTENANCE_IF_UNSET: "on" }), true)
   assert.equal(maintenanceLocksUntilConfigured({ PIU_MAINTENANCE_MODE: "on" }), false)
-  const forced = applyMaintenanceDeployLock({ mode: "off", enabled: false }, true)
+  const forced = applyMaintenanceDeployLock({ mode: "off", enabled: false, deployLockReleased: true }, "2026-12-03-noche")
   assert.equal(resolveMaintenanceState(forced).live, true)
-  const released = applyMaintenanceDeployLock({ mode: "off", enabled: false, deployLockReleased: true }, true)
+  const released = applyMaintenanceDeployLock({ mode: "off", enabled: false, deployLockId: "2026-12-03-noche" }, "2026-12-03-noche")
   assert.equal(resolveMaintenanceState(released).live, false)
 })
 

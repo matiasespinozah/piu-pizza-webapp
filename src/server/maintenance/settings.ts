@@ -3,7 +3,7 @@ import "server-only"
 import { connection } from "next/server"
 import { cache } from "react"
 
-import { maintenanceDeployLock, maintenanceHostingArmed, maintenanceLocksUntilConfigured } from "@/lib/maintenance/config"
+import { maintenanceHostingArmed, maintenanceLockId, maintenanceLocksUntilConfigured } from "@/lib/maintenance/config"
 import {
   applyMaintenanceDeployLock,
   isoWindowFromLocal,
@@ -33,9 +33,9 @@ async function readMaintenanceDocument(): Promise<MaintenanceDocument> {
     const missing = maintenanceLocksUntilConfigured()
       ? { mode: "now" as const, enabled: true, scheduledStartAt: null, scheduledEndAt: null, updatedAt: null, updatedBy: null }
       : emptyDoc
-    return applyMaintenanceDeployLock(missing, maintenanceDeployLock())
+    return applyMaintenanceDeployLock(missing, maintenanceLockId())
   }
-  return applyMaintenanceDeployLock((snap.data() ?? {}) as MaintenanceDocument, maintenanceDeployLock())
+  return applyMaintenanceDeployLock((snap.data() ?? {}) as MaintenanceDocument, maintenanceLockId())
 }
 
 const readMaintenanceSettings = cache(async (): Promise<MaintenanceSettings> => {
@@ -68,7 +68,7 @@ async function saveMaintenanceSettings(uid: string, input: MaintenanceWrite) {
     next.scheduledStartAt = null
     next.scheduledEndAt = null
     next.enabled = false
-    next.deployLockReleased = true
+    next.deployLockId = maintenanceLockId()
   } else if (input.intent === "extend") {
     const state = resolveMaintenanceState(current ?? {})
     const endMs = state.scheduledEndAt ? Date.parse(state.scheduledEndAt) : Date.now()
@@ -81,13 +81,13 @@ async function saveMaintenanceSettings(uid: string, input: MaintenanceWrite) {
     next.scheduledStartAt = null
     next.scheduledEndAt = null
     next.enabled = input.enabled
-    if (!input.enabled) next.deployLockReleased = true
+    if (!input.enabled) next.deployLockId = maintenanceLockId()
   } else if (input.mode === "off") {
     next.mode = "off"
     next.scheduledStartAt = null
     next.scheduledEndAt = null
     next.enabled = false
-    next.deployLockReleased = true
+    next.deployLockId = maintenanceLockId()
   } else if (input.mode === "now") {
     next.mode = "now"
     next.scheduledStartAt = null

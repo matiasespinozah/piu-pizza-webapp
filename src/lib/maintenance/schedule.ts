@@ -18,6 +18,7 @@ type MaintenanceDocument = {
   updatedAt?: string | null
   updatedBy?: string | null
   deployLockReleased?: boolean | null
+  deployLockId?: string | null
 }
 
 type MaintenanceLocalWindow = {
@@ -115,8 +116,8 @@ function resolveMaintenanceState(raw: MaintenanceDocument = {}, now?: Date): Mai
   }
 }
 
-function applyMaintenanceDeployLock(doc: MaintenanceDocument, locked: boolean): MaintenanceDocument {
-  if (!locked || doc.deployLockReleased === true) return doc
+function applyMaintenanceDeployLock(doc: MaintenanceDocument, lockId: string | null): MaintenanceDocument {
+  if (!lockId || doc.deployLockId === lockId) return doc
   return { ...doc, mode: "now", enabled: true }
 }
 

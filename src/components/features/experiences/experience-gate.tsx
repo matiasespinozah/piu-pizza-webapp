@@ -2,6 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { Fragment } from "react"
 
+import casa from "@/assets/home/casa-piu.webp"
 import cocinaMobile from "@/assets/home/cocina-piu-mobile.webp"
 import cocina from "@/assets/home/cocina-piu.webp"
 import { Logo } from "@/components/ui/logo"
@@ -86,30 +87,25 @@ function Seam() {
 
 function RestaurantPhoto() {
   return (
-    <>
-      <Image
-        src={cocinaMobile}
+    <picture>
+      <source media="(min-width: 768px)" srcSet={cocina.src} type="image/webp" />
+      <img
+        src={cocinaMobile.src}
         alt={restaurantAlt}
-        fill
-        priority
-        sizes="100vw"
-        className="experience-photo object-cover object-center md:hidden"
+        width={cocinaMobile.width}
+        height={cocinaMobile.height}
+        fetchPriority="high"
+        decoding="async"
+        className="experience-photo absolute inset-0 h-full w-full object-cover object-center md:object-[center_bottom]"
       />
-      <Image
-        src={cocina}
-        alt=""
-        fill
-        sizes="50vw"
-        className="experience-photo hidden object-cover object-[center_bottom] md:block"
-      />
-    </>
+    </picture>
   )
 }
 
 function CasaPhoto() {
   return (
     <Image
-      src="/Casa_piu.png"
+      src={casa}
       alt={casaAlt}
       fill
       priority
