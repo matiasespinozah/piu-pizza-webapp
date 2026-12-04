@@ -1,6 +1,7 @@
 import type { ReactNode } from "react"
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
+import { Suspense } from "react"
 
 import { casaProductionEnabled } from "@/lib/casa/target"
 import { casaPreviewEnabled, casaPublicSiteEnabled } from "@/lib/casa/preview"
@@ -15,8 +16,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default async function CasaLayout({ children }: { children: ReactNode }) {
-  if (casaPreviewEnabled() || casaPublicSiteEnabled()) return children
-  if (casaProductionEnabled() && (await isMaintenanceActive()) && (await maintenanceOwnerSession())) return children
+async function CasaOwnerGate({ children }: { children: ReactNode }) {
+  if ((await isMaintenanceActive()) && (await maintenanceOwnerSession())) return children
   notFound()
+}
+
+export default function CasaLayout({ children }: { children: ReactNode }) {
+  if (casaPreviewEnabled() || casaPublicSiteEnabled()) return children
+  if (!casaProductionEnabled()) notFound()
+  return (
+    <Suspense fallback={null}>
+      <CasaOwnerGate>{children}</CasaOwnerGate>
+    </Suspense>
+  )
 }

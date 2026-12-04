@@ -15,6 +15,10 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 - El candado de mantenimiento de esta noche (`2026-12-03-noche`) ignora un `deployLockReleased` anterior. El propietario lo suelta al apagarlo desde Configuración.
 - En `/carta` se quitan las luces laterales y el margen que empujaba las categorías. Las luces de arriba se mantienen y, al hacer scroll, se retiran con un fundido. Las categorías vuelven a ocupar el ancho del móvil.
 
+### Corregido
+
+- La carta y el acceso de Casa en producción se resuelven dentro de una espera de solicitud. El build de App Hosting ya no prerenderiza Firebase en `/casa` ni en `/casa/carta`.
+
 ### Agregado
 
 - Casa puede usar Firebase real solo con `PIU_CASA_PRODUCTION=on` en `piu-pizza-cl` y sin emulador (`casaProductionEnabled`). El sitio público sigue cerrado (`PIU_CASA_PUBLIC` no se define). App Hosting deja esa variable en `on` y `PIU_MAINTENANCE_DEPLOY_LOCK=on`: el mantenimiento arranca aunque el documento esté apagado y el propietario lo suelta desde Configuración. Durante el mantenimiento el propietario ve `/casa` y ambos paneles.
