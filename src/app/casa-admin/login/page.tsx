@@ -10,7 +10,8 @@ import { readCasaPanel } from "@/server/casa/authorization/panel"
 export const instant = false
 
 export const metadata: Metadata = {
-  title: "Acceso de Casa PIÙ",
+  title: "Panel de administración",
+  description: "Acceso exclusivo para el equipo de PIÙ",
   robots: { index: false, follow: false },
 }
 
@@ -28,16 +29,16 @@ export default async function CasaAdminLoginPage() {
           </div>
           <div className="flex flex-col gap-2">
             <Heading as="h1" size="h3">
-              Casa PIÙ
+              Panel de administración
             </Heading>
-            <Text tone="muted">Acceso del equipo. No abre el panel de Restaurant.</Text>
+            <Text tone="muted">Acceso exclusivo para el equipo de PIÙ</Text>
           </div>
         </div>
         <section className="rounded-xl border border-olive-line bg-surface-raised p-4 shadow-lift sm:p-6">
           <CasaLoginForm />
         </section>
-        <Link href="/casa" className="self-start text-sm font-semibold text-olive-muted underline-offset-4 hover:text-foreground hover:underline">
-          Volver a Casa
+        <Link href="/" className="self-start text-sm font-semibold text-olive-muted underline-offset-4 hover:text-foreground hover:underline">
+          Volver al sitio
         </Link>
       </div>
     </main>

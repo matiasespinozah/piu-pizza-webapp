@@ -118,7 +118,7 @@ test("el panel de Casa abre según la membresía y no según la sesión de Resta
     assert.equal(ownerHome.status, 200)
     const ownerHtml = await ownerHome.text()
     assert.match(ownerHtml, /Personal/)
-    assert.match(ownerHtml, /Métricas/)
+    assert.match(ownerHtml, /Medicion de pruebas/)
     assert.equal((await page("/casa-admin/personal", owner.cookie)).status, 200)
 
     async function grant(uid, template) {

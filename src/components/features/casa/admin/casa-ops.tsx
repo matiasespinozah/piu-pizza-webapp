@@ -124,16 +124,32 @@ function CasaOps({ mode, today }: { mode: "home" | "reservas" | "atencion" | "me
   return (
     <div className="mx-auto flex w-full max-w-[76rem] flex-col gap-4">
       <header className="flex flex-col gap-1">
-        <h1 className="font-heading text-[1.7rem] leading-none font-extrabold text-olive">
-          {mode === "home" ? "Inicio" : mode === "reservas" ? "Reservas" : mode === "atencion" ? "Atención" : mode === "mesas" ? "Mesas" : mode === "disponibilidad" ? "Disponibilidad" : "Configuración"}
+        <h1 className="font-heading text-[1.7rem] leading-none font-extrabold tracking-tight text-olive">
+          {mode === "home" ? "Dashboard" : mode === "reservas" ? "Reservas" : mode === "atencion" ? "Atención" : mode === "mesas" ? "Mesas" : mode === "disponibilidad" ? "Disponibilidad de reservas" : "Configuración"}
         </h1>
-        <p className="text-sm text-olive-muted">Casa PIÙ · solo el emulador</p>
+        <p className="text-sm text-olive-muted">
+          {mode === "reservas"
+            ? "Confirma, reagenda o anota una mesa. Los cupos avisan, no te frenan."
+            : mode === "disponibilidad"
+              ? "Bloqueos y cierres del día. Las reservas confirmadas siguen en Reservas."
+              : mode === "configuracion"
+                ? "Horario, cupos y plano de Casa PIÙ."
+                : mode === "atencion"
+                  ? "Llegadas y mesas de hoy."
+                  : "Resumen de la operación de hoy"}
+        </p>
       </header>
       {error ? <p className="text-sm font-semibold text-terracotta">{error}</p> : null}
-      {mode === "home" ? (
-        <ul className="grid grid-cols-2 gap-3">
-          <li className="admin-sheet rounded-2xl p-3"><p className="text-sm font-semibold text-olive">Confirmadas de hoy</p><p className="mt-2 font-heading text-2xl font-extrabold text-olive">{todayCount}</p></li>
-          <li className="admin-sheet rounded-2xl p-3"><p className="text-sm font-semibold text-olive">Pendientes</p><p className="mt-2 font-heading text-2xl font-extrabold text-olive">{pendingCount}</p></li>
+      {mode === "reservas" || mode === "home" ? (
+        <ul className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-4">
+          <li className="admin-card flex min-h-24 flex-col justify-between px-3.5 py-3">
+            <p className="text-sm font-semibold text-olive-strong">Confirmadas de hoy</p>
+            <p className="font-heading text-3xl font-extrabold text-olive">{todayCount}</p>
+          </li>
+          <li className="admin-card flex min-h-24 flex-col justify-between px-3.5 py-3">
+            <p className="text-sm font-semibold text-olive-strong">Pendientes</p>
+            <p className="font-heading text-3xl font-extrabold text-olive">{pendingCount}</p>
+          </li>
         </ul>
       ) : null}
       {mode === "reservas" || mode === "atencion" || mode === "home" ? (
@@ -153,10 +169,10 @@ function CasaOps({ mode, today }: { mode: "home" | "reservas" | "atencion" | "me
             </div>
           ) : null}
           <ul className="flex flex-col gap-2">
-            {visible.length === 0 ? <li className="admin-sheet rounded-2xl p-4 text-sm text-olive-muted">Todavía no hay reservas en esta vista.</li> : null}
+            {visible.length === 0 ? <li className="admin-card p-4 text-sm text-olive-muted">Todavía no hay reservas en esta vista.</li> : null}
             {visible.map((item) => (
               <li key={item.id}>
-                <button type="button" className="admin-sheet flex min-h-11 w-full flex-col items-start gap-1 rounded-2xl p-3 text-left" onClick={() => setSelected(item.id)}>
+                <button type="button" className="admin-card flex min-h-11 w-full flex-col items-start gap-1 p-3.5 text-left" onClick={() => setSelected(item.id)}>
                   <span className="font-semibold text-olive">{item.publicCode || "Sin código"} · {item.name}</span>
                   <span className="text-sm text-olive-muted">{item.date} {item.time} · {item.partySize} personas · {statusLabel[item.status] ?? item.status}</span>
                 </button>
@@ -187,7 +203,7 @@ function CasaOps({ mode, today }: { mode: "home" | "reservas" | "atencion" | "me
             </Button>
           ) : null}
           {current && mode !== "home" ? (
-            <section className="admin-sheet flex flex-col gap-3 rounded-2xl p-4">
+            <section className="admin-card flex flex-col gap-3 p-4">
               <h2 className="font-heading text-xl font-extrabold text-olive">{current.name}</h2>
               <p className="text-sm text-olive-muted">{current.phone} · {current.zoneName} · mesas {current.tableIds.join(", ") || "sin asignar"}</p>
               {current.notes ? <p className="text-sm text-olive">{current.notes}</p> : null}
@@ -214,7 +230,12 @@ function CasaOps({ mode, today }: { mode: "home" | "reservas" | "atencion" | "me
       ) : null}
       {mode === "mesas" ? <FloorForm graph={graph} pending={pending} act={act} /> : null}
       {mode === "disponibilidad" ? <AvailabilityForm graph={graph} pending={pending} act={act} /> : null}
-      {mode === "configuracion" ? <SettingsForm graph={graph} pending={pending} act={act} /> : null}
+      {mode === "configuracion" ? (
+        <>
+          <SettingsForm graph={graph} pending={pending} act={act} />
+          <FloorForm graph={graph} pending={pending} act={act} />
+        </>
+      ) : null}
     </div>
   )
 }
@@ -228,7 +249,7 @@ function ManualCreate({ pending, act }: { pending: boolean; act: (payload: Recor
   const [customerPhone, setCustomerPhone] = useState("")
   return (
     <form
-      className="admin-sheet grid gap-3 rounded-2xl p-4"
+      className="admin-card grid gap-3 p-4"
       onSubmit={(event) => {
         event.preventDefault()
         void act({
@@ -241,7 +262,7 @@ function ManualCreate({ pending, act }: { pending: boolean; act: (payload: Recor
       <Input aria-label="Fecha" type="date" value={date} onChange={(event) => setDate(event.target.value)} className="min-h-11 bg-cream" />
       <Input aria-label="Hora" value={time} onChange={(event) => setTime(event.target.value)} className="min-h-11 bg-cream" />
       <Input aria-label="Personas" inputMode="numeric" value={partySize} onChange={(event) => setPartySize(event.target.value)} className="min-h-11 bg-cream" />
-      <Input aria-label="Zona" value={zoneId} onChange={(event) => setZoneId(event.target.value)} className="min-h-11 bg-cream" placeholder="Identificador de la zona" />
+      <Input aria-label="Zona" value={zoneId} onChange={(event) => setZoneId(event.target.value)} className="min-h-11 bg-cream" />
       <Input aria-label="Nombre" value={customerName} onChange={(event) => setCustomerName(event.target.value)} className="min-h-11 bg-cream" />
       <Input aria-label="Teléfono" value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} className="min-h-11 bg-cream" />
       <Button type="submit" className="min-h-11" disabled={pending}>Guardar solicitud</Button>
@@ -308,7 +329,7 @@ function AssignBox({ current, pending, act }: { current: Item; pending: boolean;
   const [tableId, setTableId] = useState(current.tableIds[0] ?? "")
   return (
     <div className="flex flex-col gap-2 sm:flex-row">
-      <Input aria-label="Mesa" value={tableId} onChange={(event) => setTableId(event.target.value)} className="min-h-11 bg-cream" placeholder="Identificador de la mesa" />
+      <Input aria-label="Mesa" value={tableId} onChange={(event) => setTableId(event.target.value)} className="min-h-11 bg-cream" />
       <Button type="button" variant="secondary" className="min-h-11" disabled={pending} onClick={() => act({ action: "assign", id: current.id, tableIds: [tableId] })}>Asignar mesa</Button>
     </div>
   )
@@ -331,24 +352,24 @@ function FloorForm({ graph, pending, act }: { graph: Graph | null; pending: bool
     <div className="grid gap-4">
       <ul className="flex flex-col gap-2">
         {(graph?.zones ?? []).map((zone) => (
-          <li key={zone.id} className="admin-sheet rounded-2xl p-3 text-sm text-olive">{zone.data.name} · {zone.id}</li>
+          <li key={zone.id} className="admin-card p-3 text-sm text-olive">{zone.data.name}</li>
         ))}
         {(graph?.tables ?? []).map((table) => (
-          <li key={table.id} className="admin-sheet rounded-2xl p-3 text-sm text-olive">{table.data.label} · {table.data.seatsMax} puestos · {table.id}</li>
+          <li key={table.id} className="admin-card p-3 text-sm text-olive">{table.data.label} · {table.data.seatsMax} puestos</li>
         ))}
         {(graph?.zones ?? []).length === 0 ? <li className="text-sm text-olive-muted">Todavía no hay zonas.</li> : null}
       </ul>
-      <form className="admin-sheet grid gap-3 rounded-2xl p-4" onSubmit={(event) => { event.preventDefault(); void act({ action: "zone", id: freshLocalId("z"), input: { name, description: null, sortOrder: 1, status: "active", onlineReservable: true } }) }}>
+      <form className="admin-card grid gap-3 p-4" onSubmit={(event) => { event.preventDefault(); void act({ action: "zone", id: freshLocalId("z"), input: { name, description: null, sortOrder: 1, status: "active", onlineReservable: true } }) }}>
         <Input aria-label="Nombre de la zona" value={name} onChange={(event) => setName(event.target.value)} className="min-h-11 bg-cream" />
         <Button type="submit" className="min-h-11" disabled={pending}>Crear zona</Button>
       </form>
-      <form className="admin-sheet grid gap-3 rounded-2xl p-4" onSubmit={(event) => { event.preventDefault(); void act({ action: "table", id: freshLocalId("m"), input: { zoneId, label, seatsMin: 1, seatsMax: Number(seats), active: true, onlineReservable: true, combinable: true, sortOrder: 1, notes: "" } }) }}>
+      <form className="admin-card grid gap-3 p-4" onSubmit={(event) => { event.preventDefault(); void act({ action: "table", id: freshLocalId("m"), input: { zoneId, label, seatsMin: 1, seatsMax: Number(seats), active: true, onlineReservable: true, combinable: true, sortOrder: 1, notes: "" } }) }}>
         <Input aria-label="Zona de la mesa" value={zoneId} onChange={(event) => setZoneId(event.target.value)} className="min-h-11 bg-cream" />
         <Input aria-label="Nombre de la mesa" value={label} onChange={(event) => setLabel(event.target.value)} className="min-h-11 bg-cream" />
         <Input aria-label="Capacidad" inputMode="numeric" value={seats} onChange={(event) => setSeats(event.target.value)} className="min-h-11 bg-cream" />
         <Button type="submit" className="min-h-11" disabled={pending}>Crear mesa</Button>
       </form>
-      <form className="admin-sheet grid gap-3 rounded-2xl p-4" onSubmit={(event) => { event.preventDefault(); void act({ action: "combination", id: freshLocalId("c"), input: { zoneId, tableIds: [firstTable, secondTable], label: "Juntas", active: true, onlineReservable: true, binding: "temporary", notes: "" } }) }}>
+      <form className="admin-card grid gap-3 p-4" onSubmit={(event) => { event.preventDefault(); void act({ action: "combination", id: freshLocalId("c"), input: { zoneId, tableIds: [firstTable, secondTable], label: "Juntas", active: true, onlineReservable: true, binding: "temporary", notes: "" } }) }}>
         <Input aria-label="Primera mesa" value={firstTable} onChange={(event) => setFirstTable(event.target.value)} className="min-h-11 bg-cream" />
         <Input aria-label="Segunda mesa" value={secondTable} onChange={(event) => setSecondTable(event.target.value)} className="min-h-11 bg-cream" />
         <Button type="submit" className="min-h-11" disabled={pending}>Crear combinación</Button>
@@ -364,16 +385,16 @@ function AvailabilityForm({ graph, pending, act }: { graph: Graph | null; pendin
   return (
     <div className="grid gap-4">
       <ul className="flex flex-col gap-2">
-        {(graph?.blocks ?? []).map((block) => <li key={block.id} className="admin-sheet rounded-2xl p-3 text-sm text-olive">{block.data.date} · {block.data.reason}</li>)}
-        {(graph?.exceptions ?? []).map((item) => <li key={item.id} className="admin-sheet rounded-2xl p-3 text-sm text-olive">{item.data.date} · {item.data.kind}</li>)}
+        {(graph?.blocks ?? []).map((block) => <li key={block.id} className="admin-card p-3 text-sm text-olive">{block.data.date} · {block.data.reason}</li>)}
+        {(graph?.exceptions ?? []).map((item) => <li key={item.id} className="admin-card p-3 text-sm text-olive">{item.data.date} · {item.data.kind}</li>)}
         {(graph?.blocks ?? []).length === 0 && (graph?.exceptions ?? []).length === 0 ? <li className="text-sm text-olive-muted">No hay bloqueos ni excepciones.</li> : null}
       </ul>
-      <form className="admin-sheet grid gap-3 rounded-2xl p-4" onSubmit={(event) => { event.preventDefault(); dayStamp.current += 1; void act({ action: "block", id: `b${dayStamp.current.toString(36)}`, input: { scope: "venue", targetId: null, date, startsAt: null, endsAt: null, reason, active: true } }) }}>
+      <form className="admin-card grid gap-3 p-4" onSubmit={(event) => { event.preventDefault(); dayStamp.current += 1; void act({ action: "block", id: `b${dayStamp.current.toString(36)}`, input: { scope: "venue", targetId: null, date, startsAt: null, endsAt: null, reason, active: true } }) }}>
         <Input aria-label="Fecha del bloqueo" type="date" value={date} onChange={(event) => setDate(event.target.value)} className="min-h-11 bg-cream" />
         <Input aria-label="Motivo" value={reason} onChange={(event) => setReason(event.target.value)} className="min-h-11 bg-cream" />
         <Button type="submit" className="min-h-11" disabled={pending}>Bloquear el día</Button>
       </form>
-      <Button type="button" variant="secondary" className="min-h-11" disabled={pending || !date} onClick={() => { dayStamp.current += 1; void act({ action: "exception", id: `e${dayStamp.current.toString(36)}`, input: { date, kind: "closed", service: null, reservations: null, endsAt: null, zoneIds: null, tableIds: null, operationalCovers: null, note: "Cierre de prueba", active: true } }) }}>Cerrar ese día</Button>
+      <Button type="button" variant="secondary" className="min-h-11" disabled={pending || !date} onClick={() => { dayStamp.current += 1; void act({ action: "exception", id: `e${dayStamp.current.toString(36)}`, input: { date, kind: "closed", service: null, reservations: null, endsAt: null, zoneIds: null, tableIds: null, operationalCovers: null, note: "Cierre del día", active: true } }) }}>Cerrar ese día</Button>
     </div>
   )
 }
@@ -390,7 +411,7 @@ function SettingsForm({ graph, pending, act }: { graph: Graph | null; pending: b
   const open = { closed: false, service: [window], reservations: [reservations] }
   return (
     <form
-      className="admin-sheet grid gap-3 rounded-2xl p-4"
+      className="admin-card grid gap-3 p-4"
       onSubmit={(event) => {
         event.preventDefault()
         void act({
@@ -406,7 +427,7 @@ function SettingsForm({ graph, pending, act }: { graph: Graph | null; pending: b
         })
       }}
     >
-      <p className="text-sm text-olive-muted">Horario base de 12:00 a 23:00. Las reservas en línea siguen apagadas.</p>
+      <p className="text-sm text-olive-muted">Horario base de 12:00 a 23:00.</p>
       <Input aria-label="Duración en minutos" inputMode="numeric" value={duration} onChange={(event) => setDuration(event.target.value)} className="min-h-11 bg-cream" />
       <Input aria-label="Anticipación mínima en minutos" inputMode="numeric" value={lead} onChange={(event) => setLead(event.target.value)} className="min-h-11 bg-cream" />
       <Input aria-label="Días máximos de anticipación" inputMode="numeric" value={days} onChange={(event) => setDays(event.target.value)} className="min-h-11 bg-cream" />

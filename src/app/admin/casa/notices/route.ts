@@ -12,7 +12,19 @@ export async function GET(request: Request) {
     const identity = await readCasaSession()
     if (!identity) return casaJson({ ok: false }, 401)
     const notices = await listCasaNotices(identity)
-    return casaJson({ ok: true, notices })
+    return casaJson({
+      ok: true,
+      unread: 0,
+      notices: notices.map((item) => ({
+        id: item.id,
+        type: item.kind,
+        reservationId: "",
+        title: item.title,
+        body: "",
+        at: item.at,
+        unread: false,
+      })),
+    })
   } catch (error) {
     return casaFailed(error)
   }

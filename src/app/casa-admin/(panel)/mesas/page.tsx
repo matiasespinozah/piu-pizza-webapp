@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
+import { redirect } from "next/navigation"
 
-import { CasaOps } from "@/components/features/casa/admin/casa-ops"
-import { santiagoParts } from "@/lib/casa/time"
 import { requireCasaSection } from "@/server/casa/authorization/panel"
 
 export const instant = false
@@ -9,6 +8,6 @@ export const instant = false
 export const metadata: Metadata = { title: "Mesas" }
 
 export default async function CasaMesasPage() {
-  await requireCasaSection("mesas")
-  return <CasaOps mode="mesas" today={santiagoParts(new Date()).iso} />
+  const panel = await requireCasaSection("mesas")
+  redirect(panel.sections.some((item) => item.section === "configuracion") ? "/casa-admin/configuracion" : "/casa-admin/reservas")
 }

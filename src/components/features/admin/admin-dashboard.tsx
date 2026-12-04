@@ -40,6 +40,11 @@ function dashboardDateLabel(isoDate: string) {
   return `Hoy, ${formatted}`
 }
 
+function zoneText(item: ReservationListItem) {
+  if (item.zoneLabel) return item.zoneLabel
+  return zoneConfig(item.preferredZone).label
+}
+
 function AdminDashboard({
   today,
   ready,
@@ -49,21 +54,23 @@ function AdminDashboard({
   rows,
   closed,
   measure = false,
+  root = "/admin",
 }: {
   today: string
   ready: boolean
   metrics: Metric[]
-  upcoming: ReservationListItem[]
+  upcoming: readonly ReservationListItem[]
   alerts: AlertItem[]
   rows: QuotaRow[] | null
   closed: boolean
   measure?: boolean
+  root?: string
 }) {
   return (
     <div className="mx-auto flex w-full max-w-[76rem] min-w-0 flex-col gap-3.5 lg:gap-5">
       {measure ? (
         <Button asChild variant="secondary" size="sm" className="h-11 self-start">
-          <Link href="/admin/metricas">Medicion de pruebas</Link>
+          <Link href={`${root}/metricas`}>Medicion de pruebas</Link>
         </Button>
       ) : null}
       <header className="flex flex-col gap-2">
@@ -96,7 +103,7 @@ function AdminDashboard({
         <section className="admin-card px-3.5 py-3.5">
           <div className="mb-2 flex items-center justify-between gap-2">
             <h2 className="font-heading text-base font-extrabold text-olive">Reservas próximas</h2>
-            <Link href="/admin/reservas?view=upcoming" className="inline-flex items-center gap-0.5 text-xs font-semibold text-olive-muted">
+            <Link href={`${root}/reservas?view=upcoming`} className="inline-flex items-center gap-0.5 text-xs font-semibold text-olive-muted">
               Ver todas
               <ArrowRight aria-hidden className="size-3.5" />
             </Link>
@@ -107,11 +114,11 @@ function AdminDashboard({
             <ul>
               {upcoming.map((item) => (
                 <li key={item.id} className="border-t border-olive-line/70 first:border-t-0">
-                  <Link href={`/admin/reservas?id=${item.id}#detalle`} className="grid min-h-11 grid-cols-[2.6rem_minmax(0,1fr)] items-center gap-x-2 py-2 text-sm">
+                  <Link href={`${root}/reservas?id=${item.id}#detalle`} className="grid min-h-11 grid-cols-[2.6rem_minmax(0,1fr)] items-center gap-x-2 py-2 text-sm">
                     <span className="row-span-2 font-semibold text-olive-strong">{item.preferredTime}</span>
                     <span className="truncate font-semibold text-olive">{item.customerName}</span>
                     <span className="truncate text-xs text-olive-muted">
-                      {item.partySize} pers. · {zoneConfig(item.preferredZone).label}
+                      {item.partySize} pers. · {zoneText(item)}
                     </span>
                   </Link>
                 </li>
@@ -144,7 +151,7 @@ function AdminDashboard({
       <section className="admin-card px-3.5 py-3.5">
         <div className="mb-3 flex items-center justify-between gap-2">
           <h2 className="font-heading text-base font-extrabold text-olive">Ocupación por horario</h2>
-          <Link href={`/admin/reservas/disponibilidad?date=${today}`} className="inline-flex items-center gap-0.5 text-xs font-semibold text-olive-muted">
+          <Link href={`${root}/reservas/disponibilidad?date=${today}`} className="inline-flex items-center gap-0.5 text-xs font-semibold text-olive-muted">
             Ver detalle
             <ArrowRight aria-hidden className="size-3.5" />
           </Link>
@@ -159,15 +166,15 @@ function AdminDashboard({
           Acciones rápidas
         </h2>
         <div className="flex flex-col gap-2 lg:h-full lg:justify-center">
-          <Link href="/admin/reservas?view=pending" className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-terracotta text-sm font-bold text-cream shadow-tactile">
+          <Link href={`${root}/reservas?view=pending`} className="inline-flex h-12 items-center justify-center gap-2 rounded-2xl bg-terracotta text-sm font-bold text-cream shadow-tactile">
             <ListChecks aria-hidden className="size-4" />
             Ver reservas pendientes
           </Link>
-          <Link href="/admin/reservas" className="admin-action-secondary inline-flex h-12 items-center justify-center gap-2 rounded-2xl text-sm font-bold">
+          <Link href={`${root}/reservas`} className="admin-action-secondary inline-flex h-12 items-center justify-center gap-2 rounded-2xl text-sm font-bold">
             <CalendarDays aria-hidden className="size-4" />
             Control de reservas
           </Link>
-          <Link href="/admin/reservas/disponibilidad" className="admin-action-secondary inline-flex h-12 items-center justify-center gap-2 rounded-2xl text-sm font-bold">
+          <Link href={`${root}/reservas/disponibilidad`} className="admin-action-secondary inline-flex h-12 items-center justify-center gap-2 rounded-2xl text-sm font-bold">
             <CalendarDays aria-hidden className="size-4" />
             Ver disponibilidad
           </Link>
