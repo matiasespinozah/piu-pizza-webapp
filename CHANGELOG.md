@@ -9,6 +9,10 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ## [Sin publicar]
 
+### Seguridad
+
+- Se elimina del login del equipo el texto con cuentas y contraseñas del emulador; no debe publicarse en producción.
+
 ### Cambiado
 
 - Las rutas de Casa marcan `instant = false` y la carta usa `Suspense` para que el build de CI no falle al prerenderizar con el candado del propietario.
