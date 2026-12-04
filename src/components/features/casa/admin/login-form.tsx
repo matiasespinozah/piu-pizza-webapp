@@ -7,7 +7,6 @@ import { inMemoryPersistence, setPersistence, signInWithEmailAndPassword, signOu
 import { Button } from "@/components/ui/button"
 import { FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { EmulatorLoginHint } from "@/components/features/admin/emulator-login-hint"
 import { getClientAuth } from "@/lib/firebase/client-auth"
 import { casaRequestHeader, casaRequestValue } from "@/lib/casa/session-policy"
 
@@ -142,7 +141,6 @@ function CasaLoginForm({ initialInviteToken = "" }: { initialInviteToken?: strin
           onChange={(event) => setToken(event.target.value)}
         />
       </div>
-      <EmulatorLoginHint />
       <FieldError id="casa-admin-login-error">{error || null}</FieldError>
       <Button type="submit" className="w-full" loading={pending}>
         {pending ? "Iniciando sesión" : "Iniciar sesión"}

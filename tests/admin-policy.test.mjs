@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import test from "node:test"
 import assert from "node:assert/strict"
@@ -158,6 +158,23 @@ test("el ingreso no guarda secretos ni ofrece crear cuenta", () => {
   assert.doesNotMatch(form, /localStorage/)
   assert.doesNotMatch(form, /Crear cuenta/)
   assert.doesNotMatch(form, /sessionStorage/)
+})
+
+test("el login no expone cuentas ni contraseñas de ensayo", () => {
+  const forbidden = ["propietario.local@piu.test", "clave-ficticia", "EmulatorLoginHint", "pnpm seed:local", "pnpm emulators:local"]
+  const loginPaths = [
+    "src/components/features/admin/login-form.tsx",
+    "src/components/features/casa/admin/login-form.tsx",
+    "src/app/admin/login/page.tsx",
+    "src/app/casa-admin/login/page.tsx",
+  ]
+  for (const path of loginPaths) {
+    const source = text(path)
+    for (const needle of forbidden) {
+      assert.equal(source.includes(needle), false, `${path} contiene ${needle}`)
+    }
+  }
+  assert.equal(existsSync(join(root, "src/components/features/admin/emulator-login-hint.tsx")), false)
 })
 
 test("la cookie es httpOnly y el panel no se cachea", () => {
