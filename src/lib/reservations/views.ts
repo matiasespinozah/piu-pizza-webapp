@@ -9,6 +9,7 @@ type ReservationListItem = {
   partySize: number
   preferredZone: ReservationZone
   customerName: string
+  zoneLabel?: string
   customerEmail: string | null
   createdAt: string
   revision: number

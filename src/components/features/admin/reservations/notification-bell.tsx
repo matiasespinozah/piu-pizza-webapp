@@ -71,10 +71,21 @@ function chime() {
   }
 }
 
+const emptyHeaders: Record<string, string> = {}
 const visiblePollMs = 25_000
 const hiddenPollMs = 120_000
 
-function NotificationBell({ reservationPath = (id: string) => `/admin/reservas?id=${id}` }: { reservationPath?: (id: string) => string } = {}) {
+function NotificationBell({
+  reservationPath = (id: string) => `/admin/reservas?id=${id}`,
+  endpoint = "/api/admin/reservations/notifications",
+  requestHeaders = emptyHeaders,
+  markEnabled = true,
+}: {
+  reservationPath?: (id: string) => string
+  endpoint?: string
+  requestHeaders?: Record<string, string>
+  markEnabled?: boolean
+} = {}) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [notices, setNotices] = useState<Notice[]>([])
@@ -85,7 +96,7 @@ function NotificationBell({ reservationPath = (id: string) => `/admin/reservas?i
   const hideBanner = useRef<number | null>(null)
 
   const load = useCallback(async () => {
-    const response = await fetch("/api/admin/reservations/notifications", { cache: "no-store" })
+    const response = await fetch(endpoint, { cache: "no-store", headers: requestHeaders })
     if (!response.ok) return
     const body = (await response.json()) as { notices?: Notice[]; unread?: number }
     const next = body.notices ?? []
@@ -105,7 +116,7 @@ function NotificationBell({ reservationPath = (id: string) => `/admin/reservas?i
       hideBanner.current = window.setTimeout(() => setBanner(null), bannerMs)
       if (window.localStorage.getItem(soundKey) !== "0") chime()
     }
-  }, [])
+  }, [endpoint, requestHeaders])
 
   useEffect(() => {
     // Con la pestaña a la vista se consulta cada 25 s. En segundo plano, cada 2 minutos:
@@ -146,10 +157,10 @@ function NotificationBell({ reservationPath = (id: string) => `/admin/reservas?i
   }, [load])
 
   async function mark(ids: string[]) {
-    if (ids.length === 0) return
-    await fetch("/api/admin/reservations/notifications", {
+    if (!markEnabled || ids.length === 0) return
+    await fetch(endpoint, {
       method: "POST",
-      headers: { "content-type": "application/json", [adminRequestHeader]: adminRequestValue },
+      headers: { "content-type": "application/json", [adminRequestHeader]: adminRequestValue, ...requestHeaders },
       body: JSON.stringify({ ids }),
     })
     await load()

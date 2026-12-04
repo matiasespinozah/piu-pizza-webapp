@@ -96,12 +96,12 @@ function CasaStaffBoard() {
     <section className="mx-auto flex w-full max-w-3xl flex-col gap-4">
       <header className="flex flex-col gap-2">
         <Heading as="h1" size="h3">Personal</Heading>
-        <Text tone="muted">Solo el propietario invita y cambia permisos. No se envía correo.</Text>
+        <Text tone="muted">Solo el propietario invita y cambia permisos.</Text>
         {viewer ? <p className="text-sm text-olive">{viewer.labels.join(" · ")}</p> : null}
       </header>
       {error ? <p className="text-sm font-semibold text-terracotta">{error}</p> : null}
       <form
-        className="admin-sheet flex flex-col gap-3 rounded-2xl p-4"
+        className="admin-card flex flex-col gap-3 rounded-2xl p-4"
         onSubmit={(event) => {
           event.preventDefault()
           void act({ action: "invite", email, template, permissions: template === "personalizado" ? custom : [] })
@@ -133,10 +133,10 @@ function CasaStaffBoard() {
           </ul>
         ) : null}
         <Button type="submit" className="min-h-11" loading={pending}>Crear invitación</Button>
-        {token ? <p className="break-all text-sm text-olive">Token de esta sesión, sin correo: {token}</p> : null}
+        {token ? <p className="break-all text-sm text-olive">Invitación: {token}</p> : null}
       </form>
       <form
-        className="admin-sheet flex flex-col gap-3 rounded-2xl p-4"
+        className="admin-card flex flex-col gap-3 rounded-2xl p-4"
         onSubmit={(event) => {
           event.preventDefault()
           void act({ action: "accept", token: acceptToken })
@@ -149,7 +149,7 @@ function CasaStaffBoard() {
       </form>
       <ul className="flex flex-col gap-2">
         {invitations.map((invite) => (
-          <li key={invite.id} className="admin-sheet flex flex-col gap-2 rounded-2xl p-4">
+          <li key={invite.id} className="admin-card flex flex-col gap-2 rounded-2xl p-4">
             <p className="font-semibold text-olive">{invite.email}</p>
             <p className="text-sm text-olive-muted">{templateLabel[invite.template] ?? invite.template} · {invite.status}</p>
             {invite.status === "open" ? (
@@ -160,7 +160,7 @@ function CasaStaffBoard() {
       </ul>
       <ul className="flex flex-col gap-2">
         {members.map((member) => (
-          <li key={member.uid} className="admin-sheet flex flex-col gap-2 rounded-2xl p-4">
+          <li key={member.uid} className="admin-card flex flex-col gap-2 rounded-2xl p-4">
             <p className="font-heading text-lg font-bold text-olive">{member.uid}</p>
             <p className="text-sm text-olive-muted">{templateLabel[member.template] ?? member.template} · {member.status} · {member.labels.join(" · ")}</p>
             <div className="grid grid-cols-2 gap-2">
