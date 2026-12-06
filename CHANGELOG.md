@@ -9,8 +9,13 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ## [Sin publicar]
 
+### Corregido
+
+- Prueba `reservation-policy` usa `fullDayNotice` con fecha fija para el texto «hoy» (domingo cerrado en reglas por defecto).
+
 ### Agregado
 
+- Hito 12D respaldos: documentación `docs/arquitectura/respaldo-multisucursal.md`, lectura `readVenueArchive` compartida, Drive por carpeta, variables `PIU_BACKUP_*` en la función, pruebas de archivo e integración horaria (`test:backup:hourly`), enlaces de histórico solo para propietario en los paneles.
 - Correo de reserva rechazada (Restaurant vía Resend y Casa vía su outbox) con el mismo diseño que solicitud y confirmación: falta de cupo, orden de llegada y WhatsApp del local con el código `PIU-` o `CASA-` precargado. Vista previa en `/correo` para ambos locales.
 
 ### Cambiado
