@@ -13,7 +13,7 @@ Destino Firestore: **`branches/casa-piu/`** únicamente (`categories/`, `product
 | Productos nuevos | Entran con `imageUrl: null` hasta subir foto en `/casa-admin/carta` |
 | Categorías o productos que ya no vienen en el JSON | Se **desactivan** (`active: false`, `isVisible: false`), no se borran |
 
-El plan valida **9 categorías** y **73 productos** publicables (`publish: true`). Las filas con `publish: false` no se escriben.
+El plan valida **9 categorías** y **73 productos** publicables (`publish: true`). Las filas con `publish: false` no se escriben. En el **alta inicial** cada producto queda activo, visible y `availability: available`, aunque el JSON traiga agotado. En una **reimportación**, se conservan precio, foto en Storage Casa, visibilidad, disponibilidad y destacado que el personal haya cambiado en `/casa-admin/carta`; solo se actualizan nombre, descripción, categoría y orden desde el JSON. No se importan `imageUrl` del JSON.
 
 **Aprobación emulador (dic 2026):** importación validada en `demo-piu-pizza` con publicación de `catalog/public` en la rama Casa. Lista para vista previa y corrida productiva según este documento.
 
@@ -68,7 +68,7 @@ Al terminar, revalidar en el sitio `/casa/carta` y en `/casa-admin/carta`. No de
 
 1. `planCasaCatalogImport` — valida esquema y arma borradores.
 2. `diffCasaCatalogImport` (vista previa) — compara con Firestore.
-3. `importCasaCatalog(apply)` — escribe categorías y productos, desactiva sobrantes, **publica** `branches/casa-piu/catalog/public` en una transacción.
+3. `importCasaCatalog(apply)` — escribe categorías y productos (`catalog-import-merge` en reimportación), desactiva sobrantes, **publica** `branches/casa-piu/catalog/public` en una transacción.
 
 Los `variantHints` del JSON solo enriquecen la descripción (texto); no crean modificadores con precio.
 
@@ -76,6 +76,7 @@ Los `variantHints` del JSON solo enriquecen la descripción (texto); no crean mo
 
 - `src/lib/casa/catalog-import-plan.ts` — plan y flags de entorno
 - `src/lib/casa/catalog-import-diff.ts` — diff para vista previa
+- `src/lib/casa/catalog-import-merge.ts` — conserva ajustes del personal en reimportación
 - `src/server/casa/catalog/import.ts` — lectura/escritura Admin SDK
 - `scripts/import-casa-catalog.mjs` — envuelve emulador o producción
 - `tests/casa-catalog-import.test.mjs` — plan sobre el JSON
