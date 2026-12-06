@@ -1,9 +1,10 @@
+import { restaurantBackupFileName, sharedBackupDriveId } from "@/lib/reservations/backup-folders"
 import type { BuiltBackup } from "@/lib/reservations/backup-source"
 import { buildReservationBackup, type BackupDatabase } from "@/lib/reservations/backup-source"
 
-const backupDriveId = "0AOGhjSyhqHexUk9PVA"
+const backupDriveId = sharedBackupDriveId
 const backupServiceAccount = "piu-respaldo-reservas@piu-pizza-cl.iam.gserviceaccount.com"
-const backupFileName = "PIU_Respaldo_Reservas.xlsx"
+const backupFileName = restaurantBackupFileName
 const backupPreviousName = "PIU_Respaldo_Reservas.anterior.xlsx"
 const spreadsheetMime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
