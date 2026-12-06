@@ -1,6 +1,6 @@
 # Correos de reserva
 
-Dos correos operativos, apagados hasta que `piupizzas.cl` esté verificado en Resend. No son promociones: se envían aunque la casilla de marketing esté desmarcada. No se responde a `piupizzadolce@gmail.com`; el correo pide no contestarlo y ofrece el WhatsApp del restaurante (`whatsappHref` en `src/lib/site.ts`).
+Tres correos operativos en Restaurant, apagados hasta que `piupizzas.cl` esté verificado en Resend. Casa Più tiene las mismas plantillas HTML bajo `src/lib/casa/mail/render.ts` y su cola en `branches/casa-piu/reservationMail` (incluye WhatsApp simulado en emulador). No son promociones: se envían aunque la casilla de marketing esté desmarcada. No se responde a `piupizzadolce@gmail.com`; el correo pide no contestarlo y ofrece el WhatsApp del local correspondiente.
 
 ## Cuándo sale cada uno
 
@@ -8,6 +8,9 @@ Dos correos operativos, apagados hasta que `piupizzas.cl` esté verificado en Re
 |---|---|---|
 | Solicitud recibida | Después de guardar una reserva pública nueva, si tiene correo y sigue `pending` | `PIÙ Pizza & Dolce \| Recibimos tu solicitud de reserva` |
 | Reserva confirmada | Después de que el personal confirma y el estado queda `confirmed` | `PIÙ Pizza & Dolce \| ¡Tu reserva está confirmada!` |
+| Solicitud rechazada | Después de que el personal rechaza (`reject`) y el estado queda `rejected` | `PIÙ Pizza & Dolce \| No pudimos confirmar tu reserva` |
+
+El correo de confirmación recalca en rojo que la mesa se libera **15 minutos** después de la hora acordada si el cliente no se presenta, y sugiere avisar por WhatsApp si hay atraso. El de rechazo explica falta de cupo en reservas, invita a acercarse por orden de llegada y el botón de WhatsApp lleva mensaje precargado con el código `PIU-` (Restaurant) o `CASA-` (Casa).
 
 La reserva manual del panel no genera el primer correo. Si se confirma y tiene correo, sí genera el segundo. Una reserva que no llegó a guardarse no crea tarea. Sin correo, la tarea queda `skipped` y no llama a Resend.
 
@@ -17,7 +20,7 @@ El fallo de Resend no revierte la reserva ni la confirmación. La tarea queda `f
 
 ## Idempotencia
 
-Cada reserva tiene como máximo un documento `reservationMail/{reservationId}_received` y otro `_confirmed`. Ese id es la clave `Idempotency-Key` de Resend. El reclamo a `sending` ocurre dentro de una transacción: si otro ejecutor ya tomó la tarea, el segundo no llama a Resend.
+Cada reserva tiene como máximo un documento `reservationMail/{reservationId}_received`, otro `_confirmed` y otro `_rejected`. Ese id es la clave `Idempotency-Key` de Resend. El reclamo a `sending` ocurre dentro de una transacción: si otro ejecutor ya tomó la tarea, el segundo no llama a Resend.
 
 El lease dura 2 minutos. Si el proceso se corta y no quedó un id de Resend, se puede reintentar con la misma clave solo mientras no hayan pasado 24 horas desde el primer intento. Esa es la ventana en que Resend devuelve el mismo envío en vez de crear otro. Pasadas esas 24 horas, sin id de Resend, la tarea pasa a `requires_review` y no se reenvía sola. Conserva el id del documento, `firstAttemptAt`, los intentos y el motivo para reconciliarla después.
 
@@ -39,7 +42,7 @@ La fecha se formatea con `America/Santiago`. La mesa solo aparece si la reserva 
 
 Remitente: `PIU_RESERVATION_EMAIL_FROM`, o `PIÙ Pizza & Dolce <reservas@piupizzas.cl>` si no se define. No hay `Reply-To`.
 
-El camino normal envía al guardar la solicitud pública y al confirmar, en la misma petición. `reservationMailRecover` es una Cloud Function de segunda generación, distinta de `reservationBackup`, cada 5 minutos en `us-central1`, con una sola instancia. Revisa hasta 20 tareas `queued`, `failed` o `sending` vencidas. No está desplegada. Si el interruptor no está en `on`, si falta la clave o si falta la fecha de activación, sale sin escribir.
+El camino normal envía al guardar la solicitud pública, al confirmar y al rechazar, en la misma petición. `reservationMailRecover` es una Cloud Function de segunda generación, distinta de `reservationBackup`, cada 5 minutos en `us-central1`, con una sola instancia. Revisa hasta 20 tareas `queued`, `failed` o `sending` vencidas. No está desplegada. Si el interruptor no está en `on`, si falta la clave o si falta la fecha de activación, sale sin escribir.
 
 `POST /api/admin/reservations/mail` hace el mismo barrido. Responde 404 si `PIU_RESERVATION_MAIL_SECRET` falta, tiene menos de 16 caracteres o no coincide. `/correo` responde 404 cuando `NODE_ENV` es `production`.
 

@@ -6,7 +6,7 @@ import { mailActivationSince, mailDeliveryMode, mailDocumentId, placeReservation
 import { MailDeliveryError } from "@/lib/reservations/mail/resend"
 import { renderReservationMail } from "@/lib/reservations/mail/render"
 import { formatVisitDate } from "@/lib/reservations/schedule"
-import { whatsappHref } from "@/lib/site"
+import { restaurantReservationWhatsapp, whatsappHref } from "@/lib/site"
 
 const token = "a".repeat(43)
 const links = {
@@ -247,6 +247,42 @@ test("si la reserva ya está confirmada no sale el correo de solicitud", async (
   assert.match(sent.messages[0].subject, /confirmada/)
 })
 
+test("confirmar incluye la política de 15 minutos en rojo", () => {
+  const rendered = renderReservationMail({
+    kind: "confirmed",
+    customerName: "Ana Soto",
+    referenceCode: "PIU-4821",
+    date: "2026-11-27",
+    time: "21:30",
+    partySize: 4,
+    zone: "salon",
+    tableLabel: "Mesa 3",
+    trackingUrl: trackingUrl("https://piupizzas.cl", token),
+    whatsappUrl: whatsappHref,
+    siteUrl: "https://piupizzas.cl",
+    logoUrl: "https://piupizzas.cl/logos/logopiu.png",
+  })
+  assert.match(rendered.html, /15 minutos/)
+  assert.match(rendered.html, /#9A3F31/)
+  assert.match(rendered.html, /Importante: puntualidad/)
+  assert.match(rendered.text, /15 minutos/)
+})
+
+test("rechazar envía el tercer correo con WhatsApp y código precargados", async () => {
+  const pending = await place(memory(), snap({ kind: "rejected", status: "pending" }), senderOf().send, "ready")
+  assert.equal(pending.outcome, "skipped")
+  assert.equal(pending.reason, "not_rejected")
+  const sent = senderOf()
+  const rejected = await place(memory(), snap({ kind: "rejected", status: "rejected" }), sent.send, "ready")
+  assert.equal(rejected.outcome, "sent")
+  assert.match(sent.messages[0].subject, /No pudimos confirmar/)
+  assert.match(sent.messages[0].html, /orden de llegada/)
+  assert.match(sent.messages[0].text, /PIU-4821/)
+  const wa = restaurantReservationWhatsapp("PIU-4821", "followup")
+  assert.match(sent.messages[0].html, new RegExp(wa.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))
+  assert.equal(sent.messages[0].idempotencyKey, mailDocumentId("res-1", "rejected"))
+})
+
 test("el html escapa el nombre, usa el código real y el horario de Chile", () => {
   const visit = formatVisitDate("2026-11-27")
   assert.match(visit, /27/)
@@ -341,6 +377,8 @@ test("la reserva guarda el correo después de crearse y la confirmación no est�
   assert.match(create, /kind: "received"/)
   assert.ok(transition.indexOf("runTransaction") < transition.lastIndexOf("enqueueReservationMail"))
   assert.match(transition, /notice\.action === "confirm"/)
+  assert.match(transition, /notice\.action === "reject"/)
+  assert.match(transition, /kind: "rejected"/)
   const rules = readFileSync(new URL("../firestore.rules", import.meta.url), "utf8")
   assert.match(rules, /match \/reservationMail\/\{mailId\}[\s\S]*allow read, write: if false/)
 })

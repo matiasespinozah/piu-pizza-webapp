@@ -9,9 +9,13 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ## [Sin publicar]
 
-### Seguridad
+### Agregado
 
-- Se elimina del login del equipo el texto con cuentas y contraseñas del emulador; no debe publicarse en producción.
+- Correo de reserva rechazada (Restaurant vía Resend y Casa vía su outbox) con el mismo diseño que solicitud y confirmación: falta de cupo, orden de llegada y WhatsApp del local con el código `PIU-` o `CASA-` precargado. Vista previa en `/correo` para ambos locales.
+
+### Cambiado
+
+- El correo de confirmación de reserva (Restaurant y Casa) advierte en rojo que la mesa se libera **15 minutos** después de la hora acordada y sugiere avisar por WhatsApp si hay atraso.
 
 ### Cambiado
 
