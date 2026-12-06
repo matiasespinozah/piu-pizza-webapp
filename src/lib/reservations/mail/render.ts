@@ -78,9 +78,13 @@ function graceAlertText() {
   return `Importante: puntualidad. Tu mesa quedará reservada hasta ${reservationArrivalGraceMinutes} minutos después de la hora acordada. Pasado ese tiempo, si no te has presentado, la mesa se liberará para otros clientes. Si vienes con atraso, avísanos por WhatsApp para ver si aún podemos recibirte.`
 }
 
+const walkInCopy =
+  "Aun así, puedes acercarte al local: muchas veces hay mesas por orden de llegada. Te sugerimos venir con anticipación, especialmente en horarios concurridos."
+
 function walkInBlockHtml() {
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${closedSoft};border-radius:18px;">
-<tr><td style="padding:16px 18px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:21px;color:${olive};text-align:center;">Aun así, puedes <strong>acercarte al local</strong>: muchas veces hay mesas por <strong>orden de llegada</strong>. Te sugerimos venir con anticipación, especialmente en horarios concurridos.</td></tr>
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${sage};border-radius:18px;border:1px solid ${olive};">
+<tr><td style="padding:14px 18px 4px;font-family:Georgia,'Palatino Linotype',Palatino,serif;font-size:17px;line-height:24px;color:${olive};text-align:center;font-weight:normal;">¡Igual puedes visitarnos!</td></tr>
+<tr><td style="padding:0 18px 16px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:21px;color:${olive};text-align:center;">Aun así, puedes <strong>acercarte al local</strong>: muchas veces hay mesas por <strong>orden de llegada</strong>. Te sugerimos venir con anticipación, especialmente en horarios concurridos.</td></tr>
 </table>`
 }
 
@@ -126,11 +130,8 @@ function renderReservationMail(content: ReservationMailContent) {
     table ? detailRow("Mesa", table) : "",
     detailRow("Estado", status),
   ].join("")
-  const extraBlocks = confirmed
-    ? `<tr><td style="padding:22px 32px 0;">${graceAlertHtml()}</td></tr>`
-    : rejected
-      ? `<tr><td style="padding:22px 32px 0;">${walkInBlockHtml()}</td></tr>`
-      : ""
+  const earlyBlocks = rejected ? `<tr><td style="padding:18px 32px 0;">${walkInBlockHtml()}</td></tr>` : ""
+  const extraBlocks = confirmed ? `<tr><td style="padding:22px 32px 0;">${graceAlertHtml()}</td></tr>` : ""
   const html = `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -149,6 +150,7 @@ function renderReservationMail(content: ReservationMailContent) {
 </td></tr>
 <tr><td style="padding:12px 32px 0;font-family:Georgia,'Palatino Linotype',Palatino,serif;font-size:32px;line-height:38px;color:${olive};text-align:center;font-weight:normal;">${escapeHtml(title)}</td></tr>
 <tr><td style="padding:16px 32px 0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:24px;color:${olive};text-align:center;">${escapeHtml(intro).replaceAll("\n", "<br>")}</td></tr>
+${earlyBlocks}
 <tr><td align="center" style="padding:18px 32px 0;">
 <span style="display:inline-block;background:${statusBg};color:${statusColor};font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:18px;font-weight:700;letter-spacing:0.02em;border-radius:999px;padding:8px 14px;">Estado: ${escapeHtml(status)}</span>
 </td></tr>
@@ -192,6 +194,7 @@ ${extraBlocks}
     "",
     intro,
     "",
+    rejected ? walkInCopy : "",
     `Estado: ${status}`,
     "",
     `Tu código de seguimiento: ${content.referenceCode}`,
@@ -206,7 +209,6 @@ ${extraBlocks}
     `Estado: ${status}`,
     "",
     confirmed ? graceAlertText() : "",
-    rejected ? "Aun así, puedes acercarte al local: muchas veces hay mesas por orden de llegada." : "",
     "",
     `${button}: ${content.trackingUrl}`,
     follow,

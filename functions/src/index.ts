@@ -23,8 +23,9 @@ import type { ReservationStatus, ReservationZone } from "@/lib/reservations/type
 
 import type { BackupDatabase } from "../../src/lib/reservations/backup-source"
 import { backupDriveClient, type GoogleDriveApi } from "../../src/lib/reservations/backup-drive-client"
+import { readVenueArchive } from "../../src/lib/reservations/backup-archive"
 import { runHourlyBackups } from "../../src/lib/reservations/backup-hourly"
-import { backupServiceAccount } from "../../src/lib/reservations/backup-drive"
+import { backupDriveId, backupServiceAccount } from "../../src/lib/reservations/backup-drive"
 
 const resendApiKey = defineSecret("RESEND_API_KEY")
 const reservationEmails = defineString("PIU_RESERVATION_EMAILS", { default: "off" })
@@ -33,14 +34,23 @@ const reservationEmailFrom = defineString("PIU_RESERVATION_EMAIL_FROM", {
 })
 const reservationEmailsSince = defineString("PIU_RESERVATION_EMAILS_SINCE", { default: "" })
 const publicSiteUrl = defineString("PIU_PUBLIC_SITE_URL", { default: "https://piupizzas.cl" })
+const restaurantHistoricalFolderId = defineString("PIU_BACKUP_RESTAURANT_HISTORICAL_FOLDER_ID", { default: "" })
+const casaBackupFolderId = defineString("PIU_BACKUP_CASA_FOLDER_ID", { default: "" })
+
+const restaurantHistoryLock = { busy: false }
+const casaBackupLock = { busy: false }
 
 initializeApp()
 
-function cloudDrive() {
+function googleDrive() {
   const auth = new google.auth.GoogleAuth({
     scopes: ["https://www.googleapis.com/auth/drive"],
   })
-  return backupDriveClient(google.drive({ version: "v3", auth }) as unknown as GoogleDriveApi)
+  return google.drive({ version: "v3", auth }) as unknown as GoogleDriveApi
+}
+
+function cloudDrive(parentFolderId = backupDriveId) {
+  return backupDriveClient(googleDrive(), parentFolderId)
 }
 
 const reservationBackup = onSchedule(
@@ -71,13 +81,55 @@ const reservationBackup = onSchedule(
         throw new Error("drive_closed")
       },
     }
+    const db = getFirestore()
+    const restaurantHistorical = restaurantHistoricalFolderId.value().trim()
+    const casaFolder = casaBackupFolderId.value().trim()
     const result = await runHourlyBackups({
-      db: getFirestore() as unknown as BackupDatabase,
+      db: db as unknown as BackupDatabase,
       drive: cloudDrive(),
-      restaurantHistory: { folderId: "", drive: closedDrive, read: async () => ({ complete: false }), lock: { busy: false } },
-      casa: { folderId: "", drive: closedDrive, read: async () => ({ complete: false }), lock: { busy: false } },
+      restaurantHistory: restaurantHistorical
+        ? {
+            folderId: restaurantHistorical,
+            drive: cloudDrive(restaurantHistorical),
+            read: () =>
+              readVenueArchive(async (cursor) => {
+                let query = db.collection("reservations").orderBy("__name__").limit(200)
+                if (cursor) query = query.startAfter(cursor)
+                const snap = await query.get()
+                return { size: snap.size, docs: snap.docs }
+              }, "restaurant"),
+            lock: restaurantHistoryLock,
+          }
+        : { folderId: "", drive: closedDrive, read: async () => ({ complete: false }), lock: restaurantHistoryLock },
+      casa: casaFolder
+        ? {
+            folderId: casaFolder,
+            drive: cloudDrive(casaFolder),
+            read: () =>
+              readVenueArchive(async (cursor) => {
+                let query = db.collection("branches").doc("casa-piu").collection("reservations").orderBy("__name__").limit(200)
+                if (cursor) query = query.startAfter(cursor)
+                const snap = await query.get()
+                return { size: snap.size, docs: snap.docs }
+              }, "casa"),
+            lock: casaBackupLock,
+          }
+        : { folderId: "", drive: closedDrive, read: async () => ({ complete: false }), lock: casaBackupLock },
     })
     if (!result.operational.ok) throw new Error(`reservation_backup_failed:${result.operational.alert}`)
+    if (!result.restaurantHistory.ok && result.restaurantHistory.alert !== "folder_pending") {
+      console.error(
+        JSON.stringify({
+          event: "backup_archive",
+          venue: "restaurant",
+          ok: false,
+          alert: result.restaurantHistory.alert,
+        }),
+      )
+    }
+    if (!result.casa.ok && result.casa.alert !== "folder_pending" && result.casa.alert !== "casa_closed") {
+      console.error(JSON.stringify({ event: "backup_archive", venue: "casa", ok: false, alert: result.casa.alert }))
+    }
   },
 )
 

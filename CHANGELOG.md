@@ -9,13 +9,20 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ## [Sin publicar]
 
+### Corregido
+
+- Prueba `reservation-policy` usa `fullDayNotice` con fecha fija para el texto «hoy» en vez de la fecha real del reloj (domingo cerrado en reglas por defecto).
+
 ### Agregado
 
+- Hito 12D respaldos: documentación `docs/arquitectura/respaldo-multisucursal.md`, lectura `readVenueArchive` compartida, Drive por carpeta, variables `PIU_BACKUP_*` en la función, pruebas de archivo e integración horaria (`test:backup:hourly`), enlaces de histórico solo para propietario en los paneles.
+- Hito 12D: correos de reserva Casa PIÙ con Resend, cola en `branches/casa-piu/reservationMail`, idempotencia por `{reserva}_{kind}_r{revision}`, barrido `POST /admin/casa/reservations/mail`, bloqueo en emulador y sin WhatsApp automático. Documentación en `docs/arquitectura/correos-casa.md`.
 - Correo de reserva rechazada (Restaurant vía Resend y Casa vía su outbox) con el mismo diseño que solicitud y confirmación: falta de cupo, orden de llegada y WhatsApp del local con el código `PIU-` o `CASA-` precargado. Vista previa en `/correo` para ambos locales.
 
 ### Cambiado
 
 - El correo de confirmación de reserva (Restaurant y Casa) advierte en rojo que la mesa se libera **15 minutos** después de la hora acordada y sugiere avisar por WhatsApp si hay atraso.
+- En el correo de reserva rechazada, el aviso de **orden de llegada** sube justo después del mensaje inicial (Restaurant y Casa), con un bloque destacado «¡Igual puedes visitarnos!».
 
 ### Cambiado
 

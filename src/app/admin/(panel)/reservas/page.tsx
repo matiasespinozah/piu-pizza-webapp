@@ -14,6 +14,7 @@ import { cn } from "cn"
 import { defaultOperationRules } from "@/lib/reservations/operations"
 import { todayIsoInSantiago } from "@/lib/reservations/schedule"
 import { pastWindow, staffView } from "@/lib/reservations/staff-views"
+import { restaurantHistoricalBackupHref, restaurantOperationalBackupHref } from "@/lib/reservations/backup-links"
 import { requireSection } from "@/server/auth/access"
 import { readFloor } from "@/server/operations/service"
 import { getReservationForStaff, listReservationsForStaff } from "@/server/reservations/service"
@@ -77,14 +78,28 @@ export default async function AdminReservasPage({ searchParams }: PageProps) {
     <div className="mx-auto flex w-full max-w-[76rem] min-w-0 flex-col gap-4">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex min-w-0 flex-col items-start gap-2">
-          <a
-            href="https://drive.google.com/drive/folders/0AOGhjSyhqHexUk9PVA"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-11 items-center rounded-lg border-2 border-status-done-solid bg-status-good-solid px-3 text-sm font-semibold text-cream shadow-tactile"
-          >
-            Respaldo
-          </a>
+          <div className="flex flex-wrap gap-2">
+            {restaurantOperationalBackupHref ? (
+              <a
+                href={restaurantOperationalBackupHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center rounded-lg border-2 border-status-done-solid bg-status-good-solid px-3 text-sm font-semibold text-cream shadow-tactile"
+              >
+                Respaldo
+              </a>
+            ) : null}
+            {session.role === "superadmin" && restaurantHistoricalBackupHref ? (
+              <a
+                href={restaurantHistoricalBackupHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center rounded-lg border-2 border-olive/30 bg-cream px-3 text-sm font-semibold text-olive shadow-tactile"
+              >
+                Histórico
+              </a>
+            ) : null}
+          </div>
           <Heading as="h1" size="h3">
             Reservas
           </Heading>
