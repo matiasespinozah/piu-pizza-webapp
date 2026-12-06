@@ -9,6 +9,10 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ## [Sin publicar]
 
+### Corregido
+
+- Prueba `reservation-policy` usa `fullDayNotice` con fecha fija para el texto «hoy» en vez de la fecha real del reloj (domingo cerrado en reglas por defecto).
+
 ### Agregado
 
 - Hito 12D: correos de reserva Casa PIÙ con Resend, cola en `branches/casa-piu/reservationMail`, idempotencia por `{reserva}_{kind}_r{revision}`, barrido `POST /admin/casa/reservations/mail`, bloqueo en emulador y sin WhatsApp automático. Documentación en `docs/arquitectura/correos-casa.md`.

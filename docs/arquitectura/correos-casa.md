@@ -26,9 +26,14 @@ Invitaciones de personal: prefijo `invitation_` + hash (separado de reservas).
 
 `received`, `confirmed`, `rejected`, `cancelled`, `proposal`, `reminder` usan `src/lib/casa/mail/render.ts`. Enlaces y WhatsApp son **solo Casa** (`/casa`, `/casa/reservas/estado`, `56927214013`). No hay envío automático de WhatsApp al cliente.
 
-## Barrido
+## Barridos (dos cron distintos)
 
-`POST /admin/casa/reservations/mail` con `Authorization: Bearer <PIU_CASA_RESERVATION_MAIL_SECRET>`. Un lease en `branches/casa-piu/system/mailSweep` evita barridos simultáneos.
+| Ruta | Secreto | Qué hace |
+|---|---|---|
+| `POST /api/casa/reminders` | `PIU_CASA_NOTICES_CRON_SECRET` | Detecta confirmadas en ventana de 30 min y **encola** correos `reminder` (misma outbox). |
+| `POST /admin/casa/reservations/mail` | `PIU_CASA_RESERVATION_MAIL_SECRET` | **Envía** la cola (`queued`/`failed`) vía Resend cuando el interruptor y `PIU_CASA_RESERVATION_EMAILS_SINCE` lo permiten. |
+
+El barrido de correo **no** dispara recordatorios; hacen falta ambos jobs programados. Lease en `branches/casa-piu/system/mailSweep` evita ejecuciones simultáneas del envío.
 
 ## Activar en staging (checklist)
 
