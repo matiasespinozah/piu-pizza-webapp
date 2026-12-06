@@ -40,6 +40,7 @@ export default async function CasaReservasPage({ searchParams }: { searchParams:
       initialNextCursor={reservations.nextCursor ?? null}
       initialGraph={floor?.operations?.graph ?? null}
       initialReady={Boolean(identity)}
+      showHistoricalBackup={Boolean(identity?.globalOwner)}
     />
   )
 }

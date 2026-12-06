@@ -16,7 +16,7 @@ import { loadCasaDesk, sendCasaDesk, type CasaGraph, type CasaReservationItem } 
 import { casaToListItem } from "@/lib/casa/admin/reservation-list"
 import { pastWindow, staffView } from "@/lib/reservations/staff-views"
 import { Heading } from "@/components/ui/typography"
-const reservationBackupHref = "https://drive.google.com/drive/folders/0AOGhjSyhqHexUk9PVA"
+import { casaHistoricalBackupHref, casaOperationalBackupHref } from "@/lib/reservations/backup-links"
 
 type Query = {
   view?: string
@@ -55,6 +55,7 @@ function CasaReservasBoard({
   initialNextCursor = null,
   initialGraph = null,
   initialReady = false,
+  showHistoricalBackup = false,
 }: {
   today: string
   query: Query
@@ -62,6 +63,7 @@ function CasaReservasBoard({
   initialNextCursor?: string | null
   initialGraph?: CasaGraph | null
   initialReady?: boolean
+  showHistoricalBackup?: boolean
 }) {
   const [items, setItems] = useState<CasaReservationItem[]>(initialItems)
   const [graph, setGraph] = useState<CasaGraph | null>(initialGraph)
@@ -152,14 +154,28 @@ function CasaReservasBoard({
     <div className="mx-auto flex w-full max-w-[76rem] min-w-0 flex-col gap-4">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex min-w-0 flex-col items-start gap-2">
-          <a
-            href={reservationBackupHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-11 items-center rounded-lg border-2 border-status-done-solid bg-status-good-solid px-3 text-sm font-semibold text-cream shadow-tactile"
-          >
-            Respaldo
-          </a>
+          <div className="flex flex-wrap gap-2">
+            {casaOperationalBackupHref ? (
+              <a
+                href={casaOperationalBackupHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center rounded-lg border-2 border-status-done-solid bg-status-good-solid px-3 text-sm font-semibold text-cream shadow-tactile"
+              >
+                Respaldo
+              </a>
+            ) : null}
+            {showHistoricalBackup && casaHistoricalBackupHref ? (
+              <a
+                href={casaHistoricalBackupHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-11 items-center rounded-lg border-2 border-olive/30 bg-cream px-3 text-sm font-semibold text-olive shadow-tactile"
+              >
+                Histórico
+              </a>
+            ) : null}
+          </div>
           <Heading as="h1" size="h3">
             Reservas
           </Heading>
