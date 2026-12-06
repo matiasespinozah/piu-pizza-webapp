@@ -38,6 +38,7 @@ test("Casa rechaza con orden de llegada y enlace WhatsApp con código", () => {
   })
   assert.match(rendered.html, /No pudimos confirmar/)
   assert.match(rendered.html, /orden de llegada/)
+  assert.ok(rendered.html.indexOf("orden de llegada") < rendered.html.indexOf("Tu código de seguimiento"))
   assert.match(rendered.html, /CASA-9001/)
   assert.match(rendered.html, new RegExp(wa.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))
 })

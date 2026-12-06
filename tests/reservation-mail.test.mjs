@@ -277,6 +277,7 @@ test("rechazar envía el tercer correo con WhatsApp y código precargados", asyn
   assert.equal(rejected.outcome, "sent")
   assert.match(sent.messages[0].subject, /No pudimos confirmar/)
   assert.match(sent.messages[0].html, /orden de llegada/)
+  assert.ok(sent.messages[0].html.indexOf("orden de llegada") < sent.messages[0].html.indexOf("Tu código de seguimiento"))
   assert.match(sent.messages[0].text, /PIU-4821/)
   const wa = restaurantReservationWhatsapp("PIU-4821", "followup")
   assert.match(sent.messages[0].html, new RegExp(wa.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))

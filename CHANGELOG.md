@@ -16,6 +16,7 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 ### Cambiado
 
 - El correo de confirmación de reserva (Restaurant y Casa) advierte en rojo que la mesa se libera **15 minutos** después de la hora acordada y sugiere avisar por WhatsApp si hay atraso.
+- En el correo de reserva rechazada, el aviso de **orden de llegada** sube justo después del mensaje inicial (Restaurant y Casa), con un bloque destacado «¡Igual puedes visitarnos!».
 
 ### Cambiado
 
