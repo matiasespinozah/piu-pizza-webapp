@@ -42,6 +42,7 @@ const casaCollections = [
   "auditLogs",
   "sessionRevocations",
   "sessionBindings",
+  "system",
 ] as const
 
 type CasaCollection = (typeof casaCollections)[number]
@@ -71,6 +72,9 @@ function casaDocumentPath(collection: CasaCollection, id: string) {
     throw new CasaDataError("invalid-id")
   }
   if (collection === "catalog" && documentId !== casaFixedDocumentIds.catalog) {
+    throw new CasaDataError("invalid-id")
+  }
+  if (collection === "system" && documentId !== "mailSweep") {
     throw new CasaDataError("invalid-id")
   }
   if (collection === "reservationDays" || collection === "metricsDays" || collection === "metricsCarta") requireVisitDate(documentId)

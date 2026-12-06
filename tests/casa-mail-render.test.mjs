@@ -29,6 +29,20 @@ test("Casa confirma con política de 15 minutos y marca del local", () => {
   assert.match(rendered.text, /15 minutos/)
 })
 
+test("Casa recordatorio mantiene seguimiento Casa y WhatsApp de atraso", () => {
+  const wa = whatsappChat("56927214013", "Hola, voy con atraso en mi reserva CASA-9001.")
+  const rendered = renderCasaReservationMail({
+    ...base,
+    kind: "reminder",
+    whatsappUrl: wa,
+  })
+  assert.match(rendered.subject, /Recordatorio/)
+  assert.match(rendered.html, /piupizzas\.cl\/casa\/reservas\/estado/)
+  assert.match(rendered.html, /56927214013/)
+  assert.equal(rendered.html.includes("56928873619"), false)
+  assert.match(rendered.html, /21:30/)
+})
+
 test("Casa rechaza con orden de llegada y enlace WhatsApp con código", () => {
   const wa = whatsappChat("56927214013", "Hola, consulto por mi solicitud CASA-9001.")
   const rendered = renderCasaReservationMail({
