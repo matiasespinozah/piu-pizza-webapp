@@ -13,7 +13,7 @@ Destino Firestore: **`branches/casa-piu/`** únicamente (`categories/`, `product
 | Productos nuevos | Entran con `imageUrl: null` hasta subir foto en `/casa-admin/carta` |
 | Categorías o productos que ya no vienen en el JSON | Se **desactivan** (`active: false`, `isVisible: false`), no se borran |
 
-El plan valida **9 categorías** y **73 productos** publicables (`publish: true`). Las filas con `publish: false` no se escriben.
+El plan valida **9 categorías** y **73 productos** publicables (`publish: true`). Las filas con `publish: false` no se escriben. Los importados quedan siempre **activos, visibles y `availability: available`**, aunque el JSON traiga agotado (el personal marca agotado después en `/casa-admin/carta`). No se importan `imageUrl` del JSON.
 
 **Aprobación emulador (dic 2026):** importación validada en `demo-piu-pizza` con publicación de `catalog/public` en la rama Casa. Lista para vista previa y corrida productiva según este documento.
 
