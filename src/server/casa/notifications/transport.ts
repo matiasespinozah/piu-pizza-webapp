@@ -2,7 +2,13 @@ import "server-only"
 
 import { createHash } from "node:crypto"
 
-type CasaTransport = (message: { to: string; subject: string; text: string; idempotencyKey: string }) => Promise<{ id: string }>
+type CasaTransport = (message: {
+  to: string
+  subject: string
+  text: string
+  html?: string | null
+  idempotencyKey: string
+}) => Promise<{ id: string }>
 
 function jobId(parts: string) {
   return createHash("sha256").update(parts).digest("hex").slice(0, 40)

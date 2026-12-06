@@ -838,6 +838,8 @@ async function transitionReservation(session: StaffSession | null, input: Transi
   await publishReservationNotice(notice).catch(() => undefined)
   if (notice.action === "confirm") {
     await enqueueReservationMail({ reservationId: notice.id, kind: "confirmed" }).catch(() => undefined)
+  } else if (notice.action === "reject") {
+    await enqueueReservationMail({ reservationId: notice.id, kind: "rejected" }).catch(() => undefined)
   }
 }
 

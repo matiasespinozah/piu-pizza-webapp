@@ -2,6 +2,7 @@ import type { ReservationStatus, ReservationZone } from "@/lib/reservations/type
 
 import { renderReservationMail, type MailKind } from "@/lib/reservations/mail/render"
 import { MailDeliveryError } from "@/lib/reservations/mail/resend"
+import { restaurantReservationWhatsapp } from "@/lib/site"
 
 const mailAttempts = 3
 const leaseMs = 2 * 60 * 1000
@@ -78,7 +79,7 @@ type MailClock = {
 
 function mailJobFromRecord(value: Record<string, unknown> | undefined): MailJob | null {
   if (!value) return null
-  const kind = value.kind === "received" || value.kind === "confirmed" ? value.kind : null
+  const kind = value.kind === "received" || value.kind === "confirmed" || value.kind === "rejected" ? value.kind : null
   const status: MailStatus | null =
     value.status === "queued" ||
     value.status === "sending" ||
@@ -133,6 +134,10 @@ function confirmedStillApplies(status: ReservationStatus | null) {
   return status === "confirmed"
 }
 
+function rejectedStillApplies(status: ReservationStatus | null) {
+  return status === "rejected"
+}
+
 function trackingUrl(origin: string, token: string | null) {
   const base = origin.replace(/\/$/, "")
   if (token && /^[A-Za-z0-9_-]{43}$/.test(token)) return `${base}/reservas/estado#${token}`
@@ -161,6 +166,7 @@ function snapshotReady(snapshot: ReservationMailSnapshot) {
   if (snapshot.zone !== "salon" && snapshot.zone !== "terrace") return "invalid"
   if (snapshot.kind === "received" && !receivedStillApplies(snapshot.status)) return "superseded"
   if (snapshot.kind === "confirmed" && !confirmedStillApplies(snapshot.status)) return "not_confirmed"
+  if (snapshot.kind === "rejected" && !rejectedStillApplies(snapshot.status)) return "not_rejected"
   return null
 }
 
@@ -229,7 +235,7 @@ async function placeReservationMail(
   const snapshot = await load()
   if (!snapshot.saved) return { outcome: "not_saved" }
   const id = mailDocumentId(snapshot.reservationId, snapshot.kind)
-  if (snapshot.kind === "confirmed") {
+  if (snapshot.kind === "confirmed" || snapshot.kind === "rejected") {
     const receivedId = mailDocumentId(snapshot.reservationId, "received")
     await store.commit(receivedId, (received) => {
       if (!received || received.status !== "queued") return null
@@ -334,7 +340,10 @@ async function placeReservationMail(
       zone: fresh.zone,
       tableLabel: fresh.tableLabel,
       trackingUrl: trackingUrl(links.origin, fresh.trackingToken),
-      whatsappUrl: links.whatsappUrl,
+      whatsappUrl:
+        fresh.kind === "rejected"
+          ? restaurantReservationWhatsapp(fresh.referenceCode, "followup")
+          : links.whatsappUrl,
       siteUrl: links.siteUrl,
       logoUrl: links.logoUrl,
     })
@@ -431,6 +440,7 @@ export {
   backoffMs,
   claimDecision,
   confirmedStillApplies,
+  rejectedStillApplies,
   idempotencyWindowMs,
   leaseMs,
   mailActivationSince,

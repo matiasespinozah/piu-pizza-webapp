@@ -68,10 +68,12 @@ async function deliverJob(id: string, transport: CasaTransport, now = new Date()
   if (decision !== "go") return decision
   const current = await ref.get()
   try {
+    const htmlField = current.get("html")
     const sent = await transport({
       to: String(current.get("recipient") ?? ""),
       subject: String(current.get("subject") ?? ""),
       text: String(current.get("text") ?? ""),
+      html: typeof htmlField === "string" && htmlField.length > 0 ? htmlField : null,
       idempotencyKey: id,
     })
     await ref.set({ status: "sent", providerId: sent.id, lastError: null, nextAttemptAt: null }, { merge: true })
@@ -91,7 +93,7 @@ async function sendCasaMessage(input: {
   kind: CasaMessageKind
   key: string
   recipient: string
-  message: ReturnType<typeof casaMessage>
+  message: { subject: string; text: string; html?: string | null }
   reservationId?: string
   transport?: CasaTransport
 }) {
@@ -104,6 +106,7 @@ async function sendCasaMessage(input: {
     recipient: input.recipient,
     subject: input.message.subject,
     text: input.message.text,
+    html: input.channel === "email" ? input.message.html : null,
   })
   if (queued === "duplicate") {
     const status = await deliverJob(id, transportFor(input.channel, input.transport))

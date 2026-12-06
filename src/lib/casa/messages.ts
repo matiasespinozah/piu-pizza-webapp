@@ -1,4 +1,6 @@
+import { renderCasaReservationMail, type CasaReservationMailKind } from "@/lib/casa/mail/render"
 import { casaPublicProfile } from "@/lib/casa/public"
+import { siteUrl, whatsappChat } from "@/lib/site"
 
 const casaMessageKinds = ["received", "confirmed", "rejected", "cancelled", "proposal", "reminder", "invitation"] as const
 
@@ -16,36 +18,58 @@ type CasaMessageInput = {
   token?: string
 }
 
+const publicOrigin = siteUrl.replace(/\/$/, "")
+
+function casaWhatsappUrl(kind: CasaMessageKind, referenceCode: string, phone: string | null, fallbackHref: string) {
+  if (kind === "rejected" && phone) return whatsappChat(phone, `Hola, consulto por mi solicitud ${referenceCode}.`)
+  if ((kind === "confirmed" || kind === "reminder") && phone) {
+    return whatsappChat(phone, `Hola, voy con atraso en mi reserva ${referenceCode}.`)
+  }
+  return fallbackHref
+}
+
 function casaMessage(input: CasaMessageInput) {
   const profile = casaPublicProfile()
-  const visit = `${input.date} ${input.time} · ${input.partySize} personas · ${input.zoneName}`.trim()
-  const place = `${profile.name}. ${profile.street}, ${profile.locality}.`
-  const contact = `WhatsApp de ${profile.name}: ${profile.whatsappPhone}.`
-  const tracking = "Seguimiento: /casa/reservas/estado"
-  const titles: Record<CasaMessageKind, string> = {
-    received: `Recibimos tu solicitud en ${profile.name}`,
-    confirmed: `Tu reserva en ${profile.name} está confirmada`,
-    rejected: `No pudimos confirmar tu reserva en ${profile.name}`,
-    cancelled: `Tu reserva en ${profile.name} fue cancelada`,
-    proposal: `${profile.name} te propone otro horario`,
-    reminder: `Recordatorio de tu reserva en ${profile.name}`,
-    invitation: `Invitación al equipo de ${profile.name}`,
+  if (input.kind === "invitation") {
+    const place = `${profile.name}. ${profile.street}, ${profile.locality}.`
+    const text = [
+      `Invitación al equipo de ${profile.name}`,
+      input.customerName,
+      place,
+      "Ingreso: /casa-admin/login",
+      input.token ? `Token: ${input.token}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n")
+    return {
+      subject: `Invitación al equipo de ${profile.name}`,
+      text,
+      html: null as string | null,
+      venue: profile.name,
+      phone: profile.whatsappPhone,
+      manual: false as const,
+    }
   }
-  const text = [
-    titles[input.kind],
-    input.customerName,
-    input.referenceCode,
-    visit,
-    place,
-    contact,
-    tracking,
-    input.token ? `Ingreso: /casa-admin/login\nToken: ${input.token}` : "",
-  ]
-    .filter(Boolean)
-    .join("\n")
+  const mailKind = input.kind as CasaReservationMailKind
+  const trackingUrl = `${publicOrigin}/casa/reservas/estado`
+  const rendered = renderCasaReservationMail({
+    kind: mailKind,
+    venueName: profile.name,
+    customerName: input.customerName,
+    referenceCode: input.referenceCode,
+    date: input.date,
+    time: input.time,
+    partySize: input.partySize,
+    zoneName: input.zoneName,
+    trackingUrl,
+    whatsappUrl: casaWhatsappUrl(input.kind, input.referenceCode, profile.whatsappPhone, profile.whatsappHref),
+    siteUrl: `${publicOrigin}/casa`,
+    logoUrl: `${publicOrigin}/logos/logopiu.png`,
+  })
   return {
-    subject: titles[input.kind],
-    text,
+    subject: rendered.subject,
+    text: rendered.text,
+    html: rendered.html,
     venue: profile.name,
     phone: profile.whatsappPhone,
     manual: false as const,

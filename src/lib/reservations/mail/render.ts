@@ -1,7 +1,8 @@
+import { reservationArrivalGraceMinutes } from "@/lib/reservations/arrival-grace"
 import { formatVisitDate } from "@/lib/reservations/schedule"
 import type { ReservationZone } from "@/lib/reservations/types"
 
-type MailKind = "received" | "confirmed"
+type MailKind = "received" | "confirmed" | "rejected"
 
 type ReservationMailContent = {
   kind: MailKind
@@ -26,6 +27,8 @@ const codeBed = "#F3EBDD"
 const line = "#E4E0D4"
 const sage = "#E6EDD8"
 const muted = "#5C6550"
+const closed = "#9A3F31"
+const closedSoft = "#F0D9D1"
 
 function escapeHtml(value: string) {
   return value
@@ -45,6 +48,7 @@ function partyLabel(partySize: number) {
 
 function mailSubject(kind: MailKind) {
   if (kind === "confirmed") return "PIÙ Pizza & Dolce | ¡Tu reserva está confirmada!"
+  if (kind === "rejected") return "PIÙ Pizza & Dolce | No pudimos confirmar tu reserva"
   return "PIÙ Pizza & Dolce | Recibimos tu solicitud de reserva"
 }
 
@@ -55,27 +59,64 @@ function detailRow(label: string, value: string) {
   </tr>`
 }
 
+function alertBlock(title: string, bodyHtml: string) {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${closedSoft};border-radius:18px;border:1px solid ${closed};">
+<tr><td style="padding:16px 18px 6px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:22px;font-weight:700;color:${closed};text-align:center;">${escapeHtml(title)}</td></tr>
+<tr><td style="padding:0 18px 16px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:21px;color:${olive};text-align:center;">${bodyHtml}</td></tr>
+</table>`
+}
+
+function graceAlertHtml() {
+  const minutes = String(reservationArrivalGraceMinutes)
+  return alertBlock(
+    "Importante: puntualidad",
+    `Tu mesa quedará reservada hasta <strong style="color:${closed};">${escapeHtml(minutes)} minutos</strong> después de la hora acordada. Pasado ese tiempo, si no te has presentado, la mesa se liberará para otros clientes. Si vienes con atraso, <strong>avísanos por WhatsApp</strong> para ver si aún podemos recibirte.`,
+  )
+}
+
+function graceAlertText() {
+  return `Importante: puntualidad. Tu mesa quedará reservada hasta ${reservationArrivalGraceMinutes} minutos después de la hora acordada. Pasado ese tiempo, si no te has presentado, la mesa se liberará para otros clientes. Si vienes con atraso, avísanos por WhatsApp para ver si aún podemos recibirte.`
+}
+
+function walkInBlockHtml() {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${closedSoft};border-radius:18px;">
+<tr><td style="padding:16px 18px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:21px;color:${olive};text-align:center;">Aun así, puedes <strong>acercarte al local</strong>: muchas veces hay mesas por <strong>orden de llegada</strong>. Te sugerimos venir con anticipación, especialmente en horarios concurridos.</td></tr>
+</table>`
+}
+
 function renderReservationMail(content: ReservationMailContent) {
-  const confirmed = content.kind === "confirmed"
-  const subject = mailSubject(content.kind)
-  const title = confirmed ? "¡Tu reserva está confirmada!" : "Recibimos tu solicitud de reserva"
-  const button = confirmed ? "Ver mi reserva confirmada" : "Ver estado de mi reserva"
-  const status = confirmed ? "Confirmada" : "Pendiente de confirmación"
-  const statusBg = confirmed ? sage : "#F6E4DA"
-  const statusColor = confirmed ? olive : terracotta
+  const kind = content.kind
+  const confirmed = kind === "confirmed"
+  const rejected = kind === "rejected"
+  const subject = mailSubject(kind)
+  const title = confirmed
+    ? "¡Tu reserva está confirmada!"
+    : rejected
+      ? "Lamentablemente no pudimos confirmar tu reserva"
+      : "Recibimos tu solicitud de reserva"
+  const button = confirmed ? "Ver mi reserva confirmada" : rejected ? "Ver estado de mi reserva" : "Ver estado de mi reserva"
+  const status = confirmed ? "Confirmada" : rejected ? "Rechazada" : "Pendiente de confirmación"
+  const statusBg = confirmed ? sage : rejected ? closedSoft : "#F6E4DA"
+  const statusColor = confirmed ? olive : rejected ? closed : terracotta
   const visit = formatVisitDate(content.date)
   const hour = `${content.time} hrs`
   const table = content.tableLabel?.trim() ? content.tableLabel.trim() : ""
   const name = content.customerName.trim()
   const intro = confirmed
     ? `Hola, ${name}.\n\n¡Tenemos todo listo para recibirte en PIÙ Pizza & Dolce!\n\nTu solicitud fue confirmada por nuestro equipo. Te esperamos en la fecha y horario indicados.`
-    : `Hola, ${name}.\n\nGracias por elegir PIÙ Pizza & Dolce. Hemos recibido tu solicitud y nuestro equipo la revisará para confirmar la disponibilidad.`
+    : rejected
+      ? `Hola, ${name}.\n\nRevisamos tu solicitud para el ${visit} a las ${hour} y, por falta de cupo en reservas para ese día y horario, no pudimos confirmarla.`
+      : `Hola, ${name}.\n\nGracias por elegir PIÙ Pizza & Dolce. Hemos recibido tu solicitud y nuestro equipo la revisará para confirmar la disponibilidad.`
   const closing = confirmed
     ? "¡Te esperamos para disfrutar de una experiencia especial en PIÙ Pizza & Dolce!"
-    : "Te avisaremos por correo cuando nuestro equipo confirme tu reserva."
+    : rejected
+      ? "Gracias por pensar en PIÙ Pizza & Dolce. Si tienes dudas, escríbenos por WhatsApp con tu código de reserva."
+      : "Te avisaremos por correo cuando nuestro equipo confirme tu reserva."
   const follow = confirmed
     ? "Puedes consultar tu reserva en cualquier momento desde nuestra página web."
-    : "Puedes consultar el estado de tu solicitud en cualquier momento desde nuestra página web."
+    : rejected
+      ? "Tu código de seguimiento sigue disponible si quieres revisar el estado en el sitio."
+      : "Puedes consultar el estado de tu solicitud en cualquier momento desde nuestra página web."
   const rows = [
     detailRow("Nombre", name),
     detailRow("Fecha", visit),
@@ -85,6 +126,11 @@ function renderReservationMail(content: ReservationMailContent) {
     table ? detailRow("Mesa", table) : "",
     detailRow("Estado", status),
   ].join("")
+  const extraBlocks = confirmed
+    ? `<tr><td style="padding:22px 32px 0;">${graceAlertHtml()}</td></tr>`
+    : rejected
+      ? `<tr><td style="padding:22px 32px 0;">${walkInBlockHtml()}</td></tr>`
+      : ""
   const html = `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -118,6 +164,7 @@ function renderReservationMail(content: ReservationMailContent) {
 ${rows}
 </table>
 </td></tr>
+${extraBlocks}
 <tr><td style="padding:22px 32px 0;">
 <a href="${escapeHtml(content.trackingUrl)}" style="display:block;background:${terracotta};color:${cream};font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:16px;line-height:22px;font-weight:700;text-align:center;text-decoration:none;border-radius:999px;padding:16px 18px;">${escapeHtml(button)}</a>
 </td></tr>
@@ -157,6 +204,9 @@ ${rows}
     `Zona: ${zoneLabel(content.zone)}`,
     table ? `Mesa: ${table}` : "",
     `Estado: ${status}`,
+    "",
+    confirmed ? graceAlertText() : "",
+    rejected ? "Aun así, puedes acercarte al local: muchas veces hay mesas por orden de llegada." : "",
     "",
     `${button}: ${content.trackingUrl}`,
     follow,
