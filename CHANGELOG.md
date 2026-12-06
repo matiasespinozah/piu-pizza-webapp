@@ -11,6 +11,7 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Agregado
 
+- Hito 12D: correos de reserva Casa PIÙ con Resend, cola en `branches/casa-piu/reservationMail`, idempotencia por `{reserva}_{kind}_r{revision}`, barrido `POST /admin/casa/reservations/mail`, bloqueo en emulador y sin WhatsApp automático. Documentación en `docs/arquitectura/correos-casa.md`.
 - Correo de reserva rechazada (Restaurant vía Resend y Casa vía su outbox) con el mismo diseño que solicitud y confirmación: falta de cupo, orden de llegada y WhatsApp del local con el código `PIU-` o `CASA-` precargado. Vista previa en `/correo` para ambos locales.
 
 ### Cambiado

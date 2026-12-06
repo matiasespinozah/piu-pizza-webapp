@@ -1,6 +1,6 @@
 # Correos de reserva
 
-Tres correos operativos en Restaurant, apagados hasta que `piupizzas.cl` esté verificado en Resend. Casa Più tiene las mismas plantillas HTML bajo `src/lib/casa/mail/render.ts` y su cola en `branches/casa-piu/reservationMail` (incluye WhatsApp simulado en emulador). No son promociones: se envían aunque la casilla de marketing esté desmarcada. No se responde a `piupizzadolce@gmail.com`; el correo pide no contestarlo y ofrece el WhatsApp del local correspondiente.
+Tres correos operativos en **Restaurant**, apagados hasta que `piupizzas.cl` esté verificado en Resend. Casa Più tiene su propio motor Resend e interruptores; ver [`correos-casa.md`](correos-casa.md). No son promociones: se envían aunque la casilla de marketing esté desmarcada. No se responde a `piupizzadolce@gmail.com`; el correo pide no contestarlo y ofrece el WhatsApp del local correspondiente.
 
 ## Cuándo sale cada uno
 

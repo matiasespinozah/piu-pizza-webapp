@@ -5,8 +5,9 @@ import { readFileSync } from "node:fs"
 import { getAuth } from "firebase-admin/auth"
 
 import { CasaAccessError } from "@/lib/casa/access"
+import { casaReservationMailDocumentId } from "@/lib/casa/mail/dispatch"
 import { santiagoParts } from "@/lib/casa/time"
-import { notifyCasaInvitation, notifyCasaReservation, listCasaNotices, deliverJob } from "@/server/casa/notifications/outbox"
+import { notifyCasaInvitation, notifyCasaReservation, listCasaNotices } from "@/server/casa/notifications/outbox"
 import { verifyCasaIdToken } from "@/server/casa/authorization/identity"
 import { grantCasaMembership } from "@/server/casa/authorization/service"
 import { getAdminApp } from "@/server/firebase/admin"
@@ -70,53 +71,24 @@ test("los avisos de Casa no salen de su árbol ni usan el WhatsApp de Restaurant
   })
   const first = await notifyCasaReservation("reserva-casa", "confirmed")
   const second = await notifyCasaReservation("reserva-casa", "confirmed")
-  assert.equal(first.includes("sent"), true)
+  assert.equal(first.includes("held"), true)
   assert.equal(second.includes("duplicate"), true)
   const mail = await db.collection("branches").doc("casa-piu").collection("reservationMail").limit(10).get()
-  const email = mail.docs.find((item) => item.get("channel") === "email")
-  const whatsapp = mail.docs.find((item) => item.get("channel") === "whatsapp")
-  assert.equal(email.get("recipient"), "ana.casa@example.test")
-  assert.equal(email.get("manual"), false)
-  assert.match(email.get("text"), /Casa Più/)
-  assert.match(email.get("html"), /15 minutos/)
-  assert.match(email.get("text"), /56927214013/)
+  const emailDoc = mail.docs.find((item) => item.id === casaReservationMailDocumentId("reserva-casa", "confirmed", 2))
+  assert.equal(emailDoc.get("channel"), "email")
+  assert.equal(emailDoc.get("kind"), "confirmed")
+  assert.equal(emailDoc.get("status"), "queued")
+  assert.equal(mail.docs.some((item) => item.get("channel") === "whatsapp"), false)
   const internal = (await db.collection("branches").doc("casa-piu").collection("staffNotifications").where("kind", "==", "confirmed").limit(1).get()).docs[0]
   assert.match(internal.get("body"), /CASA-1001/)
   assert.equal(String(internal.get("body")).includes("ana.casa@"), false)
-  assert.match(email.get("text"), /\/casa\/reservas\/estado/)
-  assert.equal(email.get("text").includes("56928873619"), false)
-  assert.equal(whatsapp.get("manual"), false)
-  assert.match(whatsapp.get("providerId"), /^simulado:/)
   const invite = await notifyCasaInvitation("equipo.casa@example.test", "a".repeat(64))
-  assert.equal(invite, "sent")
-  const inviteMail = mail.docs
+  assert.equal(invite, "held")
   const storedInvite = (await db.collection("branches").doc("casa-piu").collection("reservationMail").where("kind", "==", "invitation").limit(1).get()).docs[0]
-  assert.match(storedInvite.get("text"), /Casa Più/)
-  assert.match(storedInvite.get("text"), /\/casa-admin\/login/)
-  assert.equal(storedInvite.get("recipient"), "equipo.casa@example.test")
-  void inviteMail
-  const retryId = "b".repeat(40)
-  await db.collection("branches").doc("casa-piu").collection("reservationMail").doc(retryId).set({
-    status: "failed",
-    attempts: 1,
-    nextAttemptAt: "2020-01-01T00:00:00.000Z",
-    recipient: "ana.casa@example.test",
-    subject: "Casa Più",
-    text: "Casa Più",
-    channel: "email",
-    kind: "confirmed",
-  })
-  let calls = 0
-  const flaky = async () => {
-    calls += 1
-    if (calls === 1) throw new Error("proveedor simulado")
-    return { id: "simulado:reintento" }
-  }
-  assert.equal(await deliverJob(retryId, flaky), "failed")
-  assert.equal(await deliverJob(retryId, flaky, new Date(Date.now() + 120_000)), "sent")
-  assert.equal((await db.collection("branches").doc("casa-piu").collection("reservationMail").doc(retryId).get()).get("providerId"), "simulado:reintento")
+  assert.match(storedInvite.id, /^invitation_/)
+  assert.equal(storedInvite.get("status"), "queued")
   const notices = await listCasaNotices(owner)
-  assert.equal(notices.some((item) => item.title.includes("Casa Più")), true)
+  assert.equal(notices.some((item) => item.title.includes("Casa Più") || item.title.includes("confirmada")), true)
   await assert.rejects(() => listCasaNotices(carta), CasaAccessError)
   assert.equal((await db.collection("reservationMail").doc("marca-restaurant").get()).data().marker, "restaurant")
   assert.equal((await db.collection("staffNotifications").doc("marca-restaurant").get()).data().marker, "restaurant")
