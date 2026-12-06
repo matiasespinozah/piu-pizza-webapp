@@ -78,6 +78,7 @@ test("los avisos de Casa no salen de su árbol ni usan el WhatsApp de Restaurant
   assert.equal(email.get("recipient"), "ana.casa@example.test")
   assert.equal(email.get("manual"), false)
   assert.match(email.get("text"), /Casa Più/)
+  assert.match(email.get("html"), /15 minutos/)
   assert.match(email.get("text"), /56927214013/)
   const internal = (await db.collection("branches").doc("casa-piu").collection("staffNotifications").where("kind", "==", "confirmed").limit(1).get()).docs[0]
   assert.match(internal.get("body"), /CASA-1001/)

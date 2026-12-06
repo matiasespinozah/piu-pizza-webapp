@@ -2,22 +2,37 @@
 
 import { useState } from "react"
 
-function MailPreview({ received, confirmed }: { received: string; confirmed: string }) {
-  const [kind, setKind] = useState<"received" | "confirmed">("received")
+type MailSet = Record<"received" | "confirmed" | "rejected", { html: string }>
+
+function MailPreview({ restaurant, casa }: { restaurant: MailSet; casa: MailSet }) {
+  const [venue, setVenue] = useState<"restaurant" | "casa">("restaurant")
+  const [kind, setKind] = useState<"received" | "confirmed" | "rejected">("received")
   const [width, setWidth] = useState<375 | 600>(375)
-  const html = kind === "received" ? received : confirmed
+  const set = venue === "restaurant" ? restaurant : casa
+  const html = set[kind].html
 
   return (
     <main className="min-h-svh bg-cream px-4 py-6 text-olive">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-        <h1 className="font-heading text-2xl">Vista previa de correos</h1>
-        <p className="text-sm text-olive-strong">Datos de ejemplo. Esta página no envía correos y no se publica.</p>
+        <h1 className="font-heading text-2xl">Vista previa de correos de reserva</h1>
+        <p className="text-sm text-olive-strong">Datos de ejemplo. Restaurant y Casa Più. No envía correos.</p>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="min-h-11 rounded-full bg-olive px-4 text-sm font-semibold text-cream" onClick={() => setKind("received")} aria-pressed={kind === "received"}>
+          <button type="button" className="min-h-11 rounded-full bg-olive px-4 text-sm font-semibold text-cream" onClick={() => setVenue("restaurant")} aria-pressed={venue === "restaurant"}>
+            Restaurant
+          </button>
+          <button type="button" className="min-h-11 rounded-full bg-olive px-4 text-sm font-semibold text-cream" onClick={() => setVenue("casa")} aria-pressed={venue === "casa"}>
+            Casa Più
+          </button>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="min-h-11 rounded-full border border-olive px-4 text-sm font-semibold" onClick={() => setKind("received")} aria-pressed={kind === "received"}>
             Solicitud recibida
           </button>
-          <button type="button" className="min-h-11 rounded-full bg-olive px-4 text-sm font-semibold text-cream" onClick={() => setKind("confirmed")} aria-pressed={kind === "confirmed"}>
-            Reserva confirmada
+          <button type="button" className="min-h-11 rounded-full border border-olive px-4 text-sm font-semibold" onClick={() => setKind("confirmed")} aria-pressed={kind === "confirmed"}>
+            Confirmada
+          </button>
+          <button type="button" className="min-h-11 rounded-full border border-olive px-4 text-sm font-semibold" onClick={() => setKind("rejected")} aria-pressed={kind === "rejected"}>
+            Rechazada
           </button>
           <button type="button" className="min-h-11 rounded-full border border-olive px-4 text-sm font-semibold" onClick={() => setWidth(375)} aria-pressed={width === 375}>
             Celular

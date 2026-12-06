@@ -1,8 +1,9 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
+import { renderCasaReservationMail } from "@/lib/casa/mail/render"
 import { renderReservationMail } from "@/lib/reservations/mail/render"
-import { whatsappHref } from "@/lib/site"
+import { restaurantReservationWhatsapp, whatsappChat, whatsappHref } from "@/lib/site"
 
 import { MailPreview } from "./preview"
 
@@ -11,23 +12,56 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-const sample = {
+const origin = "https://piupizzas.cl"
+
+const restaurantSample = {
   customerName: "Ana Soto",
   referenceCode: "PIU-4821",
   date: "2026-11-27",
   time: "21:30",
   partySize: 4,
   zone: "terrace" as const,
-  trackingToken: "vista-previa-local-no-es-una-reserva-real-00",
   whatsappUrl: whatsappHref,
-  siteUrl: "https://piupizzas.cl",
-  logoUrl: "https://piupizzas.cl/logos/logopiu.png",
+  siteUrl: origin,
+  logoUrl: `${origin}/logos/logopiu.png`,
+}
+
+const casaSample = {
+  venueName: "Casa Più",
+  customerName: "Ana Soto",
+  referenceCode: "CASA-4821",
+  date: "2026-11-27",
+  time: "21:30",
+  partySize: 4,
+  zoneName: "Sala principal",
+  siteUrl: `${origin}/casa`,
+  logoUrl: `${origin}/logos/logopiu.png`,
 }
 
 export default function MailPreviewPage() {
   if (process.env.NODE_ENV === "production") notFound()
-  const trackingUrl = `https://piupizzas.cl/reservas/estado#${sample.trackingToken}`
-  const received = renderReservationMail({ ...sample, kind: "received", tableLabel: null, trackingUrl })
-  const confirmed = renderReservationMail({ ...sample, kind: "confirmed", tableLabel: "Terraza 4", trackingUrl })
-  return <MailPreview received={received.html} confirmed={confirmed.html} />
+  const restaurantTracking = `${origin}/reservas/estado#vista-previa-local-no-es-una-reserva-real-00`
+  const casaTracking = `${origin}/casa/reservas/estado`
+  const restaurant = {
+    received: renderReservationMail({ ...restaurantSample, kind: "received", tableLabel: null, trackingUrl: restaurantTracking }),
+    confirmed: renderReservationMail({ ...restaurantSample, kind: "confirmed", tableLabel: "Terraza 4", trackingUrl: restaurantTracking }),
+    rejected: renderReservationMail({
+      ...restaurantSample,
+      kind: "rejected",
+      tableLabel: null,
+      trackingUrl: restaurantTracking,
+      whatsappUrl: restaurantReservationWhatsapp(restaurantSample.referenceCode, "followup"),
+    }),
+  }
+  const casa = {
+    received: renderCasaReservationMail({ ...casaSample, kind: "received", trackingUrl: casaTracking, whatsappUrl: whatsappHref }),
+    confirmed: renderCasaReservationMail({ ...casaSample, kind: "confirmed", trackingUrl: casaTracking, whatsappUrl: whatsappHref }),
+    rejected: renderCasaReservationMail({
+      ...casaSample,
+      kind: "rejected",
+      trackingUrl: casaTracking,
+      whatsappUrl: whatsappChat("56927214013", `Hola, consulto por mi solicitud ${casaSample.referenceCode}.`),
+    }),
+  }
+  return <MailPreview restaurant={restaurant} casa={casa} />
 }

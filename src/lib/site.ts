@@ -84,7 +84,17 @@ const visitVenues = [
 
 const whatsappMessage = "Hola, tengo una consulta sobre PIÙ Pizza & Dolce."
 
-const whatsappHref = `https://wa.me/56928873619?text=${encodeURIComponent(whatsappMessage)}`
+const restaurantWhatsappPhone = "56928873619"
+
+const whatsappHref = `https://wa.me/${restaurantWhatsappPhone}?text=${encodeURIComponent(whatsappMessage)}`
+
+function restaurantReservationWhatsapp(referenceCode: string, intent: "delay" | "followup") {
+  const message =
+    intent === "delay"
+      ? `Hola, voy con atraso en mi reserva ${referenceCode}.`
+      : `Hola, consulto por mi solicitud ${referenceCode}.`
+  return whatsappChat(restaurantWhatsappPhone, message)
+}
 
 /** Locales que se eligen desde la burbuja de ayuda. El de reservas sigue en `whatsappHref`. */
 const whatsappVenues = [
@@ -148,6 +158,8 @@ export {
   socialLinks,
   venue,
   visitVenues,
+  restaurantReservationWhatsapp,
+  whatsappChat,
   whatsappHref,
   whatsappMessage,
   whatsappVenues,
