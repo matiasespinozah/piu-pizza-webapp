@@ -34,6 +34,7 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Cambiado
 
+- Inicio y carta de Casa PIÙ replican la estructura visual de Restaurant (hero, sugerencias, esencia, reservas y explorador de carta) con contenido y rutas de Casa; Restaurant no se modifica.
 - El inicio de Casa PIÙ muestra en el hero la foto de celular o la de escritorio, con el mismo recorte que Restaurant.
 - El correo de confirmación de reserva (Restaurant y Casa) advierte en rojo que la mesa se libera **15 minutos** después de la hora acordada y sugiere avisar por WhatsApp si hay atraso.
 - En el correo de reserva rechazada, el aviso de **orden de llegada** sube justo después del mensaje inicial (Restaurant y Casa), con un bloque destacado «¡Igual puedes visitarnos!».

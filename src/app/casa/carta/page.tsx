@@ -2,8 +2,10 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 import { connection } from "next/server"
 
+import { CasaCartaMainPanel } from "@/components/casa/casa-carta-main-panel"
 import { CasaFooter } from "@/components/casa/casa-footer"
-import { CasaCartaPanel } from "@/components/casa/casa-carta-panel"
+import { CasaHeader } from "@/components/casa/casa-header"
+import { CartaNavidadDecor, CartaSeasonalProvider } from "@/components/features/menu/carta-seasonal"
 import { readCasaMenu } from "@/server/casa/catalog/read"
 
 import "../../home.css"
@@ -17,9 +19,23 @@ export const metadata: Metadata = {
 async function CasaCartaLive() {
   await connection()
   const menu = await readCasaMenu()
+  const emptyMessage =
+    menu.source === "error"
+      ? "No se pudo leer la carta de Casa PIÙ."
+      : menu.source === "fixture"
+        ? null
+        : menu.categories.length === 0
+          ? "La carta de Casa PIÙ todavía no tiene productos."
+          : null
+
   return (
     <>
-      <CasaCartaPanel source={menu.source} categories={menu.categories} products={menu.products} />
+      <CasaHeader page="carta" />
+      <CasaCartaMainPanel
+        categories={menu.categories}
+        products={menu.products}
+        emptyMessage={emptyMessage}
+      />
       <CasaFooter />
     </>
   )
@@ -28,7 +44,10 @@ async function CasaCartaLive() {
 export default function CasaCartaPage() {
   return (
     <Suspense fallback={null}>
-      <CasaCartaLive />
+      <CartaSeasonalProvider>
+        <CartaNavidadDecor />
+        <CasaCartaLive />
+      </CartaSeasonalProvider>
     </Suspense>
   )
 }
