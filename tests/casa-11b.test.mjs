@@ -19,7 +19,7 @@ const restaurantVisitMeter = "@/components/features/metrics/visit-meter"
 
 test("las visitas de Casa no usan el medidor ni la colección de Restaurant", () => {
   const home = text("src/components/casa/casa-home.tsx")
-  const carta = text("src/components/casa/casa-carta-panel.tsx")
+  const carta = text("src/components/casa/casa-carta-main-panel.tsx")
   const live = text("src/components/casa/casa-reservation-live.tsx")
   const metrics = text("src/server/casa/metrics/visits.ts")
   const visitApi = text("src/app/api/casa/visitas/route.ts")
