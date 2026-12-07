@@ -1,5 +1,6 @@
 import type { CasaCatalogCategory, CasaCatalogProduct } from "@/lib/casa/catalog"
 import type { CasaCatalogImportPlan } from "@/lib/casa/catalog-import-plan"
+import { categoryDraftForImport, productDraftForImport } from "@/lib/casa/catalog-import-merge"
 import { isCasaCatalogPhotoUrl } from "@/lib/casa/catalog/photos"
 
 type CasaCatalogIdRow = { id: string; name: string }
@@ -134,8 +135,8 @@ function diffCasaCatalogImport(
 
   for (const category of plan.categories) {
     expectedCategoryIds.add(category.id)
-    const next = categorySnapshot(category)
     const current = existingCategories.get(category.id)
+    const next = categorySnapshot(categoryDraftForImport(category, current))
     if (!current) {
       createCategories.push({ id: category.id, name: category.name })
       continue
@@ -164,7 +165,7 @@ function diffCasaCatalogImport(
     if (preserved) photosPreserved += 1
     else if (current?.imageUrl) photosCleared += 1
 
-    const next = productSnapshotFromDraft(product, preserved)
+    const next = productSnapshotFromDraft(productDraftForImport(product, current), preserved)
     if (!current) {
       createProducts.push({ id: product.id, name: product.name })
       continue

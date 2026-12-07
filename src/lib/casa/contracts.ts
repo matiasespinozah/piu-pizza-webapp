@@ -147,6 +147,13 @@ const casaMailSchema = z
   })
   .strict()
 const casaNoticeSchema = z.object({ ...fixture, reservationId: zoneId, read: z.literal(false) }).strict()
+const casaSystemSchema = z
+  .object({
+    ...fixture,
+    leaseUntil: z.union([z.string().datetime(), z.null()]).optional(),
+    updatedAt: z.string().datetime().optional(),
+  })
+  .strict()
 const casaAuditSchema = z
   .object({
     ...fixture,
@@ -270,6 +277,7 @@ const casaFixtureSchemas = {
   auditLogs: casaAuditSchema,
   sessionRevocations: casaSessionRevocationSchema,
   sessionBindings: casaSessionBindingSchema,
+  system: casaSystemSchema,
 } satisfies Record<CasaCollection, z.ZodType>
 
 function parseCasaFixture(collection: CasaCollection, data: unknown) {

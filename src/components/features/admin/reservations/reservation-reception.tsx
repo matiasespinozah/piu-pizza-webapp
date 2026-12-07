@@ -11,7 +11,7 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import type { OperationRules, ReceptionNoticeKey } from "@/lib/reservations/operations"
 import type { DayOverride } from "@/lib/reservations/day-policy"
 
-import { useTablesDraft } from "../tables/tables-draft"
+import { useTablesDraft, type TablesDraftTransport, defaultTablesTransport } from "../tables/tables-draft"
 
 type ReservationReceptionProps = {
   rules: OperationRules
@@ -19,6 +19,8 @@ type ReservationReceptionProps = {
   day: DayOverride
   confirmedCount: number
   preview?: boolean
+  reservasHref?: string
+  tablesTransport?: TablesDraftTransport
 }
 
 const noticeChoices: { id: ReceptionNoticeKey; label: string }[] = [
@@ -28,9 +30,17 @@ const noticeChoices: { id: ReceptionNoticeKey; label: string }[] = [
   { id: "venueClosed", label: "Local cerrado" },
 ]
 
-function ReservationReception({ rules, date, day, confirmedCount, preview = false }: ReservationReceptionProps) {
+function ReservationReception({
+  rules,
+  date,
+  day,
+  confirmedCount,
+  preview = false,
+  reservasHref = "/admin/reservas",
+  tablesTransport = defaultTablesTransport,
+}: ReservationReceptionProps) {
   const router = useRouter()
-  const form = useTablesDraft(rules, confirmedCount, preview)
+  const form = useTablesDraft(rules, confirmedCount, preview, tablesTransport)
   const paused = form.draft.receptionPaused
   const [picking, setPicking] = useState(false)
   const [choice, setChoice] = useState<ReceptionNoticeKey>(rules.receptionNotice)
@@ -39,7 +49,7 @@ function ReservationReception({ rules, date, day, confirmedCount, preview = fals
     if (preview || !/^\d{4}-\d{2}-\d{2}$/.test(next)) return
     const search = new URLSearchParams(window.location.search)
     search.set("serviceDate", next)
-    router.push(`/admin/reservas?${search.toString()}`)
+    router.push(`${reservasHref}?${search.toString()}`)
   }
 
   function toggleReception(active: boolean) {

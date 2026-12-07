@@ -26,7 +26,18 @@ env:
   - variable: PIU_CASA_PRODUCTION
     value: "on"
   # No definir PIU_CASA_PUBLIC, PIU_CASA_PREVIEW, PIU_CASA_CATALOG_FIXTURE ni PIU_CASA_SIMULATED_IDENTITY.
-  # Correo y WhatsApp de Casa siguen simulados. No crear PIU_CASA_NOTICES_CRON_SECRET hasta activar recordatorios.
+  # Correos de Casa: interruptor propio PIU_CASA_RESERVATION_EMAILS (ver docs/arquitectura/correos-casa.md).
+  # No crear PIU_CASA_RESERVATION_MAIL_SECRET ni PIU_CASA_NOTICES_CRON_SECRET hasta activar barrido/recordatorios.
+  # - variable: PIU_CASA_RESERVATION_EMAIL_FROM
+  #   value: "Casa Più <reservas@piupizzas.cl>"
+  # - variable: PIU_CASA_RESERVATION_EMAILS_SINCE
+  #   value: "2026-12-06T00:00:00.000Z"
+  # - variable: PIU_CASA_RESERVATION_MAIL_SECRET
+  #   secret: PIU_CASA_RESERVATION_MAIL_SECRET
+  #   availability:
+  #     - RUNTIME
+  # - variable: PIU_CASA_RESERVATION_EMAILS
+  #   value: "on"
   # Configuración web de Firebase. NO es secreta (la protegen las Security Rules y App Check).
   # Los secretos reales van con `secret:` (Secret Manager), nunca con prefijo NEXT_PUBLIC_.
   # El barrido de avisos usa PIU_NOTICES_CRON_SECRET. Crearlo en Secret Manager antes de

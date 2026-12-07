@@ -33,7 +33,7 @@ function CasaReservationQuickActions({
     setPending(true)
     setMessage("")
     try {
-      await sendCasaDesk({ action, id })
+      await sendCasaDesk({ action, id, revision: item.revision })
       setArmed(null)
       await onChanged()
       router.refresh()

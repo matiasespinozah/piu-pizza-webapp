@@ -1,28 +1,12 @@
 import ExcelJS from "exceljs"
 
-import { backupFileName, publishReservationWorkbook, type BackupDrive } from "@/lib/reservations/backup-drive"
+import { publishReservationWorkbook, type BackupDrive } from "@/lib/reservations/backup-drive"
+import { backupFolders, historicalFile, operationalFile } from "@/lib/reservations/backup-folders"
 import { addIsoDays, backupCapacity, generatedLabel, planReservationBackup, renderBackupWorkbook, type BackupReservation } from "@/lib/reservations/backup-workbook"
 import { todayIsoInSantiago } from "@/lib/reservations/schedule"
 
 const archiveSheetLimit = 1_000_000
 const recentDays = 14
-
-const operationalFile = {
-  restaurant: backupFileName,
-  casa: "Reservas_Casa_PIU.xlsx",
-} as const
-
-const backupFolders = {
-  restaurantOperational: { id: "0AOGhjSyhqHexUk9PVA", file: backupFileName },
-  restaurantHistorical: { id: "", file: "Historico_Restaurant_PIU.xlsx" },
-  casaOperational: { id: "", file: "Reservas_Casa_PIU.xlsx" },
-  casaHistorical: { id: "", file: "Historico_Casa_PIU.xlsx" },
-} as const
-
-const historicalFile = {
-  restaurant: "Historico_Restaurant_PIU.xlsx",
-  casa: "Historico_Casa_PIU.xlsx",
-} as const
 
 const historyHeaders = [
   "Identificador",
@@ -357,6 +341,27 @@ async function holdFile(lock: ArchiveLock, run: () => Promise<ArchiveSync>): Pro
   }
 }
 
+type ArchivePageDoc = { id: string; data: () => Record<string, unknown> }
+
+async function readVenueArchive(
+  loadPage: (cursor: ArchivePageDoc | null) => Promise<{ size: number; docs: ArchivePageDoc[] }>,
+  venue: "restaurant" | "casa",
+): Promise<ArchiveRead> {
+  const rows: ArchiveReservation[] = []
+  let cursor: ArchivePageDoc | null = null
+  for (let page = 0; page < 5000; page += 1) {
+    const snap = await loadPage(cursor)
+    for (const doc of snap.docs) {
+      const parsed = archiveRow(doc.id, doc.data(), venue)
+      if (parsed) rows.push(parsed)
+    }
+    if (snap.size < 200) return { complete: true, rows }
+    if (rows.length >= archiveSheetLimit) return { complete: false }
+    cursor = snap.docs.at(-1) ?? null
+  }
+  return { complete: false }
+}
+
 async function syncVenueArchive(input: {
   venue: "restaurant" | "casa"
   read: () => Promise<ArchiveRead>
@@ -439,6 +444,7 @@ export {
   operationalFile,
   planOperationalArchive,
   readHistoricalArchive,
+  readVenueArchive,
   renderHistoricalArchive,
   renderOperationalArchive,
   splitArchive,

@@ -15,7 +15,7 @@ import type { WeekSchedule, Weekday } from "@/lib/reservations/schedule"
 
 import "../admin-shell.css"
 import { Status } from "./floor-editor"
-import { dayLabels, partyCount, peopleCapacity, sectorProblem, useTablesDraft, whole } from "./tables-draft"
+import { dayLabels, defaultTablesTransport, partyCount, peopleCapacity, sectorProblem, useTablesDraft, whole, type TablesDraftTransport } from "./tables-draft"
 
 type SectionId = "hours" | "rules" | "zones" | "messages"
 
@@ -23,12 +23,21 @@ function RestaurantSettings({
   rules,
   confirmedCount,
   preview = false,
+  singleSector = false,
+  tablesTransport = defaultTablesTransport,
+  reservasHref = "/admin/reservas",
+  personalHref = "/admin/personal",
 }: {
   rules: OperationRules
   confirmedCount: number
   preview?: boolean
+  /** Casa: un solo cupo web sin etiquetas de zona. */
+  singleSector?: boolean
+  tablesTransport?: TablesDraftTransport
+  reservasHref?: string
+  personalHref?: string
 }) {
-  const form = useTablesDraft(rules, confirmedCount, preview)
+  const form = useTablesDraft(rules, confirmedCount, preview, tablesTransport)
   const { draft, setDraft } = form
   const [open, setOpen] = useState<SectionId | null>(null)
   const minutes = draft.serviceMinutes ?? 90
@@ -41,7 +50,7 @@ function RestaurantSettings({
         <Heading as="h1" size="h3">
           Configuración
         </Heading>
-        <Text tone="muted">La pausa y el día completo se manejan en Mesas.</Text>
+        <Text tone="muted">{singleSector ? "La pausa y el día completo se manejan en Reservas." : "La pausa y el día completo se manejan en Mesas."}</Text>
       </header>
       <div className="lg:col-span-2">
         <Status form={form} />
@@ -122,32 +131,49 @@ function RestaurantSettings({
       </ConfigCard>
 
       <ConfigCard
-        title="Zonas y personas"
-        summary={`Salón ${draft.sectors.salon.web} personas, hasta ${draft.maxParty.salon} por reserva · Terraza ${draft.sectors.terrace.web} personas, hasta ${draft.maxParty.terrace} por reserva`}
+        title={singleSector ? "Capacidad y personas" : "Zonas y personas"}
+        summary={
+          singleSector
+            ? `${draft.sectors.salon.web} personas en el local · hasta ${draft.maxParty.salon} por reserva`
+            : `Salón ${draft.sectors.salon.web} personas, hasta ${draft.maxParty.salon} por reserva · Terraza ${draft.sectors.terrace.web} personas, hasta ${draft.maxParty.terrace} por reserva`
+        }
         open={open === "zones"}
         onToggle={() => setOpen(open === "zones" ? null : "zones")}
         pending={form.pending}
         disabled={Boolean(problem)}
         onSave={() => save("zones")}
       >
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className={cn("grid gap-3", !singleSector && "sm:grid-cols-2")}>
           <SectorFields
-            title="Salón"
+            title={singleSector ? "Capacidad general" : "Salón"}
             value={draft.sectors.salon}
             party={draft.maxParty.salon}
-            onChange={(salon) => setDraft((current) => ({ ...current, sectors: { ...current.sectors, salon } }))}
-            onParty={(salon) => setDraft((current) => ({ ...current, maxParty: { ...current.maxParty, salon } }))}
+            onChange={(salon) =>
+              setDraft((current) => ({
+                ...current,
+                sectors: { salon, terrace: singleSector ? { total: 0, web: 0 } : current.sectors.terrace },
+                maxParty: singleSector ? { salon: current.maxParty.salon, terrace: current.maxParty.salon } : current.maxParty,
+              }))
+            }
+            onParty={(salon) =>
+              setDraft((current) => ({
+                ...current,
+                maxParty: singleSector ? { salon, terrace: salon } : { ...current.maxParty, salon },
+              }))
+            }
           />
-          <SectorFields
-            title="Terraza"
-            value={draft.sectors.terrace}
-            party={draft.maxParty.terrace}
-            onChange={(terrace) => setDraft((current) => ({ ...current, sectors: { ...current.sectors, terrace } }))}
-            onParty={(terrace) => setDraft((current) => ({ ...current, maxParty: { ...current.maxParty, terrace } }))}
-          />
+          {!singleSector ? (
+            <SectorFields
+              title="Terraza"
+              value={draft.sectors.terrace}
+              party={draft.maxParty.terrace}
+              onChange={(terrace) => setDraft((current) => ({ ...current, sectors: { ...current.sectors, terrace } }))}
+              onParty={(terrace) => setDraft((current) => ({ ...current, maxParty: { ...current.maxParty, terrace } }))}
+            />
+          ) : null}
         </div>
         {problem ? <FieldError>{problem}</FieldError> : null}
-        <Link href="/admin/reservas" className="inline-flex h-11 items-center text-sm font-semibold text-terracotta">
+        <Link href={reservasHref} className="inline-flex h-11 items-center text-sm font-semibold text-terracotta">
           Pausa y fechas completas en Reservas
         </Link>
       </ConfigCard>
@@ -169,7 +195,7 @@ function RestaurantSettings({
       <section className="admin-card p-4 lg:col-span-2">
         <h2 className="font-heading text-lg font-bold">Usuarios y permisos</h2>
         <p className="mt-1 text-sm text-olive-strong">Las cuentas del equipo todavía no se crean desde el sitio.</p>
-        <Link href="/admin/personal" className="mt-2 inline-flex h-11 items-center text-sm font-semibold text-terracotta">
+        <Link href={personalHref} className="mt-2 inline-flex h-11 items-center text-sm font-semibold text-terracotta">
           Ver el estado de Personal
         </Link>
       </section>

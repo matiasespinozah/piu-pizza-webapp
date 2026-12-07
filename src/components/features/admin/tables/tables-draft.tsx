@@ -56,7 +56,19 @@ function partyCount(value: string, fallback: number) {
   return Number.isInteger(number) && number >= 1 && number <= 40 ? number : fallback
 }
 
-function useTablesDraft(rules: OperationRules, confirmedCount: number, preview: boolean) {
+type TablesDraftTransport = {
+  apiPath: string
+  headerName: string
+  headerValue: string
+}
+
+const defaultTablesTransport: TablesDraftTransport = {
+  apiPath: "/api/admin/tables",
+  headerName: adminRequestHeader,
+  headerValue: adminRequestValue,
+}
+
+function useTablesDraft(rules: OperationRules, confirmedCount: number, preview: boolean, transport: TablesDraftTransport = defaultTablesTransport) {
   const router = useRouter()
   const [draft, setDraft] = useState(rules)
   const [message, setMessage] = useState("")
@@ -65,9 +77,9 @@ function useTablesDraft(rules: OperationRules, confirmedCount: number, preview: 
   const [confirmCritical, setConfirmCritical] = useState(false)
 
   async function post(body: unknown) {
-    const response = await fetch("/api/admin/tables", {
+    const response = await fetch(transport.apiPath, {
       method: "POST",
-      headers: { "content-type": "application/json", [adminRequestHeader]: adminRequestValue },
+      headers: { "content-type": "application/json", [transport.headerName]: transport.headerValue },
       body: JSON.stringify(body),
     })
     const payload = (await response.json().catch(() => null)) as { message?: string } | null
@@ -140,4 +152,5 @@ function useTablesDraft(rules: OperationRules, confirmedCount: number, preview: 
   return { draft, setDraft, message, error, pending, confirmCritical, save, saveDay }
 }
 
-export { dayLabels, partyCount, peopleCapacity, sectorProblem, useTablesDraft, whole }
+export { dayLabels, defaultTablesTransport, partyCount, peopleCapacity, sectorProblem, useTablesDraft, whole }
+export type { TablesDraftTransport }

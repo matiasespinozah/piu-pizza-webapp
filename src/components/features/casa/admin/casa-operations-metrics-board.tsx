@@ -1,10 +1,5 @@
 import { Heading, Text } from "@/components/ui/typography"
 
-function formatAmount(value: number | null) {
-  if (value === null) return "—"
-  return new Intl.NumberFormat("es-CL", { maximumFractionDigits: 1 }).format(value)
-}
-
 function Figure({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div className="rounded-2xl border border-olive-line bg-surface-raised px-4 py-4">
@@ -20,8 +15,9 @@ type CasaOperationsMetrics = {
   confirmations: number
   cancellations: number
   served: number
+  capacity: number
+  peakCovers: number
   simultaneousOccupancy: number | null
-  rotation: number | null
 }
 
 function CasaOperationsMetricsBoard({ metrics, ready }: { metrics: CasaOperationsMetrics | null; ready: boolean }) {
@@ -41,11 +37,12 @@ function CasaOperationsMetricsBoard({ metrics, ready }: { metrics: CasaOperation
         <Figure label="Confirmaciones" value={String(metrics?.confirmations ?? 0)} />
         <Figure label="Cancelaciones" value={String(metrics?.cancellations ?? 0)} />
         <Figure label="Personas atendidas" value={String(metrics?.served ?? 0)} />
+        <Figure label="Capacidad general" value={String(metrics?.capacity ?? 0)} hint="Personas en el local" />
         <Figure
           label="Ocupación simultánea (pico)"
           value={metrics?.simultaneousOccupancy === null || metrics?.simultaneousOccupancy === undefined ? "—" : `${metrics.simultaneousOccupancy} %`}
+          hint={metrics ? `${metrics.peakCovers} personas en el momento más lleno` : undefined}
         />
-        <Figure label="Rotación de mesas" value={formatAmount(metrics?.rotation ?? null)} />
       </dl>
     </section>
   )

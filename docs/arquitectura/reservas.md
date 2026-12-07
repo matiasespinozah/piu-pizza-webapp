@@ -87,7 +87,7 @@ Con el número de personas por sector, una reserva ocupa a todo su grupo. Quince
 
 ## Respaldo Excel
 
-`src/lib/reservations/backup-workbook.ts` arma `PIU_Respaldo_Reservas.xlsx` fuera del sitio. Hoy y mañana salen de `reservations` con `date` y `preferredTime`, el índice que ya existe. Pendientes son solo `pending` y `reschedule_requested` de esos dos días. Rechazadas y canceladas no entran. No van el correo ni la aceptación de promociones.
+`src/lib/reservations/backup-workbook.ts` arma `PIU_Respaldo_Reservas.xlsx` fuera del sitio. Los cuatro archivos multisucursal y la corrida horaria unificada están en [`respaldo-multisucursal.md`](respaldo-multisucursal.md). Hoy y mañana salen de `reservations` con `date` y `preferredTime`, el índice que ya existe. Pendientes son solo `pending` y `reschedule_requested` de esos dos días. Rechazadas y canceladas no entran. No van el correo ni la aceptación de promociones.
 
 El archivo admite hasta 200 reservas distintas. Si hay más, o si un día trae 250 documentos y la lectura puede estar incompleta, no se reemplaza la copia anterior. Los días que ya pasaron desaparecen del Excel en la generación siguiente y siguen en Firestore.
 

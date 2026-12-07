@@ -1,4 +1,5 @@
 import { readCasaSession } from "@/server/casa/authorization/session"
+import { ReservationError } from "@/lib/reservations/errors"
 import { readCasaDesk, runCasaDesk } from "@/server/casa/admin/desk"
 import { casaClosed, casaFailed, casaJson, casaTrusted } from "@/server/casa/authorization/http"
 import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
@@ -13,9 +14,12 @@ export async function GET(request: Request) {
     if (!identity) return casaJson({ ok: false }, 401)
     const url = new URL(request.url)
     const view = url.searchParams.get("view") ?? ""
-    const data = await readCasaDesk(identity, view, url.searchParams.get("cursor"))
+    const data = await readCasaDesk(identity, view, url.searchParams.get("cursor"), url.searchParams.get("serviceDate"))
     return casaJson({ ok: true, ...data })
   } catch (error) {
+    if (error instanceof ReservationError) {
+      return casaJson({ ok: false, message: error.message, code: error.code }, error.status)
+    }
     return casaFailed(error)
   }
 }
@@ -39,6 +43,9 @@ export async function POST(request: Request) {
     }
     return casaJson({ ok: true, result: result ?? null })
   } catch (error) {
+    if (error instanceof ReservationError) {
+      return casaJson({ ok: false, message: error.message, code: error.code }, error.status)
+    }
     return casaFailed(error)
   }
 }

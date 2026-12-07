@@ -1,28 +1,18 @@
 import "server-only"
 
-import { randomBytes } from "node:crypto"
-
 import { CasaAccessError } from "@/lib/casa/access"
-import type { CasaPermission } from "@/lib/casa/permissions"
-import { authorizeCasaWrite, requireCasaPermission } from "@/server/casa/authorization/service"
-import {
-  createCasaBlock,
-  createCasaCombination,
-  createCasaException,
-  createCasaTable,
-  createCasaZone,
-  readCasaOperations,
-  saveCasaOperationsSettings,
-  updateCasaTable,
-  updateCasaZone,
-} from "@/server/casa/operations/service"
-import { staffCasaReservation } from "@/server/casa/reservations/service"
+import { casaReservationWritesEnabled } from "@/lib/casa/reservations/writes"
+import { ReservationError } from "@/lib/reservations/errors"
+import { requireCasaPermission } from "@/server/casa/authorization/service"
+import { readParityDesk, runParityDesk } from "@/server/casa/admin/parity-desk"
+import { readCasaOperations } from "@/server/casa/operations/service"
 import { assertCasaDataTarget } from "@/lib/casa/target"
 import { getDb } from "@/server/firebase/firestore"
 
 const viewPermission = {
   home: "reservations.read",
   reservations: "reservations.read",
+  history: "reservations.read",
   service: "service.read",
   floor: "tables.read",
   availability: "availability.read",
@@ -40,12 +30,14 @@ const actionPermission = {
   propose: "reservations.propose",
   arrive: "service.arrive",
   complete: "service.complete",
+  detail: "reservations.read",
   zone: "zones.manage",
   table: "tables.manage",
   combination: "combinations.manage",
   block: "blocks.manage",
   exception: "exceptions.manage",
   settings: "settings.policies",
+  "save-day": "settings.policies",
   "zone-update": "zones.manage",
   "table-update": "tables.manage",
 } as const
@@ -53,12 +45,11 @@ const actionPermission = {
 type DeskView = keyof typeof viewPermission
 type DeskAction = keyof typeof actionPermission
 
-function permissionFor(action: string): CasaPermission {
-  if (!(action in actionPermission)) throw new CasaAccessError("unknown-permission")
-  return actionPermission[action as DeskAction]
-}
-
 const reservationPageSize = 40
+
+function legacyMotorBlocked() {
+  throw new ReservationError(409, "disabled", "Esa operación usa el motor anterior de mesas. Activa el motor parity o apaga PIU_CASA_RESERVATIONS_WRITES.")
+}
 
 function eventAt(value: unknown) {
   if (typeof value === "string") return value
@@ -84,6 +75,7 @@ function normalizeDeskEvents(raw: unknown) {
 
 function reservationCursor(value: string | null) {
   if (!value) return null
+  if (!value.includes("|")) return { parityId: value }
   const split = value.split("|")
   const date = split[0]
   const createdAt = split.slice(1).join("|")
@@ -91,7 +83,7 @@ function reservationCursor(value: string | null) {
   return { date, createdAt }
 }
 
-async function listReservations(cursor: { date: string; createdAt: string } | null) {
+async function listReservationsLegacy(cursor: { date: string; createdAt: string } | null) {
   assertCasaDataTarget()
   let query = getDb().collection("branches").doc("casa-piu").collection("reservations").orderBy("date").orderBy("createdAt", "desc").limit(reservationPageSize)
   if (cursor) query = query.startAfter(cursor.date, cursor.createdAt)
@@ -100,12 +92,12 @@ async function listReservations(cursor: { date: string; createdAt: string } | nu
     const data = item.data()
     return {
       id: item.id,
-      publicCode: String(data.publicCode ?? ""),
+      publicCode: String(data.publicCode ?? data.referenceCode ?? ""),
       date: String(data.date ?? ""),
-      time: String(data.start ?? ""),
+      time: String(data.start ?? data.preferredTime ?? ""),
       partySize: typeof data.partySize === "number" ? data.partySize : 0,
-      zoneId: String(data.zoneId ?? ""),
-      zoneName: String(data.zoneName ?? ""),
+      zoneId: "",
+      zoneName: "",
       status: String(data.status ?? ""),
       name: String(data.customerName ?? ""),
       phone: String(data.customerPhone ?? ""),
@@ -117,6 +109,7 @@ async function listReservations(cursor: { date: string; createdAt: string } | nu
       revision: typeof data.revision === "number" ? data.revision : 1,
       internalNotes: typeof data.internalNotes === "string" ? data.internalNotes : "",
       events: normalizeDeskEvents(data.events),
+      tableLabel: typeof data.tableLabel === "string" ? data.tableLabel : "",
     }
   })
   const last = snap.docs.at(-1)
@@ -124,8 +117,20 @@ async function listReservations(cursor: { date: string; createdAt: string } | nu
   return { items, nextCursor }
 }
 
-async function readCasaDesk(actor: unknown, view: string, cursorValue: string | null = null) {
+async function readCasaDesk(
+  actor: unknown,
+  view: string,
+  cursorValue: string | null = null,
+  serviceDate: string | null = null,
+  listQuery: { view?: string; date?: string; status?: string; q?: string; month?: string } = {},
+) {
   if (!(view in viewPermission)) throw new CasaAccessError("unknown-permission")
+  const mapped = view === "home" ? "reservations" : view
+  const cursor = reservationCursor(cursorValue)
+  const idCursor = cursor && "parityId" in cursor ? cursor.parityId : cursorValue
+  if (casaReservationWritesEnabled() || mapped === "reservations" || mapped === "history" || mapped === "service" || mapped === "floor" || mapped === "availability" || mapped === "settings") {
+    return readParityDesk(actor, mapped, idCursor ?? null, serviceDate, { ...listQuery, cursor: idCursor })
+  }
   if (view === "home") {
     try {
       await requireCasaPermission(actor, "reservations.read")
@@ -133,7 +138,7 @@ async function readCasaDesk(actor: unknown, view: string, cursorValue: string | 
       if (error instanceof CasaAccessError) return { view, items: [], nextCursor: null }
       throw error
     }
-    const page = await listReservations(null)
+    const page = await listReservationsLegacy(null)
     return { view, items: page.items, nextCursor: page.nextCursor }
   }
   await requireCasaPermission(actor, viewPermission[view as DeskView])
@@ -141,45 +146,20 @@ async function readCasaDesk(actor: unknown, view: string, cursorValue: string | 
     const operations = await readCasaOperations()
     return { view, operations }
   }
-  const page = await listReservations(reservationCursor(cursorValue))
+  const legacyCursor = reservationCursor(cursorValue)
+  if (!legacyCursor || "parityId" in legacyCursor) return { view, items: [], nextCursor: null }
+  const page = await listReservationsLegacy(legacyCursor)
   return { view, items: page.items, nextCursor: page.nextCursor }
 }
 
 async function runCasaDesk(actor: unknown, body: Record<string, unknown>, now = new Date()) {
   const action = typeof body.action === "string" ? body.action : ""
-  const permission = permissionFor(action)
-  const gate = async (tx: Parameters<typeof authorizeCasaWrite>[2]) => {
-    await authorizeCasaWrite(actor, permission, tx)
+  const legacyLayout = ["zone", "table", "combination", "block", "exception", "zone-update", "table-update"]
+  if (!casaReservationWritesEnabled()) {
+    throw new ReservationError(503, "disabled", "Las reservas de Casa están apagadas. El motor anterior no escribe.")
   }
-  if (action === "zone") return createCasaZone(String(body.id ?? ""), body.input as never, gate)
-  if (action === "table") return createCasaTable(String(body.id ?? ""), body.input as never, gate)
-  if (action === "combination") return createCasaCombination(String(body.id ?? ""), body.input as never, gate)
-  if (action === "block") return createCasaBlock(String(body.id ?? ""), body.input as never, gate)
-  if (action === "exception") return createCasaException(String(body.id ?? ""), body.input as never, gate)
-  if (action === "settings") return saveCasaOperationsSettings(body.input as never, gate)
-  if (action === "zone-update") return updateCasaZone(String(body.id ?? ""), body.input as never, gate)
-  if (action === "table-update") return updateCasaTable(String(body.id ?? ""), body.input as never, gate)
-  const request = body.request
-  const extra = {
-    notes: typeof body.notes === "string" ? body.notes : undefined,
-    tableIds: Array.isArray(body.tableIds) ? body.tableIds.filter((value): value is string => typeof value === "string") : undefined,
-    proposedDate: typeof body.proposedDate === "string" ? body.proposedDate : undefined,
-    proposedTime: typeof body.proposedTime === "string" ? body.proposedTime : undefined,
-    proposedZoneId: typeof body.proposedZoneId === "string" ? body.proposedZoneId : undefined,
-  }
-  const rawRequest =
-    action === "create" && request && typeof request === "object"
-      ? { ...(request as Record<string, unknown>), idempotencyKey: randomBytes(32).toString("hex") }
-      : request
-  return staffCasaReservation({
-    gate,
-    action: action as never,
-    now,
-    rateKey: `staff:${permission}`,
-    id: typeof body.id === "string" ? body.id : undefined,
-    request: rawRequest,
-    extra,
-  })
+  if (legacyLayout.includes(action)) legacyMotorBlocked()
+  return runParityDesk(actor, body, now)
 }
 
 export { readCasaDesk, runCasaDesk }

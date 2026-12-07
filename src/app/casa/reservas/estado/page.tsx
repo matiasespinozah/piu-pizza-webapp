@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
 
-import { CasaReservationStatusLive } from "@/components/casa/casa-reservation-status-live"
+import { CasaReservationStatus } from "@/components/features/casa/reservations/casa-reservation-status"
 import { CasaClosed } from "@/components/casa/casa-closed"
 import { CasaFooter } from "@/components/casa/casa-footer"
-import { casaReservationEmulatorEnabled } from "@/lib/casa/reservation-preview"
+import { casaReservationStatusEnabled } from "@/lib/casa/reservations/writes"
 
 export const metadata: Metadata = {
   title: "Estado de la reserva · Casa PIÙ",
@@ -11,19 +11,18 @@ export const metadata: Metadata = {
 }
 
 export default function CasaReservationStatusPage() {
-  if (casaReservationEmulatorEnabled()) {
+  if (casaReservationStatusEnabled()) {
     return (
       <>
-        <CasaReservationStatusLive />
+        <CasaReservationStatus />
         <CasaFooter />
       </>
     )
   }
   return (
-    <CasaClosed
-      page="reservas"
-      title="El seguimiento de prueba no está publicado."
-      body="Un código CASA- no consulta datos personales desde el sitio. El token real vive en el emulador y no abre /reservas/estado."
-    />
+    <>
+      <CasaClosed page="reservas" title="El seguimiento no está activo." body="Activa PIU_CASA_RESERVATION_STATUS en el emulador para consultar solicitudes Casa." />
+      <CasaFooter />
+    </>
   )
 }
