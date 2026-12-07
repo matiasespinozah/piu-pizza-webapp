@@ -17,32 +17,34 @@ export const instant = false
 
 export const metadata: Metadata = { title: "Configuración", robots: { index: false, follow: false } }
 
+async function parityFloorFor(identity: NonNullable<Awaited<ReturnType<typeof readCasaSession>>>) {
+  try {
+    const session = await casaParityStaffSession(identity, "settings.policies")
+    return await readCasaFloor(session, todayIsoInSantiago())
+  } catch {
+    return null
+  }
+}
+
 export default async function CasaConfiguracionPage() {
   await requireCasaSection("configuracion")
   const maintenance = await readMaintenanceSettings()
   const identity = await readCasaSession()
-  if (casaReservationWritesEnabled() && identity) {
-    try {
-      const session = await casaParityStaffSession(identity, "settings.policies")
-      const floor = await readCasaFloor(session, todayIsoInSantiago())
-      if (floor) {
-        return (
-          <div className="grid gap-4">
-            {identity.globalOwner ? <MaintenanceSiteControl armed={maintenanceHostingArmed()} snapshot={maintenance} /> : null}
-            <RestaurantSettings
-              rules={floor.rules}
-              confirmedCount={floor.confirmedCount}
-              singleSector
-              tablesTransport={{ apiPath: "/api/casa/admin/tables", headerName: casaRequestHeader, headerValue: casaRequestValue }}
-              reservasHref="/casa-admin/reservas"
-              personalHref="/casa-admin/personal"
-            />
-          </div>
-        )
-      }
-    } catch {
-      // Caída al panel legacy si el perfil no alcanza.
-    }
+  const floor = casaReservationWritesEnabled() && identity ? await parityFloorFor(identity) : null
+  if (floor && identity) {
+    return (
+      <div className="grid gap-4">
+        {identity.globalOwner ? <MaintenanceSiteControl armed={maintenanceHostingArmed()} snapshot={maintenance} /> : null}
+        <RestaurantSettings
+          rules={floor.rules}
+          confirmedCount={floor.confirmedCount}
+          singleSector
+          tablesTransport={{ apiPath: "/api/casa/admin/tables", headerName: casaRequestHeader, headerValue: casaRequestValue }}
+          reservasHref="/casa-admin/reservas"
+          personalHref="/casa-admin/personal"
+        />
+      </div>
+    )
   }
   return (
     <div className="grid gap-4">

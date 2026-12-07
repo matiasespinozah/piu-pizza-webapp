@@ -11,6 +11,7 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Corregido
 
+- Configuración Casa: carga del piso parity sin JSX dentro de `try/catch` (ESLint `react-hooks/error-boundaries`).
 - Prueba `reservation-policy` usa `fullDayNotice` con fecha fija para el texto «hoy» en vez de la fecha real del reloj (domingo cerrado en reglas por defecto).
 
 ### Agregado
