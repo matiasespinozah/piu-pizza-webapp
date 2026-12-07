@@ -19,7 +19,7 @@ El código deja Casa abierta (`PIU_CASA_PUBLIC`), reservas y seguimiento activos
 
 Los cron `casa-reservation-mail` (cada 5 min) y `casa-reservation-reminders` (cada 10 min) están **PAUSADOS** en `us-central1`. No se habilitan hasta el deploy autorizado.
 
-- Corte de cola: `PIU_CASA_RESERVATION_EMAILS_SINCE=2026-12-07T22:50:00.000Z`. Tareas anteriores quedan `skipped`.
+- Corte de cola: `PIU_CASA_RESERVATION_EMAILS_SINCE=2026-12-07T23:43:00.000Z`. Tareas anteriores quedan `skipped`.
 - Remitente: `Casa Più <reservas@piupizzas.cl>`.
 
 ### Crons (Cloud Scheduler, `us-central1`, Bearer del secreto)
