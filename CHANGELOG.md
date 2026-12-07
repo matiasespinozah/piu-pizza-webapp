@@ -13,6 +13,10 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 - Guía `docs/hitos/casa-activacion-operativa-12d.md` para carta, reservas, correos, respaldos y variables de Casa en `piu-pizza-cl` sin afectar Restaurant.
 
+### Cambiado
+
+- `apphosting.yaml` en develop documenta (comentado) `PIU_CASA_RESERVATIONS_WRITES` y `PIU_CASA_RESERVATION_STATUS` para pruebas privadas sin abrir Casa al público.
+
 ### Corregido
 
 - Reservas Casa: lista, resumen, atención del día y ficha siguen las consultas y acciones de Restaurant (sin zonas ni mesas). Apagar escrituras bloquea altas y cupos; el motor de mesas no vuelve a escribir. La ocupación usa la capacidad general y el medidor de `/casa/reservas` queda en métricas de Casa.
