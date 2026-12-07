@@ -14,6 +14,7 @@ import {
   createStaffReservation,
   getReservationForStaff,
   listReservationHistory,
+  listCasaServiceBoard,
   listReservationsForStaff,
   transitionReservation,
   type ListQuery,
@@ -81,8 +82,19 @@ function serviceDateOrToday(value: string | null | undefined) {
   return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : todayIsoInSantiago()
 }
 
-async function readParityDesk(actor: unknown, view: string, cursor: string | null, serviceDate?: string | null) {
-  assertParityMotor()
+type DeskListQuery = {
+  view?: string
+  date?: string
+  status?: string
+  q?: string
+  month?: string
+  cursor?: string | null
+}
+
+async function readParityDesk(actor: unknown, view: string, cursor: string | null, serviceDate?: string | null, listQuery: DeskListQuery = {}) {
+  if (!casaReservationWritesEnabled() && view !== "reservations" && view !== "history" && view !== "service" && view !== "floor" && view !== "availability" && view !== "settings") {
+    throw new CasaDataError("disabled")
+  }
   if (view === "settings" || view === "floor" || view === "availability") {
     await requireCasaPermission(actor, view === "settings" ? "settings.read" : "availability.read")
     const session = await casaParityStaffSession(actor, "settings.policies")
@@ -102,13 +114,25 @@ async function readParityDesk(actor: unknown, view: string, cursor: string | nul
   if (view === "history") {
     const page = await listReservationHistory(session, cursor ?? undefined)
     const items = await Promise.all(page.items.map((row) => enrichItem(row, session)))
-    return { view, items, nextCursor: page.nextCursor }
+    return { view, items, nextCursor: page.nextCursor, ready: page.ready }
   }
 
-  const query: ListQuery = { cursor: cursor ?? undefined }
-  const page = await listReservationsForStaff(session, query, { summary: false })
+  if (view === "service") {
+    const board = await listCasaServiceBoard(session)
+    return { view, board }
+  }
+
+  const query: ListQuery = {
+    view: listQuery.view,
+    date: listQuery.date,
+    status: listQuery.status,
+    q: listQuery.q,
+    month: listQuery.month,
+    cursor: listQuery.cursor ?? cursor ?? undefined,
+  }
+  const page = await listReservationsForStaff(session, query)
   const items = await Promise.all(page.items.map((row) => enrichItem(row, session)))
-  return { view, items, nextCursor: page.nextCursor }
+  return { view, items, nextCursor: page.nextCursor, summary: page.summary, ready: page.ready }
 }
 
 const reservationActions = new Set<StaffAction>(["confirm", "reject", "cancel", "reschedule", "propose", "assign", "note", "arrive", "complete"])

@@ -22,7 +22,18 @@ async function recordCasaVisit(beacon: CasaVisitBeacon, now = new Date()) {
       ? { homeOpens: FieldValue.increment(1), homeSeconds: FieldValue.increment(beacon.seconds) }
       : beacon.surface === "casa-carta"
         ? { cartaOpens: FieldValue.increment(1), cartaSeconds: FieldValue.increment(beacon.seconds) }
-        : { reservationOpens: FieldValue.increment(1), reservationSeconds: FieldValue.increment(beacon.seconds) }
+        : {
+            reservationOpens: FieldValue.increment(1),
+            reservationSeconds: FieldValue.increment(beacon.seconds),
+            ...(beacon.reached ? { reservationReached: FieldValue.increment(1) } : {}),
+            ...(beacon.savedSeconds
+              ? {
+                  reservationSaved: FieldValue.increment(1),
+                  reservationSavedSeconds: FieldValue.increment(beacon.savedSeconds),
+                  reservationSavedSamples: FieldValue.increment(1),
+                }
+              : {}),
+          }
   await casaDayRef(todayIsoInSantiago(now)).set({ fixture: true, purpose: "test", ...patch }, { merge: true })
 }
 

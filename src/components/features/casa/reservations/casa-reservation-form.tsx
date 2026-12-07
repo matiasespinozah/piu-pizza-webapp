@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 
+import { noteCasaReservationProgress } from "@/components/casa/casa-visit-meter"
 import { CasaReservationDateStep } from "@/components/features/casa/reservations/casa-reservation-date-step"
 import { CasaReservationSummary } from "@/components/features/casa/reservations/casa-reservation-summary"
 import { ReservationContactStep } from "@/components/features/reservations/reservation-contact-step"
@@ -58,6 +59,10 @@ function CasaReservationForm({ receptionEnabled }: { receptionEnabled: boolean }
   )
   const headingRef = useRef<HTMLHeadingElement>(null)
   const titleId = useId()
+
+  useEffect(() => {
+    noteCasaReservationProgress({ reached: step === 3, saved: receipt !== null })
+  }, [step, receipt])
 
   useEffect(() => {
     let active = true

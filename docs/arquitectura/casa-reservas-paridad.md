@@ -25,7 +25,14 @@ Motor alineado al de Restaurant (`capacity`, `day-policy`, `validation`, `transi
 - Desk `/admin/casa/desk` enruta a `parity-desk` cuando el interruptor está activo; el motor legacy (`staffCasaReservation`) responde `conflict` si ambos estuvieran encendidos.
 - Configuración y disponibilidad usan `RestaurantSettings` / `webQuotaRows` con `singleSector` y `QuotaGridGeneral`.
 
-## Pendiente / diferencias
+## Panel
 
-- Recepción del día en reservas Casa (`ReservationReception`) aún no cableada al parity; usar configuración + `save-day` vía API de mesas Casa.
-- Rutas `/casa-admin/mesas` y componentes legacy de zonas/mesas siguen en el repo para entornos sin `PIU_CASA_RESERVATIONS_WRITES` (solo emulador sin interruptor).
+- Reservas y el inicio usan `listReservationsForStaff` y `reservationSummary` (hoy, futuras, pasadas, pendientes, filtros, cursor y conteos globales).
+- Atención usa `listCasaServiceBoard`: reservas del día, ordenadas por hora, sin depender de la fecha de alta.
+- La ficha de Casa replica correo, historial del correo, promociones, seguimiento, revocación y excepción de cupo. No muestra zona ni asignación de mesas.
+- Apagar `PIU_CASA_RESERVATIONS_WRITES` bloquea escrituras. El motor de mesas no vuelve a escribir. La lectura de documentos anteriores se mantiene.
+
+## Métricas
+
+- La ocupación usa `sectors.salon.web`. No hay rotación de mesas.
+- `/casa/reservas` mide la visita en `branches/casa-piu/metricsDays` (incluye llegada a datos y envío).

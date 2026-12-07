@@ -565,9 +565,9 @@ async function transitionReservation(session: StaffSession | null, input: Transi
     }
 
     if (input.action === "propose" || input.action === "reschedule") {
-      const zone = input.proposedZone
-      if (!input.proposedDate || !input.proposedTime || !zone) {
-        throw new ReservationError(422, "invalid", "Indica la fecha, la hora y la zona propuestas.")
+      const zone = input.proposedZone ?? "salon"
+      if (!input.proposedDate || !input.proposedTime) {
+        throw new ReservationError(422, "invalid", "Indica la fecha y la hora propuestas.")
       }
       if (!(input.action === "reschedule" && input.exceptionConfirmed === true)) {
       const timeRules = readOperationRules((await tx.get(settingsRef)).data())
@@ -1001,10 +1001,73 @@ async function createStaffReservation(session: StaffSession | null, input: Staff
   return getReservationForStaff(session, id)
 }
 
+const serviceLimit = 80
+const serviceStatuses = new Set<ReservationStatus>(["confirmed", "arrived", "completed"])
+
+type ServiceCard = {
+  id: string
+  referenceCode: string
+  status: "confirmed" | "arrived" | "completed"
+  preferredTime: string
+  partySize: number
+  customerName: string
+  notes: string
+  tableLabel: string | null
+  revision: number
+}
+
+function serviceTime(data: ReservationData) {
+  const preferred = text(data.preferredTime)
+  if (/^\d{2}:\d{2}$/.test(preferred)) return preferred
+  const start = text(data.start)
+  return /^\d{2}:\d{2}$/.test(start) ? start : ""
+}
+
+async function listCasaServiceBoard(session: StaffSession | null, now = new Date()) {
+  assertStaff(session, ["superadmin", "admin", "mesero"])
+  const today = todayIsoInSantiago(now)
+  const empty = { ready: false, indexError: false, today, arriving: [] as ServiceCard[], serving: [] as ServiceCard[], finished: [] as ServiceCard[] }
+  if (!firebaseDataAccessEnabled()) return empty
+  try {
+    const snap = await casaCollectionRef("reservations").where("date", "==", today).limit(serviceLimit).get()
+    const items = snap.docs
+      .map((item) => {
+        const data = item.data()
+        const time = serviceTime(data)
+        const row = time ? listItem(item.id, { ...data, preferredTime: time }) : null
+        if (!row || !serviceStatuses.has(row.status) || (row.status !== "confirmed" && row.status !== "arrived" && row.status !== "completed")) return null
+        return {
+          id: row.id,
+          referenceCode: row.referenceCode,
+          status: row.status,
+          preferredTime: row.preferredTime,
+          partySize: row.partySize,
+          customerName: row.customerName,
+          notes: text(data.notes),
+          tableLabel: typeof data.tableLabel === "string" && data.tableLabel ? data.tableLabel : null,
+          revision: row.revision,
+        }
+      })
+      .filter((item): item is ServiceCard => item != null)
+      .sort((left, right) => left.preferredTime.localeCompare(right.preferredTime) || left.id.localeCompare(right.id))
+    return {
+      ready: true,
+      indexError: false,
+      today,
+      arriving: items.filter((item) => item.status === "confirmed"),
+      serving: items.filter((item) => item.status === "arrived"),
+      finished: items.filter((item) => item.status === "completed"),
+    }
+  } catch {
+    return { ...empty, ready: true, indexError: true }
+  }
+}
+
 export {
   createPublicReservation,
   createStaffReservation,
   getReservationForStaff,
+  listCasaServiceBoard,
   listReservationHistory,
   listReservationsForStaff,
   rateLimitPerHour,

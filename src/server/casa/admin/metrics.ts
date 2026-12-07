@@ -45,7 +45,6 @@ async function readCasaMetrics(actor: unknown) {
   let confirmations = 0
   let cancellations = 0
   let served = 0
-  let turns = 0
   const spans: Span[] = []
   for (let page = 0; page < 25; page += 1) {
     let query = root.collection("reservations").orderBy("date").orderBy("createdAt", "desc").limit(pageSize)
@@ -59,9 +58,8 @@ async function readCasaMetrics(actor: unknown) {
       if (status === "cancelled") cancellations += 1
       if (status === "arrived" || status === "completed") {
         served += party
-        turns += 1
       }
-      const start = typeof item.get("start") === "string" ? item.get("start") : ""
+      const start = typeof item.get("preferredTime") === "string" ? item.get("preferredTime") : typeof item.get("start") === "string" ? item.get("start") : ""
       const duration = typeof item.get("durationMinutes") === "number" ? Number(item.get("durationMinutes")) : 90
       if (occupying.has(status) && /^\d{2}:\d{2}$/.test(String(start)) && duration > 0) {
         const minute = clockToMinutes(String(start))
@@ -73,24 +71,18 @@ async function readCasaMetrics(actor: unknown) {
     if (!last) break
     cursor = { date: String(last.get("date") ?? ""), createdAt: String(last.get("createdAt") ?? "") }
   }
-  const tables = await root.collection("tables").limit(80).get()
-  let seats = 0
-  let activeTables = 0
-  for (const table of tables.docs) {
-    if (table.get("active") === false) continue
-    const max = table.get("seatsMax")
-    if (typeof max !== "number") continue
-    seats += max
-    activeTables += 1
-  }
+  const settings = await root.collection("settings").doc("operations").get()
+  const web = settings.get("sectors.salon.web")
+  const capacity = typeof web === "number" && web > 0 ? web : 0
   const peak = simultaneousCovers(spans)
   return {
     reservations,
     confirmations,
     cancellations,
     served,
-    simultaneousOccupancy: seats > 0 ? Math.round((peak / seats) * 100) : null,
-    rotation: activeTables > 0 ? turns / activeTables : null,
+    capacity,
+    peakCovers: peak,
+    simultaneousOccupancy: capacity > 0 ? Math.round((peak / capacity) * 100) : null,
   }
 }
 

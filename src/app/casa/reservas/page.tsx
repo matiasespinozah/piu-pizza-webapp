@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { CasaVisitMeter } from "@/components/casa/casa-visit-meter"
 import { CasaReservationForm } from "@/components/features/casa/reservations/casa-reservation-form"
 import { CasaClosed } from "@/components/casa/casa-closed"
 import { CasaFooter } from "@/components/casa/casa-footer"
@@ -14,6 +15,7 @@ export default function CasaReservasPage() {
   if (casaReservationWritesEnabled()) {
     return (
       <>
+        <CasaVisitMeter surface="casa-reservas" />
         <CasaReservationForm receptionEnabled />
         <CasaFooter />
       </>

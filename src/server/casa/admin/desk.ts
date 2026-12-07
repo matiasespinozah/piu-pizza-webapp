@@ -1,23 +1,11 @@
 import "server-only"
 
 import { CasaAccessError } from "@/lib/casa/access"
-import type { CasaPermission } from "@/lib/casa/permissions"
 import { casaReservationWritesEnabled } from "@/lib/casa/reservations/writes"
 import { ReservationError } from "@/lib/reservations/errors"
-import { authorizeCasaWrite, requireCasaPermission } from "@/server/casa/authorization/service"
+import { requireCasaPermission } from "@/server/casa/authorization/service"
 import { readParityDesk, runParityDesk } from "@/server/casa/admin/parity-desk"
-import {
-  createCasaBlock,
-  createCasaCombination,
-  createCasaException,
-  createCasaTable,
-  createCasaZone,
-  readCasaOperations,
-  saveCasaOperationsSettings,
-  updateCasaTable,
-  updateCasaZone,
-} from "@/server/casa/operations/service"
-import { staffCasaReservation } from "@/server/casa/reservations/service"
+import { readCasaOperations } from "@/server/casa/operations/service"
 import { assertCasaDataTarget } from "@/lib/casa/target"
 import { getDb } from "@/server/firebase/firestore"
 
@@ -56,11 +44,6 @@ const actionPermission = {
 
 type DeskView = keyof typeof viewPermission
 type DeskAction = keyof typeof actionPermission
-
-function permissionFor(action: string): CasaPermission {
-  if (!(action in actionPermission)) throw new CasaAccessError("unknown-permission")
-  return actionPermission[action as DeskAction]
-}
 
 const reservationPageSize = 40
 
@@ -134,14 +117,19 @@ async function listReservationsLegacy(cursor: { date: string; createdAt: string 
   return { items, nextCursor }
 }
 
-async function readCasaDesk(actor: unknown, view: string, cursorValue: string | null = null, serviceDate: string | null = null) {
+async function readCasaDesk(
+  actor: unknown,
+  view: string,
+  cursorValue: string | null = null,
+  serviceDate: string | null = null,
+  listQuery: { view?: string; date?: string; status?: string; q?: string; month?: string } = {},
+) {
   if (!(view in viewPermission)) throw new CasaAccessError("unknown-permission")
-  const parity = casaReservationWritesEnabled()
-  if (parity) {
-    const mapped = view === "home" ? "reservations" : view
-    const cursor = reservationCursor(cursorValue)
-    const idCursor = cursor && "parityId" in cursor ? cursor.parityId : cursorValue
-    return readParityDesk(actor, mapped, idCursor ?? null, serviceDate)
+  const mapped = view === "home" ? "reservations" : view
+  const cursor = reservationCursor(cursorValue)
+  const idCursor = cursor && "parityId" in cursor ? cursor.parityId : cursorValue
+  if (casaReservationWritesEnabled() || mapped === "reservations" || mapped === "history" || mapped === "service" || mapped === "floor" || mapped === "availability" || mapped === "settings") {
+    return readParityDesk(actor, mapped, idCursor ?? null, serviceDate, { ...listQuery, cursor: idCursor })
   }
   if (view === "home") {
     try {
@@ -158,54 +146,20 @@ async function readCasaDesk(actor: unknown, view: string, cursorValue: string | 
     const operations = await readCasaOperations()
     return { view, operations }
   }
-  const cursor = reservationCursor(cursorValue)
-  if (!cursor || "parityId" in cursor) return { view, items: [], nextCursor: null }
-  const page = await listReservationsLegacy(cursor)
+  const legacyCursor = reservationCursor(cursorValue)
+  if (!legacyCursor || "parityId" in legacyCursor) return { view, items: [], nextCursor: null }
+  const page = await listReservationsLegacy(legacyCursor)
   return { view, items: page.items, nextCursor: page.nextCursor }
 }
 
 async function runCasaDesk(actor: unknown, body: Record<string, unknown>, now = new Date()) {
   const action = typeof body.action === "string" ? body.action : ""
-  const parity = casaReservationWritesEnabled()
   const legacyLayout = ["zone", "table", "combination", "block", "exception", "zone-update", "table-update"]
-  if (parity) {
-    if (legacyLayout.includes(action)) legacyMotorBlocked()
-    try {
-      return await runParityDesk(actor, body, now)
-    } catch (error) {
-      if (error instanceof ReservationError) throw error
-      throw error
-    }
+  if (!casaReservationWritesEnabled()) {
+    throw new ReservationError(503, "disabled", "Las reservas de Casa están apagadas. El motor anterior no escribe.")
   }
-  const permission = permissionFor(action)
-  const gate = async (tx: Parameters<typeof authorizeCasaWrite>[2]) => {
-    await authorizeCasaWrite(actor, permission, tx)
-  }
-  if (action === "zone") return createCasaZone(String(body.id ?? ""), body.input as never, gate)
-  if (action === "table") return createCasaTable(String(body.id ?? ""), body.input as never, gate)
-  if (action === "combination") return createCasaCombination(String(body.id ?? ""), body.input as never, gate)
-  if (action === "block") return createCasaBlock(String(body.id ?? ""), body.input as never, gate)
-  if (action === "exception") return createCasaException(String(body.id ?? ""), body.input as never, gate)
-  if (action === "settings") return saveCasaOperationsSettings(body.input as never, gate)
-  if (action === "zone-update") return updateCasaZone(String(body.id ?? ""), body.input as never, gate)
-  if (action === "table-update") return updateCasaTable(String(body.id ?? ""), body.input as never, gate)
-  const request = body.request
-  const extra = {
-    notes: typeof body.notes === "string" ? body.notes : undefined,
-    tableIds: Array.isArray(body.tableIds) ? body.tableIds.filter((value): value is string => typeof value === "string") : undefined,
-    proposedDate: typeof body.proposedDate === "string" ? body.proposedDate : undefined,
-    proposedTime: typeof body.proposedTime === "string" ? body.proposedTime : undefined,
-    proposedZoneId: typeof body.proposedZoneId === "string" ? body.proposedZoneId : undefined,
-  }
-  return staffCasaReservation({
-    gate,
-    action: action as never,
-    now,
-    rateKey: `staff:${permission}`,
-    id: typeof body.id === "string" ? body.id : undefined,
-    request,
-    extra,
-  })
+  if (legacyLayout.includes(action)) legacyMotorBlocked()
+  return runParityDesk(actor, body, now)
 }
 
 export { readCasaDesk, runCasaDesk }

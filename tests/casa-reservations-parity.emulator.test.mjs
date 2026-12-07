@@ -6,8 +6,9 @@ import { buildCasaParityOperationsDocument } from "@/lib/casa/reservations/seed-
 import { casaReservationZone } from "@/lib/casa/reservations/parity"
 import { drillCasaReservationParity } from "@/server/casa/reservations/parity-bridge"
 import { saveCasaFloor } from "@/server/casa/operations/restaurant-rules"
-import { createPublicReservation } from "@/server/casa/reservations/parity-service"
-import { transitionReservation } from "@/server/casa/reservations/parity-service"
+import { createPublicReservation, listCasaServiceBoard, listReservationsForStaff, transitionReservation } from "@/server/casa/reservations/parity-service"
+import { drillCasaReservation } from "@/server/casa/reservations/service"
+import { CasaDataError } from "@/lib/casa/errors"
 import { getDb } from "@/server/firebase/firestore"
 import { defaultOperationRules, publicRules } from "@/lib/reservations/operations"
 import { readPublicBody } from "@/lib/reservations/public-request"
@@ -85,6 +86,7 @@ test("pendiente no ocupa cupo; confirmar respeta personas web y bloquea sobrecup
 test("admin puede cambiar cupo web sin tocar Restaurant", async () => {
   await seedOps(8)
   const session = { uid: "owner-test", email: "owner@test.cl", role: "superadmin", displayName: "Owner" }
+  const restaurantBefore = await getDb().collection("restaurantSettings").doc("operations").get()
   const base = await (await import("@/server/casa/operations/restaurant-rules")).getCasaOperationRules()
   await saveCasaFloor(session, {
     serviceMinutes: 90,
@@ -96,8 +98,9 @@ test("admin puede cambiar cupo web sin tocar Restaurant", async () => {
   const snap = await getDb().collection("branches").doc("casa-piu").collection("settings").doc("operations").get()
   assert.equal(snap.data()?.sectors.salon.web, 12)
   assert.equal(snap.data()?.sectors.terrace.web, 0)
-  const restaurant = await getDb().collection("restaurantSettings").doc("operations").get()
-  assert.equal(restaurant.exists, false)
+  const restaurantAfter = await getDb().collection("restaurantSettings").doc("operations").get()
+  assert.equal(restaurantAfter.exists, restaurantBefore.exists)
+  assert.deepEqual(restaurantAfter.data() ?? null, restaurantBefore.data() ?? null)
 })
 
 test("bajar cupo web se refleja al leer el piso del día", async () => {
@@ -141,20 +144,124 @@ test("confirmaciones concurrentes respetan cupo; cancelar libera cupo", async ()
     )
     return createPublicReservation(body, "127.0.0.1")
   }
-  const first = await pendingReservation(randomUUID(), 5)
-  const second = await pendingReservation(randomUUID(), 5)
-  await transitionReservation(session, { id: first.id, action: "confirm", revision: 1 }, new Date("2026-12-01T12:00:00.000Z"))
+  const firstKey = randomUUID()
+  const secondKey = randomUUID()
+  await pendingReservation(firstKey, 5)
+  await pendingReservation(secondKey, 5)
+  await transitionReservation(session, { id: firstKey, action: "confirm", revision: 1 }, new Date("2026-12-01T12:00:00.000Z"))
   let blocked = false
   try {
-    await transitionReservation(session, { id: second.id, action: "confirm", revision: 1 }, new Date("2026-12-01T12:00:00.000Z"))
+    await transitionReservation(session, { id: secondKey, action: "confirm", revision: 1 }, new Date("2026-12-01T12:00:00.000Z"))
   } catch {
     blocked = true
   }
   assert.equal(blocked, true, "5+5 superan cupo 8")
-  await transitionReservation(session, { id: first.id, action: "cancel", revision: 2 }, new Date("2026-12-01T12:00:00.000Z"))
-  await transitionReservation(session, { id: second.id, action: "confirm", revision: 1 }, new Date("2026-12-01T12:00:00.000Z"))
+  await transitionReservation(session, { id: firstKey, action: "cancel", revision: 2 }, new Date("2026-12-01T12:00:00.000Z"))
+  await transitionReservation(session, { id: secondKey, action: "confirm", revision: 1 }, new Date("2026-12-01T12:00:00.000Z"))
   const hold = await getDb().collection("branches").doc("casa-piu").collection("reservationHolds").doc(`${date}_${casaReservationZone}`).get()
   const bookings = hold.data()?.bookings ?? {}
   assert.equal(Object.keys(bookings).length, 1)
-  assert.equal(bookings[second.id].slots ?? bookings[second.id].tableIds?.length, 5)
+  assert.equal(bookings[secondKey].slots ?? bookings[secondKey].tableIds?.length, 5)
+})
+
+test("la lista pagina y el resumen no dependen de una sola página; atención trae el día", async () => {
+  await seedOps(40)
+  const session = { uid: "owner-test", email: "owner@test.cl", role: "superadmin", displayName: "Owner" }
+  const rules = publicRules(defaultOperationRules())
+  const early = await drillCasaReservationParity(
+    {
+      idempotencyKey: randomUUID(),
+      date,
+      time: "18:00",
+      partySize: 2,
+      customerName: "Temprano",
+      customerPhone: "+56944444444",
+      customerEmail: "temprano@ejemplo.cl",
+      termsAccepted: true,
+    },
+    "127.0.0.1",
+  )
+  await transitionReservation(session, { id: early.id, action: "confirm", revision: 1 }, new Date("2026-12-01T12:00:00.000Z"))
+  for (let index = 0; index < 25; index += 1) {
+    const body = readPublicBody(
+      JSON.stringify({
+        idempotencyKey: randomUUID(),
+        date,
+        preferredTime: "18:00",
+        partySize: 2,
+        preferredZone: casaReservationZone,
+        customerName: `Fila ${index}`,
+        customerPhone: "+56955555555",
+        customerEmail: `fila${index}@ejemplo.cl`,
+        notes: "",
+        marketingOptIn: false,
+        termsAccepted: true,
+      }),
+      new Date("2026-12-01T12:00:00.000Z"),
+      rules,
+    )
+    await createPublicReservation(body, `10.12.0.${index + 1}`)
+  }
+  const first = await listReservationsForStaff(session, { date })
+  assert.equal(first.items.length, 20)
+  assert.ok(first.nextCursor)
+  assert.equal(first.summary?.pending >= 25, true)
+  const second = await listReservationsForStaff(session, { date, cursor: first.nextCursor })
+  assert.equal([...first.items, ...second.items].some((item) => item.id === early.id), true)
+  const pending = await listReservationsForStaff(session, { view: "pending" })
+  assert.equal(pending.items.length, 20)
+  assert.ok(pending.nextCursor)
+  const board = await listCasaServiceBoard(session, new Date("2026-12-10T16:00:00.000Z"))
+  assert.equal(board.arriving.some((item) => item.id === early.id), true)
+})
+
+test("el motor legacy no escribe aunque el interruptor de parity esté apagado", async () => {
+  const previous = process.env.PIU_CASA_RESERVATIONS_WRITES
+  process.env.PIU_CASA_RESERVATIONS_WRITES = "off"
+  try {
+    await assert.rejects(
+      () => drillCasaReservation({ idempotencyKey: randomUUID(), date, time: "18:00", partySize: 2, zoneId: "sala", customerName: "Ana", customerPhone: "+56911111111", customerEmail: "", notes: "" }, new Date(), "legacy"),
+      (error) => error instanceof CasaDataError && error.reason === "legacy-disabled",
+    )
+  } finally {
+    process.env.PIU_CASA_RESERVATIONS_WRITES = previous
+  }
+})
+
+test("excepción de cupo, reagenda y revocación de seguimiento", async () => {
+  await seedOps(2)
+  const session = { uid: "owner-test", email: "owner@test.cl", role: "superadmin", displayName: "Owner" }
+  const created = await drillCasaReservationParity(
+    {
+      idempotencyKey: randomUUID(),
+      date,
+      time: "18:00",
+      partySize: 4,
+      customerName: "Sobre cupo",
+      customerPhone: "+56966666666",
+      customerEmail: "sobre@ejemplo.cl",
+      termsAccepted: true,
+    },
+    "127.0.0.1",
+  )
+  await assert.rejects(() => transitionReservation(session, { id: created.id, action: "confirm", revision: 1 }, new Date("2026-12-01T12:00:00.000Z")))
+  await transitionReservation(
+    session,
+    { id: created.id, action: "confirm", revision: 1, exceptionConfirmed: true, reason: "Grupo ya avisado" },
+    new Date("2026-12-01T12:00:00.000Z"),
+  )
+  const { issueReservationTracking, revokeReservationTracking, activeTrackingTokenForStaff } = await import("@/server/casa/reservations/parity-tracking")
+  const token = await issueReservationTracking(session, created.id, 2)
+  assert.equal(typeof token, "string")
+  await revokeReservationTracking(session, created.id, 3)
+  assert.equal(await activeTrackingTokenForStaff(session, created.id), null)
+  await transitionReservation(
+    session,
+    { id: created.id, action: "reschedule", revision: 4, proposedDate: "2026-12-11", proposedTime: "19:00", proposedZone: "salon" },
+    new Date("2026-12-01T12:00:00.000Z"),
+  )
+  const moved = await getDb().collection("branches").doc("casa-piu").collection("reservations").doc(created.id).get()
+  assert.equal(moved.get("status"), "pending")
+  assert.equal(moved.get("proposedDate"), "2026-12-11")
+  assert.equal(moved.get("proposedTime"), "19:00")
 })

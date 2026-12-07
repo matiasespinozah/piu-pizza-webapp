@@ -3,7 +3,6 @@ import "server-only"
 import { createServer } from "node:http"
 
 import { CasaDataError } from "@/lib/casa/errors"
-import { casaReservationWritesEnabled } from "@/lib/casa/reservations/writes"
 import { assertCasaDataTarget } from "@/lib/casa/target"
 import {
   createCasaCombination,
@@ -12,7 +11,6 @@ import {
   readCasaOperations,
   saveCasaOperationsSettings,
 } from "@/server/casa/operations/service"
-import { drillCasaAvailability, drillCasaReservation, drillCasaStatus } from "@/server/casa/reservations/service"
 
 const port = 3099
 const host = "127.0.0.1"
@@ -149,46 +147,8 @@ function loopbackOrigin(value: string | undefined) {
   return /^http:\/\/(127\.0\.0\.1|localhost):\d{2,5}$/.test(value) ? value : ""
 }
 
-async function handle(url: string, body: unknown, now: Date) {
-  if (casaReservationWritesEnabled()) throw new CasaDataError("conflict", "legacy-disabled")
-  if (!body || typeof body !== "object") throw new CasaDataError("invalid-document")
-  const record = body as Record<string, unknown>
-  if (url === "/availability") {
-    const date = typeof record.date === "string" ? record.date : ""
-    const partySize = typeof record.partySize === "number" ? record.partySize : 0
-    const graph = (await readCasaOperations()).graph
-    const zones = graph.zones.filter((item) => item.data.status === "active" && item.data.onlineReservable)
-    const slots: { time: string; zoneId: string; zoneName: string }[] = []
-    for (const zone of zones) {
-      const times = await drillCasaAvailability({ date, partySize, zoneId: zone.id, now, rateKey: rateIdentity })
-      for (const time of times) slots.push({ time, zoneId: zone.id, zoneName: zone.data.name })
-    }
-    return { slots }
-  }
-  if (url === "/reservations") {
-    if (record.termsAccepted !== true) throw new CasaDataError("invalid-document")
-    const saved = await drillCasaReservation(
-      {
-        idempotencyKey: record.idempotencyKey,
-        date: record.date,
-        time: record.time,
-        partySize: record.partySize,
-        zoneId: record.zoneId,
-        customerName: record.customerName,
-        customerPhone: record.customerPhone,
-        customerEmail: typeof record.customerEmail === "string" ? record.customerEmail : "",
-        notes: "Dato ficticio de la demostración local.",
-      },
-      now,
-      rateIdentity,
-    )
-    return { publicCode: saved.publicCode, token: saved.token, status: saved.status, repeated: saved.repeated }
-  }
-  if (url === "/status") {
-    const token = typeof record.token === "string" ? record.token : ""
-    return drillCasaStatus(token, now, rateIdentity)
-  }
-  throw new CasaDataError("invalid-document")
+async function handle() {
+  throw new CasaDataError("conflict", "legacy-disabled")
 }
 
 async function main() {
@@ -213,7 +173,7 @@ async function main() {
     }
     try {
       const body = await readBody(request)
-      const result = await handle(request.url ?? "", body, new Date())
+      const result = await handle()
       send(response, 200, result, origin || "http://127.0.0.1")
     } catch (error) {
       const code = error instanceof CasaDataError ? error.code : "invalid-document"

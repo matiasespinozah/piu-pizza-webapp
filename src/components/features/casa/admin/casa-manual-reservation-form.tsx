@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { sendCasaDesk } from "@/components/features/casa/admin/casa-desk-client"
 
-function CasaManualReservationForm({ maxParty, onCreated }: { maxParty: number; onCreated: () => Promise<void> }) {
+function CasaManualReservationForm({ maxParty, onCreated }: { maxParty: number; onCreated?: () => Promise<void> }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [pending, setPending] = useState(false)
@@ -36,7 +36,7 @@ function CasaManualReservationForm({ maxParty, onCreated }: { maxParty: number; 
         },
       })
       setOpen(false)
-      await onCreated()
+      await onCreated?.()
       router.refresh()
     } catch (caught) {
       setMessage(caught instanceof Error ? caught.message : "No se pudo crear la reserva.")
