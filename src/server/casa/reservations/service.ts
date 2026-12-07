@@ -5,6 +5,7 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes, randomInt } 
 import { type DocumentReference, type Transaction } from "firebase-admin/firestore"
 
 import { CasaDataError } from "@/lib/casa/errors"
+import { casaReservationWritesEnabled } from "@/lib/casa/reservations/writes"
 import { legalDocumentVersion } from "@/lib/legal/meta"
 import { requireDocumentId, requireVisitDate } from "@/lib/casa/ids"
 import type { CasaOperationsGraph } from "@/lib/casa/operations"
@@ -649,6 +650,7 @@ async function staffCasaReservation(input: {
   request?: unknown
   extra?: CasaStaffExtra
 }) {
+  if (casaReservationWritesEnabled()) throw new CasaDataError("conflict", "legacy-disabled")
   if (input.action === "create") return drillCasaReservation(input.request, input.now, input.rateKey, input.gate)
   if (!input.id) throw new CasaDataError("invalid-document")
   const next = input.action === "reschedule" ? { ...parseCasaReservationChange(input.request), idempotencyKey: "b".repeat(64) } : undefined

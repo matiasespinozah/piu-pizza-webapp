@@ -104,12 +104,14 @@ function ReservationStatusCard({
   checkedAt,
   refreshing,
   refreshError,
+  hideZone = false,
   onRefresh,
 }: {
   status: PublicReservationStatus
   checkedAt: string
   refreshing: boolean
   refreshError: string
+  hideZone?: boolean
   onRefresh: () => void
 }) {
   const view = presentation[status.status]
@@ -118,7 +120,7 @@ function ReservationStatusCard({
   const closed = tone === "rejected" || tone === "neutral"
   const proposal = status.proposal
   const proposalText = proposal
-    ? [proposal.date ? formatVisitDate(proposal.date) : null, proposal.time, proposal.zone ? zoneConfig(proposal.zone).label : null]
+    ? [proposal.date ? formatVisitDate(proposal.date) : null, proposal.time, hideZone ? null : proposal.zone ? zoneConfig(proposal.zone).label : null]
         .filter(Boolean)
         .join(" · ")
     : ""
@@ -175,7 +177,7 @@ function ReservationStatusCard({
 
         <div className="flex flex-col gap-2">
           <ReservationReference code={status.referenceCode} size="md" />
-          <ReservationVisitFacts visit={{ date: status.date, time: status.time, partySize: status.partySize, zone: status.zone }} />
+          <ReservationVisitFacts visit={{ date: status.date, time: status.time, partySize: status.partySize, zone: status.zone }} hideZone={hideZone} />
         </div>
 
         <StatusActions status={status} />

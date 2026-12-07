@@ -15,6 +15,7 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Agregado
 
+- Paridad operativa y de UI de reservas Casa: formulario público sin zona (`/casa/reservas`), desk y configuración sobre `parity-service`, grilla `webQuotaRows` con capacidad general, seguimiento `POST /api/casa/reservations/status`, APIs `POST /api/casa/admin/tables` y bloqueo del motor legacy cuando `PIU_CASA_RESERVATIONS_WRITES=on`.
 - Paridad de reservas Casa con Restaurant: motor de cupo por personas en `parity-service`, configuración en `restaurant-rules`, `POST /api/casa/reservations`, referencias `CASA-####` y pruebas `casa-reservations-parity.emulator.test.mjs` (sin tocar colecciones raíz).
 - Hito 12D respaldos: documentación `docs/arquitectura/respaldo-multisucursal.md`, lectura `readVenueArchive` compartida, Drive por carpeta, variables `PIU_BACKUP_*` en la función, pruebas de archivo e integración horaria (`test:backup:hourly`), enlaces de histórico solo para propietario en los paneles.
 - Hito 12D: correos de reserva Casa PIÙ con Resend, cola en `branches/casa-piu/reservationMail`, idempotencia por `{reserva}_{kind}_r{revision}`, barrido `POST /admin/casa/reservations/mail`, bloqueo en emulador y sin WhatsApp automático. Documentación en `docs/arquitectura/correos-casa.md`.

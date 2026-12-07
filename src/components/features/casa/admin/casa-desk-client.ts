@@ -6,6 +6,7 @@ type DeskBody = {
   items?: CasaReservationItem[]
   nextCursor?: string | null
   operations?: { graph: CasaGraph }
+  floor?: { rules?: { maxParty?: { salon: number } }; confirmedCount?: number } | null
 }
 
 type CasaReservationItem = {
@@ -27,6 +28,7 @@ type CasaReservationItem = {
   revision?: number
   internalNotes?: string
   events?: { type: string; at: string }[]
+  tableLabel?: string
 }
 
 type CasaDay = {
@@ -71,9 +73,10 @@ async function sendCasaDesk(payload: Record<string, unknown>) {
     body: JSON.stringify(payload),
   })
   if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { message?: string } | null
     if (response.status === 403) throw new Error("No tienes permiso para esta acción.")
     if (response.status === 409) throw new Error("El dato cambió. Vuelve a intentar.")
-    throw new Error("La operación no se pudo guardar.")
+    throw new Error(body?.message || "La operación no se pudo guardar.")
   }
 }
 

@@ -36,7 +36,7 @@ export default async function CasaAdminHomePage() {
     ? await Promise.all([loadCasaHomeDesk(identity), loadCasaFloorDesk(identity).catch(() => null)])
     : [{ items: [], nextCursor: null }, null]
   const items = home.items ?? []
-  const graph = floor?.operations?.graph ?? null
+  const graph = floor?.graph ?? null
   const summary = casaReservationSummary(items, today)
   const ready = Boolean(identity)
   const metrics: Metric[] = [

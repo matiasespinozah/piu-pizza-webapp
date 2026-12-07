@@ -57,11 +57,17 @@ function ReservationSuccess({
   trackingToken,
   whatsappHref,
   promotionsRequested = false,
+  trackingHrefFor,
+  hideZone = false,
+  confirmedCopy,
 }: {
   receipt: PublicReceipt
   trackingToken: string | null
   whatsappHref: string
   promotionsRequested?: boolean
+  trackingHrefFor?: (token: string) => string
+  hideZone?: boolean
+  confirmedCopy?: string
 }) {
   return (
     <section
@@ -79,8 +85,8 @@ function ReservationSuccess({
             <h2 id="reservation-success-title" className="font-heading text-[1.75rem] leading-tight font-extrabold text-olive">
               Solicitud recibida
             </h2>
-            <p className="text-base font-semibold text-olive-strong">Queda pendiente de confirmación del restaurante.</p>
-            <p className="text-sm text-olive">La reserva todavía no está confirmada. Cuando PIÙ la confirma, el horario queda tomado.</p>
+            <p className="text-base font-semibold text-olive-strong">{confirmedCopy ?? "Queda pendiente de confirmación del restaurante."}</p>
+            <p className="text-sm text-olive">{confirmedCopy ? "Te avisaremos cuando confirmemos la visita." : "La reserva todavía no está confirmada. Cuando PIÙ la confirma, el horario queda tomado."}</p>
           </div>
         </div>
 
@@ -88,12 +94,13 @@ function ReservationSuccess({
           <ReservationReference code={receipt.referenceCode} />
           <ReservationVisitFacts
             visit={{ date: receipt.date, time: receipt.preferredTime, partySize: receipt.partySize, zone: receipt.preferredZone }}
+            hideZone={hideZone}
           />
         </div>
 
         <div className="reservation-success-copy">
           {trackingToken ? (
-            <CopyTrackingLink token={trackingToken} />
+            <CopyTrackingLink token={trackingToken} hrefFor={trackingHrefFor} />
           ) : (
             <Button asChild variant="accent" size="lg" className="w-full">
               <a href={whatsappHref} target="_blank" rel="noopener noreferrer">

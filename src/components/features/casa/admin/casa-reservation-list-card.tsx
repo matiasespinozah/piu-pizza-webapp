@@ -27,7 +27,7 @@ function CasaReservationListCard({
   item: ReservationListItem
   href: string
   selected: boolean
-  zoneLabel: string
+  zoneLabel?: string
   actions?: ReactNode
 }) {
   const tone = statusTone[item.status]
@@ -54,10 +54,12 @@ function CasaReservationListCard({
               <Users aria-hidden className="size-3.5 text-olive-muted" />
               {item.partySize}
             </span>
-            <span className="inline-flex items-center gap-1">
-              <MapPin aria-hidden className="size-3.5 text-olive-muted" />
-              {zoneLabel}
-            </span>
+            {zoneLabel ? (
+              <span className="inline-flex items-center gap-1">
+                <MapPin aria-hidden className="size-3.5 text-olive-muted" />
+                {zoneLabel}
+              </span>
+            ) : null}
             <span className="font-label text-xs text-olive-muted">{item.referenceCode}</span>
           </span>
         </span>

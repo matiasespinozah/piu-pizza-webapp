@@ -1,0 +1,288 @@
+"use client"
+
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
+
+import { CasaReservationDateStep } from "@/components/features/casa/reservations/casa-reservation-date-step"
+import { CasaReservationSummary } from "@/components/features/casa/reservations/casa-reservation-summary"
+import { ReservationContactStep } from "@/components/features/reservations/reservation-contact-step"
+import { ReservationLegalConsents } from "@/components/features/legal/reservation-legal-consents"
+import { ReservationProgress } from "@/components/features/reservations/reservation-progress"
+import { ReservationSuccess } from "@/components/features/reservations/reservation-success"
+import { ReservationTimeStep } from "@/components/features/reservations/reservation-time-step"
+import { ReservationVenueCallout } from "@/components/features/reservations/reservation-venue-callout"
+import { Button } from "@/components/ui/button"
+import { casaReservationZone } from "@/lib/casa/reservations/parity"
+import { casaTrackingHref } from "@/lib/casa/reservations/tracking-link"
+import { requiredLeadHours } from "@/lib/reservations/configuration"
+import { defaultOperationRules, publicRules } from "@/lib/reservations/operations"
+import { todayIsoInSantiago } from "@/lib/reservations/schedule"
+import { normalizeChileMobile, validateContact, validateTime, validateVisit } from "@/lib/reservations/validation"
+import type { PublicReceipt } from "@/lib/reservations/views"
+import { admitRequest, visitException, type DayOverride } from "@/lib/reservations/day-policy"
+import type { ReservationDraft, ReservationErrors, ReservationStep } from "@/lib/reservations/types"
+
+const whatsappHref = `https://wa.me/56927214013?text=${encodeURIComponent("Hola, quiero consultar por una visita en Casa PIÙ.")}`
+
+const initialDraft: ReservationDraft = {
+  date: "",
+  partySize: 2,
+  zone: casaReservationZone,
+  preferredTime: "",
+  customerName: "",
+  customerPhone: "",
+  customerEmail: "",
+  marketingOptIn: true,
+  termsAccepted: false,
+  notes: "",
+}
+
+const stepTitle = { 1: "Tu visita", 2: "Horario", 3: "Tus datos" } as const
+
+function CasaReservationForm({ receptionEnabled }: { receptionEnabled: boolean }) {
+  const [rules, setRules] = useState(publicRules(defaultOperationRules()))
+  const [rulesReady, setRulesReady] = useState(false)
+  const [day, setDay] = useState<DayOverride | null>(null)
+  const [step, setStep] = useState<ReservationStep>(1)
+  const [draft, setDraft] = useState<ReservationDraft>(initialDraft)
+  const [errors, setErrors] = useState<ReservationErrors>({})
+  const [sending, setSending] = useState(false)
+  const [formError, setFormError] = useState("")
+  const [termsError, setTermsError] = useState("")
+  const [receipt, setReceipt] = useState<PublicReceipt | null>(null)
+  const [trackingToken, setTrackingToken] = useState<string | null>(null)
+  const requestKey = useRef<string | null>(null)
+  const today = useSyncExternalStore(
+    () => () => {},
+    todayIsoInSantiago,
+    () => "",
+  )
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const titleId = useId()
+
+  useEffect(() => {
+    let active = true
+    void fetch("/api/casa/reservations")
+      .then((response) => response.json())
+      .then((payload: { rules?: ReturnType<typeof publicRules> }) => {
+        if (active && payload.rules?.clock) setRules(payload.rules)
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setRulesReady(true)
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!draft.date) return
+    let active = true
+    void fetch(`/api/casa/reservations?date=${draft.date}`)
+      .then((response) => response.json())
+      .then((payload: { rules?: ReturnType<typeof publicRules>; day?: DayOverride | null }) => {
+        if (!active) return
+        if (payload.rules?.clock) setRules(payload.rules)
+        if (payload.day) setDay(payload.day)
+      })
+      .catch(() => undefined)
+    return () => {
+      active = false
+    }
+  }, [draft.date])
+
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true })
+  }, [step])
+
+  const phone = normalizeChileMobile(draft.customerPhone) ?? ""
+  const visitRules = { ...rules, day }
+  const admission = draft.date ? admitRequest(rules, day, draft.date) : rules.receptionPaused ? admitRequest(rules, null, "2099-01-05") : { ok: true as const }
+  const blocked = !admission.ok
+  const maxPartySalon = rules.maxParty.salon
+
+  function patch(next: Partial<ReservationDraft>) {
+    setDraft((current) => ({ ...current, ...next, zone: casaReservationZone }))
+    const keys = Object.keys(next) as (keyof ReservationErrors)[]
+    setErrors((current) => {
+      const cleared = { ...current }
+      for (const key of keys) delete cleared[key]
+      return cleared
+    })
+  }
+
+  function goNext() {
+    const withZone = { ...draft, zone: casaReservationZone }
+    const nextErrors = step === 1 ? validateVisit(withZone, new Date(), visitRules) : validateTime(withZone, new Date(), visitRules)
+    setErrors(nextErrors)
+    if (Object.keys(nextErrors).length > 0) return
+    setStep((current) => (current === 1 ? 2 : 3))
+  }
+
+  function goBack() {
+    setErrors({})
+    setStep((current) => (current === 3 ? 2 : 1))
+  }
+
+  function edit(target: ReservationStep) {
+    setErrors({})
+    setStep(target)
+  }
+
+  async function send() {
+    if (!receptionEnabled || sending || blocked) return
+    const withZone = { ...draft, zone: casaReservationZone }
+    const nextErrors = validateContact(withZone, new Date(), visitRules)
+    setErrors(nextErrors)
+    setTermsError("")
+    if (!draft.termsAccepted) {
+      setTermsError("Debes aceptar las condiciones de reserva y declarar conocer la política de privacidad.")
+      return
+    }
+    if (Object.keys(nextErrors).length > 0) return
+    if (!requestKey.current) requestKey.current = crypto.randomUUID()
+    setSending(true)
+    setFormError("")
+    try {
+      const response = await fetch("/api/casa/reservations", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          idempotencyKey: requestKey.current,
+          date: draft.date,
+          preferredTime: draft.preferredTime,
+          partySize: draft.partySize,
+          preferredZone: casaReservationZone,
+          customerName: draft.customerName,
+          customerPhone: draft.customerPhone,
+          customerEmail: draft.customerEmail,
+          marketingOptIn: draft.marketingOptIn === true,
+          termsAccepted: true,
+          notes: draft.notes,
+        }),
+      })
+      const body = (await response.json().catch(() => null)) as { request?: PublicReceipt; message?: string; trackingToken?: string | null } | null
+      if ((response.status === 201 || response.status === 200) && body?.request?.status === "pending") {
+        setReceipt(body.request)
+        setTrackingToken(typeof body.trackingToken === "string" ? body.trackingToken : null)
+        return
+      }
+      setFormError(body?.message || "No se pudo enviar la solicitud.")
+    } catch {
+      setFormError("No pudimos saber si se envió. Si lo intentas otra vez, no se creará una segunda solicitud.")
+    } finally {
+      setSending(false)
+    }
+  }
+
+  if (rulesReady && rules.receptionPaused) {
+    const notice = admitRequest(rules, null, "2099-01-05")
+    return (
+      <section className="mx-auto w-full max-w-xl rounded-3xl border border-olive-line bg-surface-raised px-5 py-8 shadow-lift">
+        <p className="font-heading text-xl font-bold text-olive">{notice.ok ? "Por ahora no estamos tomando reservas en línea." : notice.message}</p>
+      </section>
+    )
+  }
+
+  if (!receptionEnabled) {
+    return (
+      <section className="rounded-3xl border border-olive-line bg-surface-raised px-4 py-6 shadow-lift">
+        <h2 className="font-heading text-2xl font-bold text-olive">Las reservas en línea aún no están disponibles</h2>
+        <p className="mt-3 text-base text-olive-strong">Activa el interruptor de escrituras Casa en el emulador para probar el flujo completo.</p>
+      </section>
+    )
+  }
+
+  if (receipt) {
+    return (
+      <ReservationSuccess
+        receipt={receipt}
+        trackingToken={trackingToken}
+        whatsappHref={whatsappHref}
+        promotionsRequested={draft.marketingOptIn === true}
+        trackingHrefFor={casaTrackingHref}
+        hideZone
+        confirmedCopy="Queda pendiente de confirmación de Casa PIÙ."
+      />
+    )
+  }
+
+  return (
+    <form
+      data-reservation-form=""
+      data-reservation-step={step}
+      className="flex w-full min-w-0 flex-col gap-6"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (step < 3) goNext()
+        else void send()
+      }}
+    >
+      <ReservationProgress step={step} onSelect={edit} />
+      <section aria-labelledby={titleId} className="min-w-0 rounded-3xl border border-olive-line bg-surface-raised px-4 py-5 shadow-lift">
+        <h2 id={titleId} ref={headingRef} tabIndex={-1} className="sr-only">
+          {stepTitle[step]}
+        </h2>
+        {!admission.ok ? (
+          <p role="status" className="mb-4 rounded-2xl border border-olive-line bg-cream px-4 py-3 text-base text-olive">
+            {admission.message}
+          </p>
+        ) : null}
+        {step === 1 ? <CasaReservationDateStep draft={draft} errors={errors} today={today} maxPartySalon={maxPartySalon} onChange={patch} /> : null}
+        {step === 2 ? (
+          <ReservationTimeStep
+            draft={draft}
+            errors={errors}
+            clock={rules.clock}
+            week={rules.week}
+            visit={visitException(day)}
+            leadHours={requiredLeadHours(rules.anticipation.weekdayLeadHours)}
+            onChange={(preferredTime) => patch({ preferredTime })}
+          />
+        ) : null}
+        {step === 3 ? (
+          <div className="flex flex-col gap-5">
+            <ReservationVenueCallout venueId="casa" phase="confirm" />
+            <CasaReservationSummary draft={draft} phone={phone} />
+            <ReservationContactStep draft={draft} errors={errors} onChange={patch} />
+            <ReservationLegalConsents
+              termsAccepted={draft.termsAccepted}
+              marketingOptIn={draft.marketingOptIn === true}
+              termsError={termsError}
+              disabled={sending}
+              onTermsAcceptedChange={(value) => {
+                patch({ termsAccepted: value })
+                if (value) setTermsError("")
+              }}
+              onMarketingOptInChange={(value) => patch({ marketingOptIn: value })}
+            />
+            <p className="text-sm text-olive-muted">Tu solicitud queda pendiente hasta que la confirmemos.</p>
+          </div>
+        ) : null}
+        {formError ? (
+          <p className="mt-4 text-sm font-semibold text-terracotta" role="alert">
+            {formError}
+          </p>
+        ) : null}
+      </section>
+      <div className="flex items-center gap-3">
+        {step > 1 ? (
+          <Button type="button" variant="secondary" size="lg" className="h-12 min-w-28 bg-cream" onClick={goBack}>
+            Volver
+          </Button>
+        ) : null}
+        {step < 3 ? (
+          <Button type="submit" variant="accent" size="lg" className="h-12 flex-1" disabled={blocked}>
+            Continuar
+          </Button>
+        ) : (
+          <Button type="submit" variant="accent" size="lg" className="h-12 flex-1" disabled={sending || blocked || !draft.termsAccepted}>
+            {sending ? "Enviando…" : "Enviar solicitud"}
+          </Button>
+        )}
+      </div>
+    </form>
+  )
+}
+
+export { CasaReservationForm }

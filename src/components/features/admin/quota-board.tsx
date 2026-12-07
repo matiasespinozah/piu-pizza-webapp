@@ -34,12 +34,20 @@ function QuotaLegend() {
   )
 }
 
-function QuotaGrid({ rows, zone }: { rows: QuotaRow[]; zone: "all" | "salon" | "terrace" }) {
+function QuotaGrid({
+  rows,
+  zone,
+  salonLabel = "Salón",
+}: {
+  rows: QuotaRow[]
+  zone: "all" | "salon" | "terrace"
+  salonLabel?: string
+}) {
   const zones = (["salon", "terrace"] as const).filter((item) => zone === "all" || zone === item)
   return (
     <div className={cn("grid gap-5", zones.length > 1 && "lg:grid-cols-2")}>
       {zones.map((key) => {
-        const label = key === "salon" ? "Salón" : "Terraza"
+        const label = key === "salon" ? salonLabel : "Terraza"
         return (
           <section key={key} aria-labelledby={`cupos-${key}`}>
             <h2 id={`cupos-${key}`} className="mb-2 font-heading text-lg font-extrabold text-olive">
@@ -85,4 +93,8 @@ function QuotaChart({ rows }: { rows: QuotaRow[] }) {
   )
 }
 
-export { QuotaChart, QuotaGrid, QuotaLegend }
+function QuotaGridGeneral({ rows }: { rows: QuotaRow[] }) {
+  return <QuotaGrid rows={rows} zone="salon" salonLabel="Capacidad general" />
+}
+
+export { QuotaChart, QuotaGrid, QuotaGridGeneral, QuotaLegend }

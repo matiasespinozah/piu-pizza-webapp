@@ -19,8 +19,13 @@ Motor alineado al de Restaurant (`capacity`, `day-policy`, `validation`, `transi
 - `POST /api/casa/reservations` — misma forma que Restaurant; fija `preferredZone: salon`.
 - `tests/casa-reservations-parity.emulator.test.mjs` — cupo, sobrecupo y config sin tocar raíz.
 
-## Pendiente de cerrar en UI
+## UI y desk
 
-- Formulario público Casa reutilizando pasos de Restaurant sin selector de zona (hoy demo legacy en emulador).
-- Panel `/casa-admin/reservas` con listas SSR y grilla `webQuotaRows` solo columna general.
-- Retirar motor legacy de zonas/mesas (`lib/casa/reservations.ts`) cuando el desk use solo paridad.
+- Formulario `/casa/reservas` (propietario / `PIU_CASA_RESERVATIONS_WRITES=on`) sin paso de zona.
+- Desk `/admin/casa/desk` enruta a `parity-desk` cuando el interruptor está activo; el motor legacy (`staffCasaReservation`) responde `conflict` si ambos estuvieran encendidos.
+- Configuración y disponibilidad usan `RestaurantSettings` / `webQuotaRows` con `singleSector` y `QuotaGridGeneral`.
+
+## Pendiente / diferencias
+
+- Recepción del día en reservas Casa (`ReservationReception`) aún no cableada al parity; usar configuración + `save-day` vía API de mesas Casa.
+- Rutas `/casa-admin/mesas` y componentes legacy de zonas/mesas siguen en el repo para entornos sin `PIU_CASA_RESERVATIONS_WRITES` (solo emulador sin interruptor).

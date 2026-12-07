@@ -55,6 +55,7 @@ function CasaReservasBoard({
   initialNextCursor = null,
   initialGraph = null,
   initialReady = false,
+  initialPartyCap = null,
   showHistoricalBackup = false,
 }: {
   today: string
@@ -63,6 +64,7 @@ function CasaReservasBoard({
   initialNextCursor?: string | null
   initialGraph?: CasaGraph | null
   initialReady?: boolean
+  initialPartyCap?: number | null
   showHistoricalBackup?: boolean
 }) {
   const [items, setItems] = useState<CasaReservationItem[]>(initialItems)
@@ -71,6 +73,7 @@ function CasaReservasBoard({
   const [error, setError] = useState("")
   const [pending, setPending] = useState(false)
   const [ready, setReady] = useState(initialReady)
+  const [partyCap, setPartyCap] = useState<number | null>(initialPartyCap)
 
   const requested = query.view ? staffView(query.view) : undefined
   const filtersOnly = Boolean(query.date || query.status || query.zone || query.q)
@@ -80,13 +83,15 @@ function CasaReservasBoard({
   const anyFilter = Boolean(query.date || query.status || query.zone || query.q)
   const filters = { date: query.date, status: query.status, zone: query.zone, view, month: view === "past" ? past.month : undefined, q: query.q }
   const serviceDate = query.serviceDate && /^\d{4}-\d{2}-\d{2}$/.test(query.serviceDate) ? query.serviceDate : today
-  const maxParty = graph?.settings?.policies.maxParty ?? 8
+  const maxPartyPeople = partyCap ?? graph?.settings?.policies.maxParty ?? 8
 
   const reload = useCallback(async () => {
     const [reservations, floor] = await Promise.all([loadCasaDesk("reservations"), loadCasaDesk("floor").catch(() => null)])
     setItems(reservations.items ?? [])
     setNextCursor(reservations.nextCursor ?? null)
     setGraph(floor?.operations?.graph ?? null)
+    const salonCap = floor?.floor?.rules?.maxParty?.salon
+    if (typeof salonCap === "number") setPartyCap(salonCap)
     setReady(true)
   }, [])
 
@@ -99,6 +104,8 @@ function CasaReservasBoard({
         setItems(reservations.items ?? [])
         setNextCursor(reservations.nextCursor ?? null)
         setGraph(floor?.operations?.graph ?? null)
+        const cap = floor?.floor?.rules?.maxParty?.salon
+        if (typeof cap === "number") setPartyCap(cap)
         setReady(true)
       })
       .catch((caught: unknown) => {
@@ -132,7 +139,6 @@ function CasaReservasBoard({
     }
     if (query.date && item.date !== query.date) return false
     if (query.status && item.status !== query.status) return false
-    if (query.zone && item.zoneId !== query.zone) return false
     if (view === "today") return item.date === today
     if (view === "future") return item.date > today
     if (view === "past") return item.date >= past.from && item.date <= past.to && item.date < today
@@ -147,7 +153,7 @@ function CasaReservasBoard({
   const pendingCount = items.filter((item) => item.status === "pending").length
   const confirmedToday = items.filter((item) => item.date === today && item.status === "confirmed").length
   const upcoming = items.filter((item) => item.status === "confirmed" && item.date >= today).length
-  const zones = (graph?.zones ?? []).map((zone) => ({ id: zone.id, name: zone.data.name }))
+  const zones: { id: string; name: string }[] = []
   const partial = Boolean(nextCursor && !anyFilter && !view)
 
   return (
@@ -188,7 +194,7 @@ function CasaReservasBoard({
           <Link href="/casa-admin/reservas/disponibilidad" className="inline-flex h-11 items-center text-sm font-semibold text-terracotta lg:hidden">
             Cupos
           </Link>
-          {ready ? <CasaManualReservationForm zones={graph?.zones ?? []} maxParty={maxParty} onCreated={reload} /> : null}
+          {ready ? <CasaManualReservationForm maxParty={maxPartyPeople} onCreated={reload} /> : null}
         </div>
       </header>
 
@@ -229,7 +235,7 @@ function CasaReservasBoard({
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_26rem]">
           {current ? (
             <div className="fixed inset-0 z-50 overflow-y-auto bg-[#f3f1e6] px-3.5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-8 lg:sticky lg:top-6 lg:z-auto lg:col-start-2 lg:row-start-1 lg:max-h-[calc(100svh-3rem)] lg:overflow-y-auto lg:bg-transparent lg:p-0">
-              <CasaReservationDetail item={current} backHref={hrefOf(filters)} pending={pending} zones={graph?.zones ?? []} tables={graph?.tables ?? []} act={act} />
+              <CasaReservationDetail item={current} backHref={hrefOf(filters)} pending={pending} act={act} />
             </div>
           ) : (
             <div className="hidden flex-col items-center gap-3 rounded-3xl border border-dashed border-olive-line px-6 py-10 text-center lg:col-start-2 lg:row-start-1 lg:flex">

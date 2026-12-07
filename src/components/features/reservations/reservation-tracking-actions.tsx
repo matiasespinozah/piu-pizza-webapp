@@ -66,14 +66,20 @@ function ReservationReference({ code, size = "lg" }: { code: string; size?: "lg"
 }
 
 /** Abre el seguimiento y copia el enlace privado sin mostrarlo entero. */
-function CopyTrackingLink({ token }: { token: string }) {
+function CopyTrackingLink({ token, hrefFor }: { token: string; hrefFor?: (token: string) => string }) {
   const { state, copy } = useCopied()
+  const path = hrefFor ? hrefFor(token) : trackingHref(token)
+  const absolute = hrefFor
+    ? typeof window === "undefined"
+      ? path
+      : new URL(path, window.location.origin).href
+    : absoluteTrackingHref(token)
   return (
     <div className="flex flex-col gap-2">
       <Button asChild variant="accent" size="lg" className="w-full">
-        <a href={trackingHref(token)}>Ver estado de mi reserva</a>
+        <a href={path}>Ver estado de mi reserva</a>
       </Button>
-      <Button type="button" variant="secondary" size="lg" className="w-full" onClick={() => void copy(absoluteTrackingHref(token))}>
+      <Button type="button" variant="secondary" size="lg" className="w-full" onClick={() => void copy(absolute)}>
         {state === "copied" ? <Check aria-hidden /> : <Link2 aria-hidden />}
         {state === "copied" ? "Enlace copiado" : "Copiar enlace"}
       </Button>

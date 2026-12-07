@@ -125,20 +125,25 @@ function receiptOf(data: ReservationData): PublicReceipt {
 
 function listItem(id: string, data: ReservationData): ReservationListItem | null {
   const status = asStatus(data.status)
-  const zone = asZone(data.preferredZone)
-  if (!status || !zone || typeof data.revision !== "number") return null
+  const zone = asZone(data.preferredZone) ?? asZone(data.proposedZone) ?? "salon"
+  if (!status) return null
+  const revision = typeof data.revision === "number" ? data.revision : 1
+  const referenceCode = text(data.referenceCode) || text(data.publicCode)
+  const preferredTime = text(data.preferredTime) || text(data.start)
+  const customerName = text(data.customerName) || text(data.name)
+  if (!referenceCode || !text(data.date) || !preferredTime) return null
   return {
     id,
-    referenceCode: text(data.referenceCode),
+    referenceCode,
     status,
     date: text(data.date),
-    preferredTime: text(data.preferredTime),
-    partySize: Number(data.partySize),
+    preferredTime,
+    partySize: Number(data.partySize) || 0,
     preferredZone: zone,
-    customerName: text(data.customerName),
+    customerName,
     customerEmail: storedReservationEmail(data.customerEmail),
-    createdAt: iso(data.createdAt),
-    revision: data.revision,
+    createdAt: iso(data.createdAt) || text(data.date),
+    revision,
   }
 }
 

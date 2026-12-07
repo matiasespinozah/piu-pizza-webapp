@@ -26,7 +26,7 @@ function casaToListItem(item: CasaReservationItem): ReservationListItem {
     preferredTime: item.time,
     partySize: item.partySize,
     preferredZone: "salon",
-    zoneLabel: item.zoneName || "Sin zona",
+    zoneLabel: undefined,
     customerName: item.name,
     customerEmail: null,
     createdAt: item.createdAt || item.date,

@@ -1,10 +1,9 @@
 import type { Metadata } from "next"
 
-import { CasaReservationLive } from "@/components/casa/casa-reservation-live"
-import { CasaReservationPreview } from "@/components/casa/casa-reservation-preview"
+import { CasaReservationForm } from "@/components/features/casa/reservations/casa-reservation-form"
 import { CasaClosed } from "@/components/casa/casa-closed"
 import { CasaFooter } from "@/components/casa/casa-footer"
-import { casaReservationEmulatorEnabled, casaReservationPreviewEnabled, casaReservationPreviewSlots } from "@/lib/casa/reservation-preview"
+import { casaReservationWritesEnabled } from "@/lib/casa/reservations/writes"
 
 export const metadata: Metadata = {
   title: "Reservas · Casa PIÙ",
@@ -12,26 +11,21 @@ export const metadata: Metadata = {
 }
 
 export default function CasaReservasPage() {
-  if (casaReservationEmulatorEnabled()) {
+  if (casaReservationWritesEnabled()) {
     return (
       <>
-        <CasaReservationLive />
+        <CasaReservationForm receptionEnabled />
         <CasaFooter />
       </>
     )
   }
-  if (!casaReservationPreviewEnabled()) {
-    return (
+  return (
+    <>
       <CasaClosed
         page="reservas"
         title="Casa PIÙ no toma reservas en línea."
-        body="No se puede crear, consultar ni reagendar una reserva desde aquí. El horario de visita y el WhatsApp están en el inicio. No se abre el formulario del restaurante."
+        body="El formulario de reservas solo está disponible para el propietario en entornos de prueba con el interruptor de escrituras Casa activado."
       />
-    )
-  }
-  return (
-    <>
-      <CasaReservationPreview slots={casaReservationPreviewSlots()} />
       <CasaFooter />
     </>
   )

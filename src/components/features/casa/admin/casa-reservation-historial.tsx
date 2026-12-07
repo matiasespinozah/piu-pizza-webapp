@@ -20,7 +20,7 @@ function CasaReservationHistorial() {
 
   useEffect(() => {
     let gone = false
-    loadCasaDesk("reservations")
+    loadCasaDesk("history")
       .then((body) => {
         if (gone) return
         setItems((body.items ?? []).map((row) => casaToListItem(row)))
@@ -66,7 +66,7 @@ function CasaReservationHistorial() {
             ) : null}
             {items.map((item) => (
               <li key={item.id}>
-                <CasaReservationListCard item={item} zoneLabel={item.zoneLabel ?? "Sin zona"} href={`/casa-admin/reservas?id=${item.id}#detalle`} selected={false} />
+                <CasaReservationListCard item={item} href={`/casa-admin/reservas?id=${item.id}#detalle`} selected={false} />
               </li>
             ))}
           </ul>
@@ -77,7 +77,7 @@ function CasaReservationHistorial() {
               disabled={pending}
               onClick={() => {
                 setPending(true)
-                loadCasaDesk("reservations", nextCursor)
+                loadCasaDesk("history", nextCursor)
                   .then((body) => {
                     setItems((current) => {
                       const seen = new Set(current.map((item) => item.id))

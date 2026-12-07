@@ -24,9 +24,9 @@ function Tile({ icon: Icon, label, value }: { icon: LucideIcon; label: string; v
 }
 
 /** Fecha destacada arriba y hora, personas y zona en tres tiles. */
-function ReservationVisitFacts({ visit }: { visit: VisitFacts }) {
+function ReservationVisitFacts({ visit, hideZone = false }: { visit: VisitFacts; hideZone?: boolean }) {
   return (
-    <dl className="grid grid-cols-3 gap-2">
+    <dl className={hideZone ? "grid grid-cols-2 gap-2" : "grid grid-cols-3 gap-2"}>
       <div className="col-span-3 flex min-w-0 items-center gap-3 rounded-2xl border border-olive-line bg-cream px-4 py-3">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-olive text-cream">
           <CalendarDays aria-hidden className="size-5" />
@@ -38,7 +38,7 @@ function ReservationVisitFacts({ visit }: { visit: VisitFacts }) {
       </div>
       <Tile icon={Clock} label="Hora" value={visit.time} />
       <Tile icon={Users} label="Personas" value={String(visit.partySize)} />
-      <Tile icon={MapPin} label="Zona" value={zoneConfig(visit.zone).label} />
+      {hideZone ? null : <Tile icon={MapPin} label="Zona" value={zoneConfig(visit.zone).label} />}
     </dl>
   )
 }

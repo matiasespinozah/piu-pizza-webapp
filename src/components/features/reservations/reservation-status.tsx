@@ -9,9 +9,8 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { reservationStatusWhatsappMessage } from "@/lib/reservations/configuration"
 import type { PublicReservationStatus } from "@/lib/reservations/tracking-link"
 
-const storageKey = "piu.reservation.tracking"
-const statusWhatsappHref = `https://wa.me/56928873619?text=${encodeURIComponent(reservationStatusWhatsappMessage)}`
-let capturedSecret = ""
+const defaultStorageKey = "piu.reservation.tracking"
+const defaultStatusWhatsappHref = `https://wa.me/56928873619?text=${encodeURIComponent(reservationStatusWhatsappMessage)}`
 
 type StatusResponse = { ok: true; status: PublicReservationStatus } | { ok: false; message?: string }
 
@@ -19,52 +18,67 @@ function checkedLabel(date: Date) {
   return new Intl.DateTimeFormat("es-CL", { hour: "2-digit", minute: "2-digit", timeZone: "America/Santiago" }).format(date)
 }
 
-function remember(token: string) {
-  capturedSecret = token
-  try {
-    sessionStorage.setItem(storageKey, token)
-  } catch {
-    // La sesión sigue en memoria. El enlace guardado vuelve a abrir la consulta.
-  }
-}
 
-function remembered() {
-  if (capturedSecret) return capturedSecret
-  try {
-    return sessionStorage.getItem(storageKey) ?? ""
-  } catch {
-    return ""
-  }
-}
-
-function forget() {
-  capturedSecret = ""
-  try {
-    sessionStorage.removeItem(storageKey)
-  } catch {
-    // Si el navegador bloquea el almacenamiento, la memoria ya quedó vacía.
-  }
-}
-
-function credentialFromLocation() {
-  const hash = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : ""
-  const hadQuery = window.location.search.length > 0
-  if (hash || hadQuery) window.history.replaceState(null, "", window.location.pathname)
-  let credential = ""
-  if (hash) {
-    try {
-      credential = decodeURIComponent(hash)
-    } catch {
-      credential = hash
-    }
-  } else if (!hadQuery) {
-    credential = remembered()
-  }
-  return { credential, rejectedQuery: hadQuery && !hash }
-}
-
-function ReservationStatus() {
+function ReservationStatus({
+  apiPath = "/api/reservations/status",
+  storageKey = defaultStorageKey,
+  hideZone = false,
+  brandLabel = "PIÙ Pizza & Dolce",
+  statusWhatsappHref = defaultStatusWhatsappHref,
+}: {
+  apiPath?: string
+  storageKey?: string
+  hideZone?: boolean
+  brandLabel?: string
+  statusWhatsappHref?: string
+} = {}) {
   const secret = useRef("")
+  const captured = useRef("")
+
+  function remember(token: string) {
+    captured.current = token
+    try {
+      sessionStorage.setItem(storageKey, token)
+    } catch {
+      // La sesión sigue en memoria.
+    }
+  }
+
+  function remembered() {
+    if (captured.current) return captured.current
+    try {
+      return sessionStorage.getItem(storageKey) ?? ""
+    } catch {
+      return ""
+    }
+  }
+
+  function forget() {
+    captured.current = ""
+    try {
+      sessionStorage.removeItem(storageKey)
+    } catch {
+      // memoria vacía
+    }
+  }
+
+  function credentialFromLocation() {
+    const hash = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : ""
+    const hadQuery = window.location.search.length > 0
+    if (hash || hadQuery) window.history.replaceState(null, "", window.location.pathname)
+    let credential = ""
+    if (hash) {
+      try {
+        credential = decodeURIComponent(hash)
+      } catch {
+        credential = hash
+      }
+    } else if (!hadQuery) {
+      credential = remembered()
+    }
+    return { credential, rejectedQuery: hadQuery && !hash }
+  }
+
   const shown = useRef<PublicReservationStatus | null>(null)
   const [status, setStatus] = useState<PublicReservationStatus | null>(null)
   const [checkedAt, setCheckedAt] = useState("")
@@ -85,7 +99,7 @@ function ReservationStatus() {
     if (!refreshing) setError("")
     setRefreshError("")
     try {
-      const response = await fetch("/api/reservations/status", {
+      const response = await fetch(apiPath, {
         method: "POST",
         headers: { "content-type": "application/json" },
         cache: "no-store",
@@ -130,7 +144,7 @@ function ReservationStatus() {
       setPending(false)
       setChecking(false)
     }
-  }, [])
+  }, [apiPath, storageKey])
 
   useEffect(() => {
     const initial = credentialFromLocation()
@@ -175,7 +189,7 @@ function ReservationStatus() {
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-lg flex-col gap-5">
       <header className="flex flex-col gap-1">
-        <p className="font-label text-xs font-semibold tracking-[0.14em] text-terracotta uppercase">PIÙ Pizza & Dolce</p>
+        <p className="font-label text-xs font-semibold tracking-[0.14em] text-terracotta uppercase">{brandLabel}</p>
         <h1 className="font-heading text-4xl leading-none font-extrabold tracking-tight text-olive">Tu reserva</h1>
       </header>
       {unavailable ? (
@@ -219,6 +233,7 @@ function ReservationStatus() {
           checkedAt={checkedAt}
           refreshing={pending}
           refreshError={refreshError}
+          hideZone={hideZone}
           onRefresh={() => void consult(secret.current, true)}
         />
       ) : (

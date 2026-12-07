@@ -31,14 +31,14 @@ export default async function CasaReservasPage({ searchParams }: { searchParams:
   const [reservations, floor] = identity
     ? await Promise.all([loadCasaReservationsDesk(identity), loadCasaFloorDesk(identity).catch(() => null)])
     : [{ items: [], nextCursor: null }, null]
-
   return (
     <CasaReservasBoard
       today={santiagoParts(new Date()).iso}
       query={query}
       initialItems={reservations.items ?? []}
       initialNextCursor={reservations.nextCursor ?? null}
-      initialGraph={floor?.operations?.graph ?? null}
+      initialGraph={floor?.graph ?? null}
+      initialPartyCap={floor?.floor?.rules?.maxParty?.salon ?? null}
       initialReady={Boolean(identity)}
       showHistoricalBackup={Boolean(identity?.globalOwner)}
     />
