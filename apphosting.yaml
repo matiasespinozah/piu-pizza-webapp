@@ -37,7 +37,7 @@ env:
   - variable: PIU_CASA_RESERVATION_EMAIL_FROM
     value: "Casa Più <reservas@piupizzas.cl>"
   - variable: PIU_CASA_RESERVATION_EMAILS_SINCE
-    value: "2026-12-08T03:00:00.000Z"
+    value: "2026-12-07T22:50:00.000Z"
   - variable: PIU_CASA_RESERVATION_MAIL_SECRET
     secret: PIU_CASA_RESERVATION_MAIL_SECRET
     availability:

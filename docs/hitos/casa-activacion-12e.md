@@ -13,19 +13,13 @@ El código deja Casa abierta (`PIU_CASA_PUBLIC`), reservas y seguimiento activos
 | Correos | Flags y secretos referenciados | Fallan el deploy si los secretos no existen |
 | Excel Casa / históricos | Función lista, carpetas vacías | No genera esos archivos |
 
-## Secretos (crear antes de desplegar a main)
+## Secretos
 
-Consola Firebase → App Hosting → backend `piu-pizza-webapp` → Secretos, o CLI:
+`RESEND_API_KEY` ya existía (24 nov 2026) y no se rotó. Se crearon `PIU_CASA_RESERVATION_MAIL_SECRET` y `PIU_CASA_NOTICES_CRON_SECRET`, con `secretAccessor` para `firebase-app-hosting-compute@` y la cuenta compute por defecto, igual que Resend. Los valores no están en Git.
 
-```bash
-firebase apphosting:secrets:set RESEND_API_KEY --project piu-pizza-cl
-firebase apphosting:secrets:set PIU_CASA_RESERVATION_MAIL_SECRET --project piu-pizza-cl
-firebase apphosting:secrets:set PIU_CASA_NOTICES_CRON_SECRET --project piu-pizza-cl
-```
+Los cron `casa-reservation-mail` (cada 5 min) y `casa-reservation-reminders` (cada 10 min) están **PAUSADOS** en `us-central1`. No se habilitan hasta el deploy autorizado.
 
-- `RESEND_API_KEY`: clave del panel Resend (dominio `piupizzas.cl` verificado). No pegarla en Git.
-- Los dos secretos Casa: cadenas aleatorias de al menos 16 caracteres (generarlas localmente; no reutilizar las de Restaurant).
-- Corte de cola: `PIU_CASA_RESERVATION_EMAILS_SINCE=2026-12-08T03:00:00.000Z` (00:00 del 8 dic en Chile). Tareas anteriores quedan `skipped`.
+- Corte de cola: `PIU_CASA_RESERVATION_EMAILS_SINCE=2026-12-07T22:50:00.000Z`. Tareas anteriores quedan `skipped`.
 - Remitente: `Casa Più <reservas@piupizzas.cl>`.
 
 ### Crons (Cloud Scheduler, `us-central1`, Bearer del secreto)
@@ -41,7 +35,7 @@ Cabecera: `Authorization: Bearer <secreto>`. No disparar estos jobs contra clien
 
 La función `reservationBackup` ya distingue cuatro archivos. `PIU_Respaldo_Reservas.xlsx` sigue en la unidad `0AOGhjSyhqHexUk9PVA`.
 
-Faltan IDs reales de carpeta (no están en el repo a propósito):
+Las carpetas nuevas **no se crearon en esta pasada**: el token de `gcloud` y ADC no tienen alcance de Drive, y no se tocó la función en ejecución. Falta:
 
 1. En Drive, con la cuenta `piu-respaldo-reservas@piu-pizza-cl.iam.gserviceaccount.com` como editor:
    - carpeta del histórico Restaurant;
