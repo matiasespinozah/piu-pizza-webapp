@@ -3,7 +3,6 @@
 import * as React from "react"
 
 import { CasaVisitMeter } from "@/components/casa/casa-visit-meter"
-import { CartaSideGarlands } from "@/components/features/menu/carta-side-garlands"
 import { MenuExplorer } from "@/components/features/menu/menu-explorer"
 import { MenuHeader } from "@/components/features/menu/menu-header"
 import { Container } from "@/components/ui/layout"
@@ -33,7 +32,6 @@ function CasaCartaMainPanel({
 
   return (
     <div className="relative z-10 overflow-x-clip">
-      {seasonal ? <CartaSideGarlands /> : null}
       <main
         className={
           seasonal ? "pt-[calc(env(safe-area-inset-top)+7.35rem)]" : "pt-[calc(env(safe-area-inset-top)+4rem)]"

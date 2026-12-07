@@ -6,11 +6,14 @@ const operationalFile = {
   casa: "Reservas_Casa_PIU.xlsx",
 } as const
 
+const restaurantHistoricalFolderId = "1QxmigwU1laUwbBtuPBUqK8pxjTWf5RlC"
+const casaBackupFolderId = "1J-dpcUZXvxnNmYtmc5C76e-9nxrhBEMc"
+
 const backupFolders = {
   restaurantOperational: { id: sharedBackupDriveId, file: restaurantBackupFileName },
-  restaurantHistorical: { id: "", file: "Historico_Restaurant_PIU.xlsx" },
-  casaOperational: { id: "", file: "Reservas_Casa_PIU.xlsx" },
-  casaHistorical: { id: "", file: "Historico_Casa_PIU.xlsx" },
+  restaurantHistorical: { id: restaurantHistoricalFolderId, file: "Historico_Restaurant_PIU.xlsx" },
+  casaOperational: { id: casaBackupFolderId, file: "Reservas_Casa_PIU.xlsx" },
+  casaHistorical: { id: casaBackupFolderId, file: "Historico_Casa_PIU.xlsx" },
 } as const
 
 const historicalFile = {

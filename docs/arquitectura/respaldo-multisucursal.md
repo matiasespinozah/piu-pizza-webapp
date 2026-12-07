@@ -11,7 +11,7 @@ Corrida horaria (`reservationBackup`, Cloud Functions, `America/Santiago`). **No
 | `Reservas_Casa_PIU.xlsx` | Casa PIÙ | Operativo (+ Historial reciente en hoja extra). |
 | `Historico_Casa_PIU.xlsx` | Casa PIÙ | Histórico acumulativo. |
 
-Carpeta operativa Restaurant: `0AOGhjSyhqHexUk9PVA` (`backupFolders.restaurantOperational`). Carpetas de histórico y Casa en `backupFolders` con `id` vacío hasta configurarlas en Drive y en la función.
+Carpeta operativa Restaurant: `0AOGhjSyhqHexUk9PVA` (`backupFolders.restaurantOperational`). Histórico Restaurant: `1QxmigwU1laUwbBtuPBUqK8pxjTWf5RlC`. Casa (operativo e histórico): `1J-dpcUZXvxnNmYtmc5C76e-9nxrhBEMc`. La función en ejecución no los usa hasta el deploy autorizado.
 
 ## Reglas
 

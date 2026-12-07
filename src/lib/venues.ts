@@ -18,8 +18,8 @@ const experiences = [
     name: "Casa PIÙ",
     kicker: "Pizzas y Cafetería",
     summary: "Pizzas y cafetería en Santa Rosa, con un espacio propio.",
-    href: "/experiencias",
-    action: "Pronto más novedades",
+    href: "/casa",
+    action: "Entrar a Casa PIÙ",
     address: "Av. Sta. Rosa 63, Maipú",
   },
 ] as const

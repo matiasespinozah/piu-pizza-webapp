@@ -28,7 +28,7 @@ function CasaHeroPhoto() {
       <img
         {...mobile}
         alt={heroAlt}
-        className="absolute inset-0 size-full object-cover object-[center_46%] md:object-[center_bottom]"
+        className="absolute inset-0 size-full object-cover object-[center_40%] md:object-[center_52%]"
       />
     </picture>
   )
