@@ -71,7 +71,9 @@ Motor único: `parity-service` (capacidad general por personas, zona interna `sa
 
 ### 2.1 Variables App Hosting (requiere redeploy — solo con tu autorización)
 
-En `apphosting.yaml` (o consola Firebase → App Hosting → Variables), **sin** tocar Restaurant:
+`PIU_CASA_RESERVATIONS_WRITES` y `PIU_CASA_RESERVATION_STATUS` están en `apphosting.yaml` en la rama `develop` (pruebas privadas). **Producción** las aplica al mergear a `main` y redeployar App Hosting.
+
+En consola Firebase → App Hosting → Variables, **sin** tocar Restaurant:
 
 | Variable | Valor sugerido para pruebas privadas | Efecto |
 |----------|--------------------------------------|--------|
