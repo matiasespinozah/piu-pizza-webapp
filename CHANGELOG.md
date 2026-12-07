@@ -9,6 +9,10 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ## [Sin publicar]
 
+### Cambiado
+
+- `apphosting.yaml`: activa `PIU_CASA_RESERVATIONS_WRITES` y `PIU_CASA_RESERVATION_STATUS` para pruebas privadas de reservas Casa (sin `PIU_CASA_PUBLIC` ni correos Casa).
+
 ### Agregado
 
 - Guía `docs/hitos/casa-activacion-operativa-12d.md` para carta, reservas, correos, respaldos y variables de Casa en `piu-pizza-cl` sin afectar Restaurant.
