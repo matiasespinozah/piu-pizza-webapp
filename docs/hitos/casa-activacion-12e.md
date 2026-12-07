@@ -35,7 +35,13 @@ Cabecera: `Authorization: Bearer <secreto>`. No disparar estos jobs contra clien
 
 La función `reservationBackup` ya distingue cuatro archivos. `PIU_Respaldo_Reservas.xlsx` sigue en la unidad `0AOGhjSyhqHexUk9PVA`.
 
-Las carpetas nuevas **no se crearon en esta pasada**: el token de `gcloud` y ADC no tienen alcance de Drive, y no se tocó la función en ejecución. Falta:
+IDs en el código, sin cambiar la función en ejecución:
+
+- Histórico Restaurant: `1QxmigwU1laUwbBtuPBUqK8pxjTWf5RlC`
+- Casa (operativo e histórico en la misma carpeta): `1J-dpcUZXvxnNmYtmc5C76e-9nxrhBEMc`
+- Operativo Restaurant: `0AOGhjSyhqHexUk9PVA` (sin cambios)
+
+El token de `gcloud` no tiene alcance de Drive y la cuenta activa no puede suplantar a `piu-respaldo-reservas@`, así que el nombre de cada carpeta y su ACL no se pudieron leer desde aquí. Falta, en el deploy autorizado de la función:
 
 1. En Drive, con la cuenta `piu-respaldo-reservas@piu-pizza-cl.iam.gserviceaccount.com` como editor:
    - carpeta del histórico Restaurant;

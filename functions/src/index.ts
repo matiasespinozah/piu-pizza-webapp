@@ -34,8 +34,12 @@ const reservationEmailFrom = defineString("PIU_RESERVATION_EMAIL_FROM", {
 })
 const reservationEmailsSince = defineString("PIU_RESERVATION_EMAILS_SINCE", { default: "" })
 const publicSiteUrl = defineString("PIU_PUBLIC_SITE_URL", { default: "https://piupizzas.cl" })
-const restaurantHistoricalFolderId = defineString("PIU_BACKUP_RESTAURANT_HISTORICAL_FOLDER_ID", { default: "" })
-const casaBackupFolderId = defineString("PIU_BACKUP_CASA_FOLDER_ID", { default: "" })
+const restaurantHistoricalFolderId = defineString("PIU_BACKUP_RESTAURANT_HISTORICAL_FOLDER_ID", {
+  default: "1QxmigwU1laUwbBtuPBUqK8pxjTWf5RlC",
+})
+const casaBackupFolderId = defineString("PIU_BACKUP_CASA_FOLDER_ID", {
+  default: "1J-dpcUZXvxnNmYtmc5C76e-9nxrhBEMc",
+})
 
 const restaurantHistoryLock = { busy: false }
 const casaBackupLock = { busy: false }
