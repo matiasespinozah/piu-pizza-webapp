@@ -19,6 +19,7 @@ type CasaReservationFiltersProps = {
   month?: string
   active: boolean
   zones: ZoneOption[]
+  hideZones?: boolean
 }
 
 const fieldClass =
@@ -26,7 +27,7 @@ const fieldClass =
 
 const knownStatus: ReservationStatus[] = ["pending", "confirmed", "reschedule_requested", "rejected", "cancelled", "arrived", "completed"]
 
-function CasaReservationFilters({ q, date, status, zone, view, month, active, zones }: CasaReservationFiltersProps) {
+function CasaReservationFilters({ q, date, status, zone, view, month, active, zones, hideZones = false }: CasaReservationFiltersProps) {
   const [open, setOpen] = useState(false)
 
   return (
@@ -73,17 +74,19 @@ function CasaReservationFilters({ q, date, status, zone, view, month, active, zo
                 ))}
               </select>
             </label>
-            <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold text-olive lg:w-36">
-              Zona
-              <select name="zone" defaultValue={zone ?? ""} className={fieldClass}>
-                <option value="">Todas</option>
-                {zones.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {hideZones ? null : (
+              <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold text-olive lg:w-36">
+                Zona
+                <select name="zone" defaultValue={zone ?? ""} className={fieldClass}>
+                  <option value="">Todas</option>
+                  {zones.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             {view ? <input type="hidden" name="view" value={view} /> : null}
             {month ? <input type="hidden" name="month" value={month} /> : null}
             <Button type="submit" className="h-11">

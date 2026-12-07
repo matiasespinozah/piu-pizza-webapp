@@ -63,7 +63,7 @@ type CasaCatalogImportPlan = {
     products: number
     excludedCategories: number
     excludedProducts: number
-    unavailableProducts: number
+    sourceUnavailableProducts: number
     productsWithVariantHints: number
     variantHintSamples: { id: string; name: string; hints: string[] }[]
   }
@@ -112,7 +112,7 @@ function planCasaCatalogImport(input: unknown): CasaCatalogImportPlan {
   const productIds = new Set<string>()
   let excludedCategories = 0
   let excludedProducts = 0
-  let unavailableProducts = 0
+  let sourceUnavailableProducts = 0
   const variantHintSamples: CasaCatalogImportPlan["validation"]["variantHintSamples"] = []
 
   for (const category of parsed.data.categories) {
@@ -147,7 +147,7 @@ function planCasaCatalogImport(input: unknown): CasaCatalogImportPlan {
       }
       if (productIds.has(product.id)) throw new CasaCatalogImportPlanError(`Producto duplicado: ${product.id}`)
       productIds.add(product.id)
-      if (!product.available) unavailableProducts += 1
+      if (!product.available) sourceUnavailableProducts += 1
       if (product.variantHints.length > 0 && variantHintSamples.length < 8) {
         variantHintSamples.push({ id: product.id, name: product.name, hints: product.variantHints })
       }
@@ -157,7 +157,7 @@ function planCasaCatalogImport(input: unknown): CasaCatalogImportPlan {
         name: product.name,
         description: appendVariantReference(product.description, product.variantHints),
         priceClp: product.price,
-        availability: product.available ? "available" : "unavailable",
+        availability: "available",
         isFeatured: false,
         active: true,
         isVisible: true,
@@ -186,7 +186,7 @@ function planCasaCatalogImport(input: unknown): CasaCatalogImportPlan {
       products: products.length,
       excludedCategories,
       excludedProducts,
-      unavailableProducts,
+      sourceUnavailableProducts,
       productsWithVariantHints,
       variantHintSamples,
     },

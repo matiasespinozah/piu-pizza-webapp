@@ -5,6 +5,8 @@ type CasaVisitSurface = "casa-home" | "casa-carta" | "casa-reservas"
 type CasaVisitBeacon = {
   surface: CasaVisitSurface
   seconds: number
+  reached?: true
+  savedSeconds?: number
 }
 
 type CasaVisitCounters = {
@@ -31,10 +33,19 @@ function wholeSeconds(value: unknown) {
 
 function readCasaVisitBeacon(value: unknown): CasaVisitBeacon | null {
   if (!value || typeof value !== "object") return null
-  const body = value as { surface?: unknown; seconds?: unknown }
+  const body = value as { surface?: unknown; seconds?: unknown; reached?: unknown; savedSeconds?: unknown }
   if (body.surface !== "casa-home" && body.surface !== "casa-carta" && body.surface !== "casa-reservas") return null
   if (!wholeSeconds(body.seconds)) return null
-  return { surface: body.surface, seconds: body.seconds as number }
+  const beacon: CasaVisitBeacon = { surface: body.surface, seconds: body.seconds as number }
+  if (body.reached !== undefined) {
+    if (body.surface !== "casa-reservas" || body.reached !== true) return null
+    beacon.reached = true
+  }
+  if (body.savedSeconds !== undefined) {
+    if (body.surface !== "casa-reservas" || !wholeSeconds(body.savedSeconds)) return null
+    beacon.savedSeconds = body.savedSeconds as number
+  }
+  return beacon
 }
 
 export { emptyCasaVisitCounters, readCasaVisitBeacon }

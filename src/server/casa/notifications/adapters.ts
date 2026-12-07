@@ -2,7 +2,7 @@ import "server-only"
 
 import { simulatedCasaTransport, type CasaTransport } from "@/server/casa/notifications/transport"
 
-type CasaNotificationChannel = "email" | "whatsapp"
+type CasaNotificationChannel = "email"
 
 type CasaNotificationAdapter = {
   id: string
@@ -13,12 +13,11 @@ type CasaNotificationAdapter = {
 }
 
 const casaNotificationAdapters: readonly CasaNotificationAdapter[] = [
-  { id: "smtp", channel: "email", live: false, describe: "Correo transaccional (pendiente de credenciales)." },
-  { id: "whatsapp-cloud", channel: "whatsapp", live: false, describe: "WhatsApp Business Cloud (pendiente de activación)." },
+  { id: "resend", channel: "email", live: false, describe: "Correo transaccional Casa PIÙ vía Resend (interruptor PIU_CASA_RESERVATION_EMAILS)." },
 ]
 
-function resolveCasaTransport(channel: CasaNotificationChannel): CasaTransport {
-  void channel
+/** Solo pruebas locales: el envío real pasa por `src/server/casa/notifications/mail.ts`. */
+function resolveCasaTransport(): CasaTransport {
   return simulatedCasaTransport()
 }
 

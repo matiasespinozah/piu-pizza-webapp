@@ -13,30 +13,28 @@ import { formatVisitDate } from "@/lib/reservations/schedule"
 import { statusLabel } from "@/lib/reservations/views"
 import { casaReservationStatus } from "@/lib/casa/admin/reservation-list"
 
-import type { CasaGraph, CasaReservationItem } from "@/components/features/casa/admin/casa-desk-client"
+import type { CasaReservationItem } from "@/components/features/casa/admin/casa-desk-client"
 
 function CasaReservationDetail({
   item,
   backHref,
   pending,
-  zones,
-  tables,
   act,
 }: {
   item: CasaReservationItem
   backHref: string
   pending: boolean
-  zones: CasaGraph["zones"]
-  tables: CasaGraph["tables"]
   act: (payload: Record<string, unknown>) => Promise<void>
 }) {
   const status = casaReservationStatus(item.status)
-  const [notes, setNotes] = useState(item.notes)
+  const revision = item.revision ?? 1
+  const [internalNotes, setInternalNotes] = useState(item.internalNotes ?? "")
   const [date, setDate] = useState(item.proposedDate || item.date)
   const [time, setTime] = useState(item.proposedTime || item.time)
-  const [zoneId, setZoneId] = useState(item.zoneId || zones[0]?.id || "")
-  const [tableId, setTableId] = useState(item.tableIds[0] ?? "")
-  const tableLabel = tables.find((table) => table.id === tableId)?.data.label
+  const [tableLabel, setTableLabel] = useState(item.tableLabel ?? "")
+  function withRevision(payload: Record<string, unknown>) {
+    return { ...payload, revision }
+  }
 
   return (
     <article id="detalle" className="admin-card scroll-mt-4 overflow-hidden">
@@ -58,8 +56,7 @@ function CasaReservationDetail({
         <dl className="grid grid-cols-2 gap-2">
           <DetailFact label="Fecha" value={formatVisitDate(item.date)} wide />
           <DetailFact label="Hora" value={item.time} />
-          <DetailFact label="Personas" value={String(item.partySize)} />
-          <DetailFact label="Zona" value={item.zoneName || "Sin zona"} wide />
+          <DetailFact label="Personas" value={String(item.partySize)} wide />
         </dl>
       </DetailSection>
 
@@ -75,7 +72,6 @@ function CasaReservationDetail({
             </Button>
           ) : null}
         </div>
-        <p className="text-xs text-olive-muted">Abre el teléfono. No avisa al cliente.</p>
       </DetailSection>
 
       <DetailSection icon={MessageSquareText} title="Observaciones">
@@ -87,92 +83,60 @@ function CasaReservationDetail({
         {item.proposedDate ? <p className="text-sm text-olive">Propuesta: {item.proposedDate} {item.proposedTime}</p> : null}
       </DetailSection>
 
-      <DetailSection icon={Table2} title="Mesa">
-        <p className="text-sm font-semibold text-olive">{tableLabel || "Sin mesa asignada"}</p>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <select aria-label="Mesa" value={tableId} onChange={(event) => setTableId(event.target.value)} className="admin-control">
-            <option value="">Sin mesa</option>
-            {tables.map((table) => (
-              <option key={table.id} value={table.id}>
-                {table.data.label}
-              </option>
-            ))}
-          </select>
-          <Button type="button" variant="secondary" className="h-11" disabled={pending || !tableId} onClick={() => void act({ action: "assign", id: item.id, tableIds: [tableId] })}>
-            Asignar mesa
-          </Button>
-        </div>
+      <DetailSection icon={Table2} title="Etiqueta opcional">
+        <Input aria-label="Etiqueta opcional" value={tableLabel} onChange={(event) => setTableLabel(event.target.value)} className="admin-control" placeholder="Ej. terraza 3" maxLength={40} />
+        <Button
+          type="button"
+          variant="secondary"
+          className="mt-2 h-11"
+          disabled={pending || !tableLabel.trim()}
+          onClick={() => void act(withRevision({ action: "assign", id: item.id, tableLabel: tableLabel.trim() }))}
+        >
+          Guardar etiqueta
+        </Button>
       </DetailSection>
 
       <DetailSection icon={MessageSquareText} title="Nota interna">
-        <Input aria-label="Nota" value={notes} onChange={(event) => setNotes(event.target.value)} className="admin-control" />
-        <Button type="button" variant="secondary" className="h-11" disabled={pending} onClick={() => void act({ action: "note", id: item.id, notes })}>
+        <Input aria-label="Nota interna" value={internalNotes} onChange={(event) => setInternalNotes(event.target.value)} className="admin-control" />
+        <Button type="button" variant="secondary" className="mt-2 h-11" disabled={pending} onClick={() => void act(withRevision({ action: "note", id: item.id, notes: internalNotes }))}>
           Guardar nota
         </Button>
       </DetailSection>
 
       <DetailSection icon={Zap} title="Acciones">
         <div className="flex flex-wrap gap-2">
-          <Button type="button" className="h-11" disabled={pending} onClick={() => void act({ action: "confirm", id: item.id })}>
+          <Button type="button" className="h-11" disabled={pending} onClick={() => void act(withRevision({ action: "confirm", id: item.id }))}>
             Confirmar
           </Button>
-          <Button type="button" variant="secondary" className="h-11" disabled={pending} onClick={() => void act({ action: "reject", id: item.id })}>
+          <Button type="button" variant="secondary" className="h-11" disabled={pending} onClick={() => void act(withRevision({ action: "reject", id: item.id }))}>
             Rechazar
           </Button>
-          <Button type="button" variant="secondary" className="h-11" disabled={pending} onClick={() => void act({ action: "cancel", id: item.id })}>
+          <Button type="button" variant="secondary" className="h-11" disabled={pending} onClick={() => void act(withRevision({ action: "cancel", id: item.id }))}>
             Cancelar
           </Button>
-          <Button type="button" variant="secondary" className="h-11" disabled={pending} onClick={() => void act({ action: "arrive", id: item.id })}>
+          <Button type="button" variant="secondary" className="h-11" disabled={pending} onClick={() => void act(withRevision({ action: "arrive", id: item.id }))}>
             Llegó
           </Button>
-          <Button type="button" variant="secondary" className="h-11" disabled={pending} onClick={() => void act({ action: "complete", id: item.id })}>
+          <Button type="button" variant="secondary" className="h-11" disabled={pending} onClick={() => void act(withRevision({ action: "complete", id: item.id }))}>
             Finalizar
           </Button>
         </div>
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <Input aria-label="Nueva fecha" type="date" value={date} onChange={(event) => setDate(event.target.value)} className="admin-control" />
-          <Input aria-label="Nueva hora" value={time} onChange={(event) => setTime(event.target.value)} className="admin-control" />
-          <select aria-label="Zona del cambio" value={zoneId} onChange={(event) => setZoneId(event.target.value)} className="admin-control">
-            {zones.map((zone) => (
-              <option key={zone.id} value={zone.id}>
-                {zone.data.name}
-              </option>
-            ))}
-          </select>
+          <Input aria-label="Nueva hora" type="time" value={time} onChange={(event) => setTime(event.target.value)} className="admin-control" />
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="secondary" className="h-11" disabled={pending} onClick={() => void act({ action: "propose", id: item.id, proposedDate: date, proposedTime: time, proposedZoneId: zoneId })}>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button type="button" variant="secondary" className="h-11" disabled={pending} onClick={() => void act(withRevision({ action: "propose", id: item.id, proposedDate: date, proposedTime: time }))}>
             Proponer horario
           </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            className="h-11"
-            disabled={pending}
-            onClick={() =>
-              void act({
-                action: "reschedule",
-                id: item.id,
-                request: {
-                  date,
-                  time,
-                  partySize: item.partySize,
-                  zoneId,
-                  customerName: item.name,
-                  customerPhone: item.phone,
-                  customerEmail: "",
-                  notes: item.notes,
-                },
-              })
-            }
-          >
+          <Button type="button" variant="secondary" className="h-11" disabled={pending} onClick={() => void act(withRevision({ action: "reschedule", id: item.id, proposedDate: date, proposedTime: time }))}>
             Reagendar
           </Button>
         </div>
       </DetailSection>
 
       <DetailSection icon={History} title="Historial">
-        <ReservationHistory events={[]} actionLabel={{}} />
+        <ReservationHistory events={casaEventsToHistory(item.events ?? [])} actionLabel={casaActionLabel} />
       </DetailSection>
     </article>
   )

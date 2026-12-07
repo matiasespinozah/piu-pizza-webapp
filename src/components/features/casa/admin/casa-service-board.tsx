@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCheck, CircleCheck, UtensilsCrossed } from "lucide-reac
 
 import { ReservationStatusBadge } from "@/components/features/reservations/reservation-status-badge"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { loadCasaDesk, sendCasaDesk, type CasaGraph, type CasaReservationItem } from "@/components/features/casa/admin/casa-desk-client"
 
@@ -36,16 +37,20 @@ type CasaServiceBoard = {
   finished: CasaServiceItem[]
 }
 
-function toServiceItem(item: CasaReservationItem, tables: CasaGraph["tables"]): CasaServiceItem | null {
+function toServiceItem(item: CasaReservationItem, tables: CasaGraph["tables"], parityReservations: boolean): CasaServiceItem | null {
   if (item.status !== "confirmed" && item.status !== "arrived" && item.status !== "completed") return null
-  const tableLabel = item.tableIds[0] ? (tables.find((table) => table.id === item.tableIds[0])?.data.label ?? null) : null
+  const tableLabel = parityReservations
+    ? item.tableLabel?.trim() || null
+    : item.tableIds[0]
+      ? (tables.find((table) => table.id === item.tableIds[0])?.data.label ?? null)
+      : null
   return {
     id: item.id,
     referenceCode: item.publicCode,
     status: item.status,
     preferredTime: item.time,
     partySize: item.partySize,
-    zoneName: item.zoneName || "Sin zona",
+    zoneName: parityReservations ? "" : item.zoneName || "Sin zona",
     customerName: item.name,
     notes: item.notes,
     tableLabel,
@@ -53,10 +58,10 @@ function toServiceItem(item: CasaReservationItem, tables: CasaGraph["tables"]): 
   }
 }
 
-function buildBoard(items: CasaReservationItem[], today: string, tables: CasaGraph["tables"]): CasaServiceBoard {
+function buildBoard(items: CasaReservationItem[], today: string, tables: CasaGraph["tables"], parityReservations: boolean): CasaServiceBoard {
   const todayItems = items
     .filter((item) => item.date === today)
-    .map((item) => toServiceItem(item, tables))
+    .map((item) => toServiceItem(item, tables, parityReservations))
     .filter((item): item is CasaServiceItem => item !== null)
   return {
     ready: true,
@@ -66,7 +71,7 @@ function buildBoard(items: CasaReservationItem[], today: string, tables: CasaGra
   }
 }
 
-function CasaServiceBoard({ today, selectedId }: { today: string; selectedId?: string }) {
+function CasaServiceBoard({ today, selectedId, parityReservations = false }: { today: string; selectedId?: string; parityReservations?: boolean }) {
   const [board, setBoard] = useState<CasaServiceBoard | null>(null)
   const [graph, setGraph] = useState<CasaGraph | null>(null)
   const [selected, setSelected] = useState<string | null>(selectedId ?? null)
@@ -80,7 +85,7 @@ function CasaServiceBoard({ today, selectedId }: { today: string; selectedId?: s
     if (document.hidden) return
     try {
       const [service, floor] = await Promise.all([loadCasaDesk("service"), loadCasaDesk("floor").catch(() => null)])
-      setBoard(buildBoard(service.items ?? [], today, floor?.operations?.graph?.tables ?? []))
+      setBoard(buildBoard(service.items ?? [], today, floor?.operations?.graph?.tables ?? [], parityReservations))
       setGraph(floor?.operations?.graph ?? null)
       setOffline(false)
     } catch {
@@ -94,7 +99,7 @@ function CasaServiceBoard({ today, selectedId }: { today: string; selectedId?: s
     Promise.all([loadCasaDesk("service"), loadCasaDesk("floor").catch(() => null)])
       .then(([service, floor]) => {
         if (stopped) return
-        setBoard(buildBoard(service.items ?? [], today, floor?.operations?.graph?.tables ?? []))
+        setBoard(buildBoard(service.items ?? [], today, floor?.operations?.graph?.tables ?? [], parityReservations))
         setGraph(floor?.operations?.graph ?? null)
         setOffline(false)
       })
@@ -112,7 +117,7 @@ function CasaServiceBoard({ today, selectedId }: { today: string; selectedId?: s
       window.clearInterval(timer)
       document.removeEventListener("visibilitychange", tick)
     }
-  }, [today])
+  }, [parityReservations, today])
 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-4">
@@ -128,6 +133,7 @@ function CasaServiceBoard({ today, selectedId }: { today: string; selectedId?: s
         <CasaServiceDetail
           item={current}
           tables={graph?.tables ?? []}
+          parityReservations={parityReservations}
           onBack={() => {
             setSelected(null)
             setMessage("")
@@ -135,31 +141,39 @@ function CasaServiceBoard({ today, selectedId }: { today: string; selectedId?: s
           onMessage={setMessage}
           onDone={() => {
             void Promise.all([loadCasaDesk("service"), loadCasaDesk("floor").catch(() => null)]).then(([service, floor]) => {
-              setBoard(buildBoard(service.items ?? [], today, floor?.operations?.graph?.tables ?? []))
+              setBoard(buildBoard(service.items ?? [], today, floor?.operations?.graph?.tables ?? [], parityReservations))
               setGraph(floor?.operations?.graph ?? null)
             })
           }}
         />
       ) : board ? (
-        <CasaServiceLists board={board} onOpen={setSelected} />
+        <CasaServiceLists board={board} parityReservations={parityReservations} onOpen={setSelected} />
       ) : null}
     </div>
   )
 }
 
-function CasaServiceLists({ board, onOpen }: { board: CasaServiceBoard; onOpen: (id: string) => void }) {
+function CasaServiceLists({
+  board,
+  parityReservations,
+  onOpen,
+}: {
+  board: CasaServiceBoard
+  parityReservations: boolean
+  onOpen: (id: string) => void
+}) {
   const quiet = board.arriving.length === 0 && board.serving.length === 0
   return (
     <div className="flex flex-col gap-5">
-      <CasaServiceGroup title="Por llegar" items={board.arriving} empty={quiet ? "No hay reservas confirmadas por atender." : "Nadie por llegar."} onOpen={onOpen} />
-      <CasaServiceGroup title="En atención" items={board.serving} empty="Nadie en atención." onOpen={onOpen} />
+      <CasaServiceGroup title="Por llegar" items={board.arriving} parityReservations={parityReservations} empty={quiet ? "No hay reservas confirmadas por atender." : "Nadie por llegar."} onOpen={onOpen} />
+      <CasaServiceGroup title="En atención" items={board.serving} parityReservations={parityReservations} empty="Nadie en atención." onOpen={onOpen} />
       <details className="admin-card px-3.5 py-3">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-heading text-base font-extrabold text-olive">
           Finalizadas
           <span className="text-sm font-semibold text-olive-muted">{board.finished.length}</span>
         </summary>
         <div className="mt-2">
-          <CasaServiceGroup title="" items={board.finished} empty="Todavía no hay atenciones finalizadas." onOpen={onOpen} />
+          <CasaServiceGroup title="" items={board.finished} parityReservations={parityReservations} empty="Todavía no hay atenciones finalizadas." onOpen={onOpen} />
         </div>
       </details>
     </div>
@@ -171,11 +185,13 @@ function CasaServiceGroup({
   items,
   empty,
   onOpen,
+  parityReservations,
 }: {
   title: string
   items: CasaServiceItem[]
   empty: string
   onOpen: (id: string) => void
+  parityReservations: boolean
 }) {
   return (
     <section className="flex flex-col gap-2">
@@ -191,8 +207,9 @@ function CasaServiceGroup({
               </span>
               <span className="truncate text-base font-semibold text-olive">{item.customerName}</span>
               <span className="text-sm text-olive-muted">
-                {item.partySize} pers. · {item.zoneName}
-                {item.tableLabel ? ` · ${item.tableLabel}` : " · Sin mesa"}
+                {item.partySize} pers.
+                {item.tableLabel ? ` · ${item.tableLabel}` : parityReservations ? null : " · Sin mesa"}
+                {!parityReservations ? ` · ${item.zoneName}` : null}
               </span>
             </button>
           </li>
@@ -205,12 +222,14 @@ function CasaServiceGroup({
 function CasaServiceDetail({
   item,
   tables,
+  parityReservations,
   onBack,
   onDone,
   onMessage,
 }: {
   item: CasaServiceItem
   tables: CasaGraph["tables"]
+  parityReservations: boolean
   onBack: () => void
   onDone: () => void
   onMessage: (text: string) => void
@@ -219,21 +238,27 @@ function CasaServiceDetail({
   const [assignOpen, setAssignOpen] = useState(false)
   const [finishOpen, setFinishOpen] = useState(false)
   const [choice, setChoice] = useState("")
+  const [labelDraft, setLabelDraft] = useState(item.tableLabel ?? "")
   const [localMessage, setLocalMessage] = useState("")
 
   const choices = tables.filter((table) => table.data.active)
 
-  async function run(action: "arrive" | "assign" | "complete", tableId?: string) {
+  async function run(action: "arrive" | "assign" | "complete", tableId?: string, tableLabel?: string) {
     if (pending) return
     setPending(true)
     setLocalMessage("")
     try {
       if (action === "arrive") await sendCasaDesk({ action: "arrive", id: item.id })
       if (action === "complete") await sendCasaDesk({ action: "complete", id: item.id })
-      if (action === "assign" && tableId) await sendCasaDesk({ action: "assign", id: item.id, tableIds: [tableId] })
+      if (action === "assign") {
+        if (parityReservations && tableLabel?.trim()) await sendCasaDesk({ action: "assign", id: item.id, tableLabel: tableLabel.trim() })
+        else if (tableId) await sendCasaDesk({ action: "assign", id: item.id, tableIds: [tableId] })
+      }
       setAssignOpen(false)
       setFinishOpen(false)
-      onMessage(action === "arrive" ? "Quedó marcada la llegada." : action === "complete" ? "La atención quedó finalizada." : "La mesa quedó asignada.")
+      onMessage(
+        action === "arrive" ? "Quedó marcada la llegada." : action === "complete" ? "La atención quedó finalizada." : "La etiqueta quedó guardada.",
+      )
       onDone()
       if (action === "complete") onBack()
     } catch (caught) {
@@ -262,14 +287,18 @@ function CasaServiceDetail({
           <dt className="text-olive-muted">Personas</dt>
           <dd className="font-semibold text-olive">{item.partySize}</dd>
         </div>
-        <div>
-          <dt className="text-olive-muted">Zona</dt>
-          <dd className="font-semibold text-olive">{item.zoneName}</dd>
-        </div>
-        <div className="col-span-2">
-          <dt className="text-olive-muted">Mesa</dt>
-          <dd className="font-semibold text-olive">{item.tableLabel ?? "Sin mesa"}</dd>
-        </div>
+        {!parityReservations ? (
+          <div>
+            <dt className="text-olive-muted">Zona</dt>
+            <dd className="font-semibold text-olive">{item.zoneName}</dd>
+          </div>
+        ) : null}
+        {item.tableLabel ? (
+          <div className={parityReservations ? "col-span-2" : "col-span-2"}>
+            <dt className="text-olive-muted">{parityReservations ? "Etiqueta" : "Mesa"}</dt>
+            <dd className="font-semibold text-olive">{item.tableLabel}</dd>
+          </div>
+        ) : null}
       </dl>
       {item.notes ? (
         <section>
@@ -288,7 +317,7 @@ function CasaServiceDetail({
         {item.status === "confirmed" || item.status === "arrived" ? (
           <Button type="button" variant="secondary" className="h-12" disabled={pending} onClick={() => setAssignOpen(true)}>
             <UtensilsCrossed aria-hidden className="size-4" />
-            Asignar mesa
+            {parityReservations ? "Etiqueta opcional" : "Asignar mesa"}
           </Button>
         ) : null}
         {item.status === "arrived" ? (
@@ -301,29 +330,40 @@ function CasaServiceDetail({
 
       <Dialog open={assignOpen} onOpenChange={setAssignOpen}>
         <DialogContent className="max-h-[85svh] overflow-y-auto">
-          <DialogTitle>Asignar mesa</DialogTitle>
+          <DialogTitle>{parityReservations ? "Etiqueta opcional" : "Asignar mesa"}</DialogTitle>
           <DialogDescription>
-            {item.zoneName} · {item.partySize} personas
+            {parityReservations ? `${item.partySize} personas` : `${item.zoneName} · ${item.partySize} personas`}
           </DialogDescription>
-          {choices.length === 0 ? <p className="text-sm text-olive-strong">Todavía no hay mesas configuradas. Puedes marcar la llegada igual.</p> : null}
-          <ul className="flex flex-col gap-2">
-            {choices.map((table) => (
-              <li key={table.id}>
-                <button
-                  type="button"
-                  aria-pressed={choice === table.id}
-                  onClick={() => setChoice(table.id)}
-                  className="flex min-h-11 w-full items-center justify-between rounded-2xl border border-olive-line px-3 text-left text-sm font-semibold text-olive"
-                >
-                  {table.data.label}
-                  <span className="font-medium text-olive-muted">{table.data.seatsMax} pers.</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <Button type="button" className="h-12" disabled={pending || !choice} onClick={() => void run("assign", choice)}>
-            Confirmar asignación
-          </Button>
+          {parityReservations ? (
+            <>
+              <Input aria-label="Etiqueta opcional" value={labelDraft} onChange={(event) => setLabelDraft(event.target.value)} className="admin-control" placeholder="Ej. terraza 3" maxLength={40} />
+              <Button type="button" className="h-12" disabled={pending || !labelDraft.trim()} onClick={() => void run("assign", undefined, labelDraft)}>
+                Guardar etiqueta
+              </Button>
+            </>
+          ) : (
+            <>
+              {choices.length === 0 ? <p className="text-sm text-olive-strong">Todavía no hay mesas configuradas. Puedes marcar la llegada igual.</p> : null}
+              <ul className="flex flex-col gap-2">
+                {choices.map((table) => (
+                  <li key={table.id}>
+                    <button
+                      type="button"
+                      aria-pressed={choice === table.id}
+                      onClick={() => setChoice(table.id)}
+                      className="flex min-h-11 w-full items-center justify-between rounded-2xl border border-olive-line px-3 text-left text-sm font-semibold text-olive"
+                    >
+                      {table.data.label}
+                      <span className="font-medium text-olive-muted">{table.data.seatsMax} pers.</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <Button type="button" className="h-12" disabled={pending || !choice} onClick={() => void run("assign", choice)}>
+                Confirmar asignación
+              </Button>
+            </>
+          )}
         </DialogContent>
       </Dialog>
 
@@ -332,7 +372,8 @@ function CasaServiceDetail({
           <DialogTitle>¿Finalizar atención?</DialogTitle>
           <DialogDescription>
             Vas a finalizar la atención de {item.customerName}
-            {item.tableLabel ? `, mesa ${item.tableLabel}` : ""}. La mesa deja de estar apartada para esta reserva.
+            {item.tableLabel ? (parityReservations ? `, ${item.tableLabel}` : `, mesa ${item.tableLabel}`) : ""}.
+            {parityReservations ? " El cupo queda liberado para otra reserva." : " La mesa deja de estar apartada para esta reserva."}
           </DialogDescription>
           <div className="flex flex-col gap-2">
             <Button type="button" variant="secondary" className="h-12" onClick={() => setFinishOpen(false)}>

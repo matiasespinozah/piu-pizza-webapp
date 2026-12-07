@@ -11,12 +11,8 @@ type Metrics = {
   cancellations: number
   served: number
   simultaneousOccupancy: number | null
-  rotation: number | null
-}
-
-function amount(value: number | null) {
-  if (value === null) return "—"
-  return new Intl.NumberFormat("es-CL", { maximumFractionDigits: 1 }).format(value)
+  capacity?: number
+  peakCovers?: number
 }
 
 function Figure({ label, value }: { label: string; value: string }) {
@@ -61,7 +57,7 @@ function CasaMetricsBoard() {
         <Figure label="Cancelaciones" value={String(metrics?.cancellations ?? 0)} />
         <Figure label="Personas atendidas" value={String(metrics?.served ?? 0)} />
         <Figure label="Ocupación simultánea" value={metrics?.simultaneousOccupancy === null || metrics?.simultaneousOccupancy === undefined ? "—" : `${metrics.simultaneousOccupancy} %`} />
-        <Figure label="Rotación de mesas" value={amount(metrics?.rotation ?? null)} />
+        <Figure label="Capacidad general" value={String(metrics?.capacity ?? "—")} />
       </dl>
     </section>
   )

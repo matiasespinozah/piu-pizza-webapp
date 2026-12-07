@@ -23,14 +23,14 @@ type GoogleDriveApi = {
   }
 }
 
-function sharedDriveList(name: string, pageToken?: string) {
+function sharedDriveList(name: string, parentFolderId: string, pageToken?: string) {
   return {
     corpora: "drive",
     driveId: backupDriveId,
     includeItemsFromAllDrives: true,
     supportsAllDrives: true,
     spaces: "drive",
-    q: driveNameQuery(name, backupDriveId),
+    q: driveNameQuery(name, parentFolderId),
     fields: "nextPageToken,files(id,name,createdTime)",
     pageSize: 20,
     pageToken,
@@ -41,13 +41,14 @@ function mediaBody(bytes: Buffer) {
   return { mimeType: spreadsheetMime, body: Readable.from(bytes) }
 }
 
-function backupDriveClient(drive: GoogleDriveApi): BackupDrive {
+function backupDriveClient(drive: GoogleDriveApi, parentFolderId = backupDriveId): BackupDrive {
+  const parent = parentFolderId.trim() || backupDriveId
   return {
     async list(name) {
       const files: DriveFile[] = []
       let pageToken: string | undefined
       do {
-        const response = await drive.files.list(sharedDriveList(name, pageToken))
+        const response = await drive.files.list(sharedDriveList(name, parent, pageToken))
         for (const file of response.data.files ?? []) {
           if (file.id) files.push(file)
         }
@@ -59,7 +60,7 @@ function backupDriveClient(drive: GoogleDriveApi): BackupDrive {
       const response = await drive.files.create({
         supportsAllDrives: true,
         fields: "id,name,createdTime",
-        requestBody: { name, parents: [backupDriveId], mimeType: spreadsheetMime },
+        requestBody: { name, parents: [parent], mimeType: spreadsheetMime },
         media: mediaBody(bytes),
       })
       return response.data

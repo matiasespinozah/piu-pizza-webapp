@@ -1,8 +1,10 @@
 import { Fraunces } from "next/font/google"
-import Image from "next/image"
+import Image, { getImageProps } from "next/image"
 import Link from "next/link"
 import { CalendarIcon, ChevronDownIcon, UtensilsCrossedIcon } from "lucide-react"
 
+import casaDesktop from "@/assets/home/casa-piu-desktop.webp"
+import casaMobile from "@/assets/home/casa-piu-mobile.webp"
 import casaPhoto from "@/assets/home/casa-piu.webp"
 import { CasaFooter } from "@/components/casa/casa-footer"
 import { CasaHeader } from "@/components/casa/casa-header"
@@ -22,6 +24,25 @@ const editorial = Fraunces({
 
 const casa = visitVenues.find((venue) => venue.id === "casa")
 
+const heroAlt = "Casa PIÙ: mesas, luces y el salón para compartir."
+
+function CasaHeroPhoto() {
+  const common = { alt: heroAlt, sizes: "100vw" }
+  const { props: desktop } = getImageProps({ ...common, src: casaDesktop })
+  const { props: mobile } = getImageProps({ ...common, src: casaMobile, priority: true })
+
+  return (
+    <picture>
+      <source media="(min-width: 768px)" sizes={desktop.sizes} srcSet={desktop.srcSet || desktop.src} />
+      <img
+        {...mobile}
+        alt={heroAlt}
+        className="absolute inset-0 size-full object-cover object-[center_46%] md:object-[center_bottom]"
+      />
+    </picture>
+  )
+}
+
 function CasaHome() {
   return (
     <div className="bg-cream">
@@ -29,13 +50,7 @@ function CasaHome() {
       <main>
         <section id="inicio" className="relative scroll-mt-0 bg-olive pt-[calc(env(safe-area-inset-top)+4rem)] md:overflow-hidden md:pt-0">
           <div className="hero-mobile-shot relative aspect-[941/1430] w-full overflow-hidden md:absolute md:inset-[-2px] md:aspect-auto md:h-auto">
-            <Image
-              src={casaPhoto}
-              alt="Casa PIÙ: mesas, luces y el salón para compartir."
-              priority
-              sizes="100vw"
-              className="absolute inset-0 size-full object-cover object-[center_40%] md:object-[center_bottom]"
-            />
+            <CasaHeroPhoto />
             <div className="hero-mobile-overlay pointer-events-none absolute inset-0 md:hidden" aria-hidden />
             <div className="hero-scrim pointer-events-none absolute inset-0 hidden md:block" aria-hidden />
           </div>

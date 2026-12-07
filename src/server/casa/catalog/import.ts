@@ -9,6 +9,7 @@ import { projectPublicCatalog, assertPublicCatalogFits, type SourceCategory, typ
 import { isCasaCatalogPhotoUrl } from "@/lib/casa/catalog/photos"
 import { parseCasaCatalogCategory, parseCasaCatalogProduct } from "@/lib/casa/catalog"
 import { diffCasaCatalogImport } from "@/lib/casa/catalog-import-diff"
+import { categoryDraftForImport, productDraftForImport } from "@/lib/casa/catalog-import-merge"
 import {
   CasaCatalogImportPlanError,
   casaCatalogImportAllowed,
@@ -265,16 +266,19 @@ async function importCasaCatalog(
   for (const category of plan.categories) {
     const current = categoryState.get(category.id)
     const createdAt = typeof current?.createdAt === "string" ? current.createdAt : stamp
-    await enqueue(root.collection("categories").doc(category.id), toCategoryDocument(category, stamp, createdAt))
+    const merged = categoryDraftForImport(category, current ? parseCasaCatalogCategory(current) : undefined)
+    await enqueue(root.collection("categories").doc(category.id), toCategoryDocument(merged, stamp, createdAt))
   }
 
   for (const product of plan.products) {
     const current = productState.get(product.id)
     const createdAt = typeof current?.createdAt === "string" ? current.createdAt : stamp
-    const existingUrl = current?.imageUrl
+    const parsed = current ? parseCasaCatalogProduct(current) : undefined
+    const merged = productDraftForImport(product, parsed)
+    const existingUrl = parsed?.imageUrl ?? current?.imageUrl
     const imageUrl =
       typeof existingUrl === "string" && existingUrl && isCasaCatalogPhotoUrl(existingUrl) ? existingUrl : null
-    await enqueue(root.collection("products").doc(product.id), toProductDocument(product, stamp, imageUrl, createdAt))
+    await enqueue(root.collection("products").doc(product.id), toProductDocument(merged, stamp, imageUrl, createdAt))
   }
 
   let retiredCategories = 0

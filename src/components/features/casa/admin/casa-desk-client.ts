@@ -6,6 +6,7 @@ type DeskBody = {
   items?: CasaReservationItem[]
   nextCursor?: string | null
   operations?: { graph: CasaGraph }
+  floor?: { rules?: { maxParty?: { salon: number } }; confirmedCount?: number } | null
 }
 
 type CasaReservationItem = {
@@ -27,6 +28,7 @@ type CasaReservationItem = {
   revision?: number
   internalNotes?: string
   events?: { type: string; at: string }[]
+  tableLabel?: string
 }
 
 type CasaDay = {
@@ -56,9 +58,11 @@ type CasaGraph = {
   } | null
 }
 
-async function loadCasaDesk(view: string, cursor = "") {
-  const suffix = cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""
-  const response = await fetch(`/admin/casa/desk?view=${view}${suffix}`, { headers: { [casaRequestHeader]: casaRequestValue } })
+async function loadCasaDesk(view: string, cursor = "", serviceDate = "") {
+  const params = new URLSearchParams({ view })
+  if (cursor) params.set("cursor", cursor)
+  if (serviceDate && /^\d{4}-\d{2}-\d{2}$/.test(serviceDate)) params.set("serviceDate", serviceDate)
+  const response = await fetch(`/admin/casa/desk?${params.toString()}`, { headers: { [casaRequestHeader]: casaRequestValue } })
   const body = (await response.json()) as DeskBody
   if (!response.ok || !body.ok) throw new Error(response.status === 403 ? "No tienes permiso para esta consulta." : "No se pudo cargar.")
   return body
@@ -71,9 +75,10 @@ async function sendCasaDesk(payload: Record<string, unknown>) {
     body: JSON.stringify(payload),
   })
   if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { message?: string } | null
     if (response.status === 403) throw new Error("No tienes permiso para esta acción.")
     if (response.status === 409) throw new Error("El dato cambió. Vuelve a intentar.")
-    throw new Error("La operación no se pudo guardar.")
+    throw new Error(body?.message || "La operación no se pudo guardar.")
   }
 }
 
