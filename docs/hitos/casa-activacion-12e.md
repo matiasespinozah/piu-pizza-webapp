@@ -41,16 +41,9 @@ IDs en el código, sin cambiar la función en ejecución:
 - Casa (operativo e histórico en la misma carpeta): `1J-dpcUZXvxnNmYtmc5C76e-9nxrhBEMc`
 - Operativo Restaurant: `0AOGhjSyhqHexUk9PVA` (sin cambios)
 
-El token de `gcloud` no tiene alcance de Drive y la cuenta activa no puede suplantar a `piu-respaldo-reservas@`, así que el nombre de cada carpeta y su ACL no se pudieron leer desde aquí. Falta, en el deploy autorizado de la función:
+Esos IDs son el valor por defecto del próximo deploy de `reservationBackup`. La función que está corriendo sigue con las variables vacías, así que los tres archivos nuevos no se generan todavía. Un fallo de histórico o de Casa no corta el Excel operativo: solo se relanza la función si falla `PIU_Respaldo_Reservas.xlsx`.
 
-1. En Drive, con la cuenta `piu-respaldo-reservas@piu-pizza-cl.iam.gserviceaccount.com` como editor:
-   - carpeta del histórico Restaurant;
-   - carpeta de Casa (operativo `Reservas_Casa_PIU.xlsx` e histórico `Historico_Casa_PIU.xlsx` en el mismo parent).
-2. Copiar el id de cada carpeta (segmento de la URL después de `/folders/`).
-3. En la función (Firebase console → Functions → `reservationBackup` → variables), definir:
-   - `PIU_BACKUP_RESTAURANT_HISTORICAL_FOLDER_ID`
-   - `PIU_BACKUP_CASA_FOLDER_ID`
-4. Redeploy de **solo** la función cuando autorices. Vacío = ese archivo no se genera. No cambia el operativo de Restaurant.
+No se pudo leer el nombre ni la ACL de las carpetas: el token de `gcloud` no tiene alcance de Drive y `martin@espinozah.cl` no puede suplantar a `piu-respaldo-reservas@`.
 
 ## Personal Casa
 
