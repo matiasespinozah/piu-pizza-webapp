@@ -32,30 +32,34 @@ env:
   - variable: PIU_CASA_RESERVATION_STATUS
     value: "on"
   # No definir PIU_CASA_PREVIEW, PIU_CASA_CATALOG_FIXTURE ni PIU_CASA_SIMULATED_IDENTITY.
-  # Correos de Casa: interruptor propio PIU_CASA_RESERVATION_EMAILS (ver docs/arquitectura/correos-casa.md).
-  # No crear PIU_CASA_RESERVATION_MAIL_SECRET ni PIU_CASA_NOTICES_CRON_SECRET hasta activar barrido/recordatorios.
-  # - variable: PIU_CASA_RESERVATION_EMAIL_FROM
-  #   value: "Casa Più <reservas@piupizzas.cl>"
-  # - variable: PIU_CASA_RESERVATION_EMAILS_SINCE
-  #   value: "2026-12-06T00:00:00.000Z"
-  # - variable: PIU_CASA_RESERVATION_MAIL_SECRET
-  #   secret: PIU_CASA_RESERVATION_MAIL_SECRET
-  #   availability:
-  #     - RUNTIME
-  # - variable: PIU_CASA_RESERVATION_EMAILS
-  #   value: "on"
+  # Correos Casa (Resend). Secretos en Secret Manager ANTES del deploy a main; ver docs/hitos/casa-activacion-12e.md.
+  # SINCE descarta la cola anterior a la apertura. No toca PIU_RESERVATION_EMAILS de Restaurant.
+  - variable: PIU_CASA_RESERVATION_EMAIL_FROM
+    value: "Casa Più <reservas@piupizzas.cl>"
+  - variable: PIU_CASA_RESERVATION_EMAILS_SINCE
+    value: "2026-12-08T03:00:00.000Z"
+  - variable: PIU_CASA_RESERVATION_MAIL_SECRET
+    secret: PIU_CASA_RESERVATION_MAIL_SECRET
+    availability:
+      - RUNTIME
+  - variable: PIU_CASA_NOTICES_CRON_SECRET
+    secret: PIU_CASA_NOTICES_CRON_SECRET
+    availability:
+      - RUNTIME
+  - variable: PIU_CASA_RESERVATION_EMAILS
+    value: "on"
   # Configuración web de Firebase. NO es secreta (la protegen las Security Rules y App Check).
   # Los secretos reales van con `secret:` (Secret Manager), nunca con prefijo NEXT_PUBLIC_.
   # El barrido de avisos usa PIU_NOTICES_CRON_SECRET. Crearlo en Secret Manager antes de
   # descomentar estas líneas; sin el secreto el endpoint responde 404.
   # - variable: PIU_NOTICES_CRON_SECRET
   #   secret: PIU_NOTICES_CRON_SECRET
-  # Correos de reserva. Crear RESEND_API_KEY en Secret Manager después de verificar
-  # piupizzas.cl. PIU_RESERVATION_EMAILS queda comentado: sin ese valor no se envía nada.
-  # - variable: RESEND_API_KEY
-  #   secret: RESEND_API_KEY
-  #   availability:
-  #     - RUNTIME
+  # Misma API Resend que puede usar Restaurant. PIU_RESERVATION_EMAILS sigue sin definir: Restaurant no envía.
+  - variable: RESEND_API_KEY
+    secret: RESEND_API_KEY
+    availability:
+      - RUNTIME
+  # PIU_RESERVATION_EMAILS queda sin definir: sin ese valor Restaurant no envía correos.
   # - variable: PIU_RESERVATION_EMAIL_FROM
   #   value: "PIÙ Pizza & Dolce <reservas@piupizzas.cl>"
   # - variable: PIU_RESERVATION_EMAILS_SINCE

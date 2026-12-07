@@ -22,17 +22,6 @@ function ExperienceGate() {
       {experiences.map((venue, index) => (
         <Fragment key={venue.id}>
           {index === 1 && <Seam />}
-          {venue.id === "casa" ? (
-            <section
-              aria-label="Casa PIÙ, pronto más novedades"
-              className={cn("experience-panel relative block min-h-0 overflow-hidden", index === 0 ? "experience-panel--before" : "experience-panel--after")}
-            >
-              <CasaPhoto />
-              <span className="experience-panel-scrim" aria-hidden />
-              <span className="experience-panel-edge" aria-hidden />
-              <PanelCopy venue={venue} />
-            </section>
-          ) : (
           <Link
             href={venue.href}
             className={cn(
@@ -40,12 +29,11 @@ function ExperienceGate() {
               index === 0 ? "experience-panel--before" : "experience-panel--after",
             )}
           >
-            <RestaurantPhoto />
+            {venue.id === "casa" ? <CasaPhoto /> : <RestaurantPhoto />}
             <span className="experience-panel-scrim" aria-hidden />
             <span className="experience-panel-edge" aria-hidden />
-            <PanelCopy venue={venue} lift />
+            <PanelCopy venue={venue} lift={venue.id === "restaurant"} />
           </Link>
-          )}
         </Fragment>
       ))}
     </main>

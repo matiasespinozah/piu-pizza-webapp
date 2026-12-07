@@ -11,7 +11,8 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Cambiado
 
-- `apphosting.yaml`: Casa pública (`PIU_CASA_PUBLIC`) con reservas y seguimiento activos; correos Casa siguen apagados.
+- Hito 12E: Experiencias abre Casa PIÙ (`/casa`). `apphosting.yaml` deja correos Casa listos (`PIU_CASA_RESERVATION_EMAILS`, remitente, corte `2026-12-08T03:00:00.000Z` y secretos referenciados) sin activar `PIU_RESERVATION_EMAILS` de Restaurant. Guía `docs/hitos/casa-activacion-12e.md`.
+- `apphosting.yaml`: Casa pública (`PIU_CASA_PUBLIC`) con reservas y seguimiento activos.
 - `/casa/carta`: misma estructura navideña que Restaurant (`CartaSeasonalProvider`, sin guirnaldas laterales).
 - Hero de Casa: encuadre del banner ajustado para mostrar mejor los pasteles.
 - Inicio Casa: medidor de visitas `casa-home` y metadatos indexables con `PIU_CASA_PUBLIC`.
