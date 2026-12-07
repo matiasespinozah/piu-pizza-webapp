@@ -36,9 +36,23 @@ export const metadata: Metadata = publicSite
 async function CasaCartaLive() {
   await connection()
   const menu = await readCasaMenu()
+  const emptyMessage =
+    menu.source === "error"
+      ? "No se pudo leer la carta de Casa PIÙ."
+      : menu.source === "fixture"
+        ? null
+        : menu.categories.length === 0
+          ? "La carta de Casa PIÙ todavía no tiene productos."
+          : null
+
   return (
     <>
-      <CasaCartaMainPanel source={menu.source} categories={menu.categories} products={menu.products} />
+      <CasaHeader page="carta" />
+      <CasaCartaMainPanel
+        categories={menu.categories}
+        products={menu.products}
+        emptyMessage={emptyMessage}
+      />
       <CasaFooter />
     </>
   )
@@ -46,12 +60,11 @@ async function CasaCartaLive() {
 
 export default function CasaCartaPage() {
   return (
-    <CartaSeasonalProvider>
-      <CartaNavidadDecor />
-      <CasaHeader page="carta" />
-      <Suspense fallback={null}>
+    <Suspense fallback={null}>
+      <CartaSeasonalProvider>
+        <CartaNavidadDecor />
         <CasaCartaLive />
-      </Suspense>
-    </CartaSeasonalProvider>
+      </CartaSeasonalProvider>
+    </Suspense>
   )
 }

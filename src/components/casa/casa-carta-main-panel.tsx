@@ -17,50 +17,34 @@ function readCartaSeason() {
   return isCartaNavidadSeason(new Date())
 }
 
-function useCartaSeasonal() {
-  return React.useSyncExternalStore(subscribeToSeason, readCartaSeason, () => false)
-}
-
+/** Misma estructura que `CartaMainPanel` de Restaurant, con medidor de visitas de Casa. */
 function CasaCartaMainPanel({
-  source,
   categories,
   products,
+  emptyMessage,
 }: {
-  source: "fixture" | "emulator" | "empty" | "error"
   categories: readonly Category[]
   products: readonly Product[]
+  emptyMessage?: string | null
 }) {
-  const seasonal = useCartaSeasonal()
+  const seasonal = React.useSyncExternalStore(subscribeToSeason, readCartaSeason, readCartaSeason)
   const hasMenu = categories.length > 0
 
   return (
     <div className="relative z-10 overflow-x-clip">
       <main
         className={
-          seasonal
-            ? "pt-[calc(env(safe-area-inset-top)+7.35rem)]"
-            : "pt-[calc(env(safe-area-inset-top)+4rem)]"
+          seasonal ? "pt-[calc(env(safe-area-inset-top)+7.35rem)]" : "pt-[calc(env(safe-area-inset-top)+4rem)]"
         }
       >
-        {source === "fixture" ? (
-          <p className="bg-olive px-5 py-2 text-center text-sm text-cream">
-            Datos de prueba. Esta no es la carta real de Casa PIÙ.
-          </p>
-        ) : null}
         <MenuHeader seasonal={seasonal} />
         <CasaVisitMeter surface="casa-carta" />
-        {source === "error" ? (
-          <Container className="pb-24">
-            <p className="max-w-xl font-heading text-2xl font-bold text-olive">No se pudo leer la carta de Casa PIÙ.</p>
-            <p className="mt-3 max-w-xl text-base text-olive-strong">No se muestran productos de otro local.</p>
-          </Container>
-        ) : hasMenu ? (
+        {hasMenu ? (
           <MenuExplorer categories={categories} products={products} seasonal={seasonal} />
         ) : (
           <Container className="pb-24">
-            <p className="max-w-xl font-heading text-2xl font-bold text-olive">La carta de Casa PIÙ todavía no tiene productos.</p>
-            <p className="mt-3 max-w-xl text-base text-olive-strong">
-              Cuando se publique su catálogo, aparecerá aquí. No se usa la carta del restaurante.
+            <p className="max-w-xl font-heading text-2xl font-bold text-olive">
+              {emptyMessage ?? "La carta de Casa PIÙ todavía no tiene productos."}
             </p>
           </Container>
         )}

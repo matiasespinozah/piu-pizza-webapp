@@ -21,6 +21,8 @@ Con `PIU_CASA_PUBLIC=on` en App Hosting (tras redeploy autorizado), `/casa` y la
 
 ## 1. Carta (9 categorías, 73 productos)
 
+**Estado (dic 2026):** importación aplicada en `piu-pizza-cl` — 9 categorías, 73 productos en `branches/casa-piu/`, `catalog/public` publicado, sin fotos. Restaurant `catalog/public` sin cambios (14 categorías). Verificación Firestore: productos almacenados `active`, `isVisible`, `availability: available`, `imageUrl: null`.
+
 Fuente: `data/catalog/carta_casa_piu.json`. Destino único: `branches/casa-piu/{categories,products,catalog/public}`.
 
 ### 1.1 Validar (sin Firebase)
