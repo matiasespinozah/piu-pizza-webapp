@@ -22,15 +22,16 @@ env:
     value: "off"
   - variable: PIU_MAINTENANCE_LOCK_ID
     value: "2026-12-03-noche"
-  # Casa contra Firebase real. El sitio público sigue cerrado.
+  # Casa contra Firebase real y sitio público en /casa.
   - variable: PIU_CASA_PRODUCTION
     value: "on"
-  # Pruebas privadas de reservas (propietario). No definir PIU_CASA_PUBLIC.
+  - variable: PIU_CASA_PUBLIC
+    value: "on"
   - variable: PIU_CASA_RESERVATIONS_WRITES
     value: "on"
   - variable: PIU_CASA_RESERVATION_STATUS
     value: "on"
-  # No definir PIU_CASA_PUBLIC, PIU_CASA_PREVIEW, PIU_CASA_CATALOG_FIXTURE ni PIU_CASA_SIMULATED_IDENTITY.
+  # No definir PIU_CASA_PREVIEW, PIU_CASA_CATALOG_FIXTURE ni PIU_CASA_SIMULATED_IDENTITY.
   # Correos de Casa: interruptor propio PIU_CASA_RESERVATION_EMAILS (ver docs/arquitectura/correos-casa.md).
   # No crear PIU_CASA_RESERVATION_MAIL_SECRET ni PIU_CASA_NOTICES_CRON_SECRET hasta activar barrido/recordatorios.
   # - variable: PIU_CASA_RESERVATION_EMAIL_FROM

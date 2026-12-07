@@ -2,7 +2,7 @@
 
 Guía para dejar Casa PIÙ funcional en `piu-pizza-cl` **sin tocar Restaurant**. El código ya está en `main`; lo que falta es **carga de datos**, **variables de entorno** y **cron/secretos**.
 
-Casa sigue **cerrada al público** (`PIU_CASA_PUBLIC` no se define). Solo el propietario ve `/casa`, `/casa-admin` y las APIs con sesión.
+Con `PIU_CASA_PUBLIC=on` en App Hosting (tras redeploy autorizado), `/casa` y la carta son públicas. Sin esa variable, solo el propietario ve `/casa`, `/casa-admin` y las APIs con sesión.
 
 ## Estado por área
 
@@ -80,7 +80,7 @@ En consola Firebase → App Hosting → Variables, **sin** tocar Restaurant:
 | `PIU_CASA_PRODUCTION` | `on` (ya está) | Datos reales Casa |
 | `PIU_CASA_RESERVATIONS_WRITES` | `on` | Formulario, desk, cupos, confirmaciones |
 | `PIU_CASA_RESERVATION_STATUS` | `on` | Seguimiento en `/casa/reservas/estado` |
-| `PIU_CASA_PUBLIC` | **no definir** | El sitio sigue cerrado al público |
+| `PIU_CASA_PUBLIC` | `on` | Sitio `/casa` abierto al público |
 
 **No** definir `PIU_CASA_PREVIEW`, `PIU_CASA_CATALOG_FIXTURE` ni `PIU_CASA_SIMULATED_IDENTITY` en producción.
 

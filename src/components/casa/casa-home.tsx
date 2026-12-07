@@ -8,6 +8,7 @@ import casaMobile from "@/assets/home/casa-piu-mobile.webp"
 import casaPhoto from "@/assets/home/casa-piu.webp"
 import { CasaFooter } from "@/components/casa/casa-footer"
 import { CasaHeader } from "@/components/casa/casa-header"
+import { CasaVisitMeter } from "@/components/casa/casa-visit-meter"
 import { VisitSection } from "@/components/features/home/visit-section"
 import { Reveal } from "@/components/features/home/reveal"
 import { Button } from "@/components/ui/button"
@@ -37,7 +38,7 @@ function CasaHeroPhoto() {
       <img
         {...mobile}
         alt={heroAlt}
-        className="absolute inset-0 size-full object-cover object-[center_46%] md:object-[center_bottom]"
+        className="absolute inset-0 size-full object-cover object-[center_40%] md:object-[center_52%]"
       />
     </picture>
   )
@@ -47,6 +48,7 @@ function CasaHome() {
   return (
     <div className="bg-cream">
       <CasaHeader page="home" />
+      <CasaVisitMeter surface="casa-home" />
       <main>
         <section id="inicio" className="relative scroll-mt-0 bg-olive pt-[calc(env(safe-area-inset-top)+4rem)] md:overflow-hidden md:pt-0">
           <div className="hero-mobile-shot relative aspect-[941/1430] w-full overflow-hidden md:absolute md:inset-[-2px] md:aspect-auto md:h-auto">

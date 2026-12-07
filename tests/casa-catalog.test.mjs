@@ -74,9 +74,11 @@ test("el fixture de la carta solo vive con la preview local y no usa platos real
 
 test("la carta de Casa no lee el catálogo ni el medidor de Restaurant", () => {
   const page = text("src/app/casa/carta/page.tsx")
-  const panel = text("src/components/casa/casa-carta-panel.tsx")
+  const panel = text("src/components/casa/casa-carta-main-panel.tsx")
   const service = text("src/server/casa/catalog/service.ts")
   assert.equal(page.includes("getPublicCatalog"), false)
+  assert.match(page, /CartaSeasonalProvider/)
+  assert.equal(page.includes("CartaSideGarlands"), false)
   assert.equal(panel.includes("CartaVisitMeter"), false)
   assert.equal(panel.includes('VisitMeter surface="home"'), false)
   assert.match(panel, /<CasaVisitMeter surface="casa-carta" \/>/)

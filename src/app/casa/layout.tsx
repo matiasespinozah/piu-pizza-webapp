@@ -10,11 +10,27 @@ import "./casa.css"
 
 export const instant = false
 
-export const metadata: Metadata = {
-  title: "Casa PIÙ",
-  description: "Vista previa local de Casa PIÙ. El establecimiento no está publicado.",
-  robots: { index: false, follow: false },
-}
+const casaPublic = casaPublicSiteEnabled()
+
+export const metadata: Metadata = casaPublic
+  ? {
+      title: { default: "Casa PIÙ", template: "%s · Casa PIÙ" },
+      description: "Pizzas, cafetería y un salón para compartir en Casa PIÙ.",
+      alternates: { canonical: "/casa" },
+      robots: { index: true, follow: true },
+      openGraph: {
+        url: "/casa",
+        title: "Casa PIÙ",
+        description: "Pizzas, cafetería y un salón para compartir.",
+        locale: "es_CL",
+        type: "website",
+      },
+    }
+  : {
+      title: "Casa PIÙ",
+      description: "Vista previa local de Casa PIÙ. El establecimiento no está publicado.",
+      robots: { index: false, follow: false },
+    }
 
 export default async function CasaLayout({ children }: { children: ReactNode }) {
   if (casaPreviewEnabled() || casaPublicSiteEnabled()) return children

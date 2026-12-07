@@ -11,7 +11,10 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Cambiado
 
-- `apphosting.yaml`: activa `PIU_CASA_RESERVATIONS_WRITES` y `PIU_CASA_RESERVATION_STATUS` para pruebas privadas de reservas Casa (sin `PIU_CASA_PUBLIC` ni correos Casa).
+- `apphosting.yaml`: Casa pública (`PIU_CASA_PUBLIC`) con reservas y seguimiento activos; correos Casa siguen apagados.
+- `/casa/carta`: misma estructura navideña que Restaurant (`CartaSeasonalProvider`, sin guirnaldas laterales).
+- Hero de Casa: encuadre del banner ajustado para mostrar mejor los pasteles.
+- Inicio Casa: medidor de visitas `casa-home` y metadatos indexables con `PIU_CASA_PUBLIC`.
 
 ### Agregado
 
@@ -19,6 +22,7 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Corregido
 
+- Carta Casa ya no muestra `CartaSideGarlands` (luces verticales) que Restaurant no usa.
 - Reservas Casa: lista, resumen, atención del día y ficha siguen las consultas y acciones de Restaurant (sin zonas ni mesas). Apagar escrituras bloquea altas y cupos; el motor de mesas no vuelve a escribir. La ocupación usa la capacidad general y el medidor de `/casa/reservas` queda en métricas de Casa.
 - Reservas Casa (parity): recepción del día con los mismos controles que Restaurant, inicio con grilla `webQuotaRows` real, filtros sin zona, atención con etiqueta opcional y escrituras legacy bloqueadas cuando `PIU_CASA_RESERVATIONS_WRITES=on`.
 - Configuración Casa: carga del piso parity sin JSX dentro de `try/catch` (ESLint `react-hooks/error-boundaries`).
