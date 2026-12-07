@@ -3,6 +3,7 @@ import "server-only"
 import { createServer } from "node:http"
 
 import { CasaDataError } from "@/lib/casa/errors"
+import { casaReservationWritesEnabled } from "@/lib/casa/reservations/writes"
 import { assertCasaDataTarget } from "@/lib/casa/target"
 import {
   createCasaCombination,
@@ -149,6 +150,7 @@ function loopbackOrigin(value: string | undefined) {
 }
 
 async function handle(url: string, body: unknown, now: Date) {
+  if (casaReservationWritesEnabled()) throw new CasaDataError("conflict", "legacy-disabled")
   if (!body || typeof body !== "object") throw new CasaDataError("invalid-document")
   const record = body as Record<string, unknown>
   if (url === "/availability") {

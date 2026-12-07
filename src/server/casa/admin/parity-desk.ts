@@ -77,12 +77,16 @@ async function enrichItem(row: ReservationListItem, session: Awaited<ReturnType<
   }
 }
 
-async function readParityDesk(actor: unknown, view: string, cursor: string | null) {
+function serviceDateOrToday(value: string | null | undefined) {
+  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : todayIsoInSantiago()
+}
+
+async function readParityDesk(actor: unknown, view: string, cursor: string | null, serviceDate?: string | null) {
   assertParityMotor()
   if (view === "settings" || view === "floor" || view === "availability") {
     await requireCasaPermission(actor, view === "settings" ? "settings.read" : "availability.read")
     const session = await casaParityStaffSession(actor, "settings.policies")
-    const date = todayIsoInSantiago()
+    const date = serviceDateOrToday(serviceDate)
     const floor = await readCasaFloor(session, date).catch(() => null)
     if (!floor) return { view, floor: null }
     if (view === "availability") {

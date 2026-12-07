@@ -11,6 +11,9 @@ import { CasaReservationDetail } from "@/components/features/casa/admin/casa-res
 import { CasaReservationFilters } from "@/components/features/casa/admin/casa-reservation-filters"
 import { CasaReservationQuickActions } from "@/components/features/casa/admin/casa-reservation-quick-actions"
 import { CasaReservationReception } from "@/components/features/casa/admin/casa-reservation-reception"
+import { CasaReservationReceptionParity } from "@/components/features/casa/admin/casa-reservation-reception-parity"
+import type { DayOverride } from "@/lib/reservations/day-policy"
+import type { OperationRules } from "@/lib/reservations/operations"
 import { CasaReservationScope } from "@/components/features/casa/admin/casa-reservation-scope"
 import { loadCasaDesk, sendCasaDesk, type CasaGraph, type CasaReservationItem } from "@/components/features/casa/admin/casa-desk-client"
 import { casaToListItem } from "@/lib/casa/admin/reservation-list"
@@ -56,6 +59,8 @@ function CasaReservasBoard({
   initialGraph = null,
   initialReady = false,
   initialPartyCap = null,
+  initialReception = null,
+  parityReservations = false,
   showHistoricalBackup = false,
 }: {
   today: string
@@ -65,6 +70,8 @@ function CasaReservasBoard({
   initialGraph?: CasaGraph | null
   initialReady?: boolean
   initialPartyCap?: number | null
+  initialReception?: { rules: OperationRules; day: DayOverride; confirmedCount: number; date: string } | null
+  parityReservations?: boolean
   showHistoricalBackup?: boolean
 }) {
   const [items, setItems] = useState<CasaReservationItem[]>(initialItems)
@@ -86,19 +93,22 @@ function CasaReservasBoard({
   const maxPartyPeople = partyCap ?? graph?.settings?.policies.maxParty ?? 8
 
   const reload = useCallback(async () => {
-    const [reservations, floor] = await Promise.all([loadCasaDesk("reservations"), loadCasaDesk("floor").catch(() => null)])
+    const [reservations, floor] = await Promise.all([
+      loadCasaDesk("reservations"),
+      loadCasaDesk("floor", "", serviceDate).catch(() => null),
+    ])
     setItems(reservations.items ?? [])
     setNextCursor(reservations.nextCursor ?? null)
-    setGraph(floor?.operations?.graph ?? null)
+    if (!parityReservations) setGraph(floor?.operations?.graph ?? null)
     const salonCap = floor?.floor?.rules?.maxParty?.salon
     if (typeof salonCap === "number") setPartyCap(salonCap)
     setReady(true)
-  }, [])
+  }, [parityReservations, serviceDate])
 
   useEffect(() => {
     if (initialReady) return
     let gone = false
-    Promise.all([loadCasaDesk("reservations"), loadCasaDesk("floor").catch(() => null)])
+    Promise.all([loadCasaDesk("reservations"), loadCasaDesk("floor", "", serviceDate).catch(() => null)])
       .then(([reservations, floor]) => {
         if (gone) return
         setItems(reservations.items ?? [])
@@ -117,7 +127,7 @@ function CasaReservasBoard({
     return () => {
       gone = true
     }
-  }, [initialReady])
+  }, [initialReady, serviceDate])
 
   async function act(payload: Record<string, unknown>) {
     setPending(true)
@@ -185,7 +195,9 @@ function CasaReservasBoard({
           <Heading as="h1" size="h3">
             Reservas
           </Heading>
-          <p className="text-sm text-olive-muted">Confirma, reagenda o anota una mesa. Los cupos avisan, no te frenan.</p>
+          <p className="text-sm text-olive-muted">
+            {parityReservations ? "Confirma, reagenda o anota una etiqueta opcional. Los cupos avisan, no te frenan." : "Confirma, reagenda o anota una mesa. Los cupos avisan, no te frenan."}
+          </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Link href="/casa-admin/reservas/historial" className="inline-flex h-11 items-center text-sm font-semibold text-olive">
@@ -198,7 +210,9 @@ function CasaReservasBoard({
         </div>
       </header>
 
-      {graph ? (
+      {initialReception ? (
+        <CasaReservationReceptionParity key={initialReception.date} {...initialReception} />
+      ) : graph ? (
         <CasaReservationReception key={serviceDate} serviceDate={serviceDate} closedForDate={dayClosed(graph, serviceDate)} onChanged={reload} />
       ) : null}
 
@@ -229,6 +243,7 @@ function CasaReservasBoard({
         month={query.month}
         active={anyFilter}
         zones={zones}
+        hideZones={parityReservations}
       />
 
       {ready ? (

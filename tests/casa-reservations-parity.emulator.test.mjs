@@ -99,3 +99,62 @@ test("admin puede cambiar cupo web sin tocar Restaurant", async () => {
   const restaurant = await getDb().collection("restaurantSettings").doc("operations").get()
   assert.equal(restaurant.exists, false)
 })
+
+test("bajar cupo web se refleja al leer el piso del día", async () => {
+  await seedOps(20)
+  const session = { uid: "owner-test", email: "owner@test.cl", role: "superadmin", displayName: "Owner" }
+  const { readCasaFloor } = await import("@/server/casa/operations/restaurant-rules")
+  const before = await readCasaFloor(session, date)
+  assert.equal(before?.rules.sectors.salon.web, 20)
+  await saveCasaFloor(session, {
+    serviceMinutes: before.rules.serviceMinutes,
+    receptionPaused: before.rules.receptionPaused,
+    fullNotice: before.rules.notices.full.text,
+    sectors: { salon: { total: 0, web: 6 }, terrace: { total: 0, web: 0 } },
+    week: before.rules.week,
+  })
+  const after = await readCasaFloor(session, date)
+  assert.equal(after?.rules.sectors.salon.web, 6)
+})
+
+test("confirmaciones concurrentes respetan cupo; cancelar libera cupo", async () => {
+  await seedOps(8)
+  const session = { uid: "owner-test", email: "owner@test.cl", role: "superadmin", displayName: "Owner" }
+  const rules = publicRules(defaultOperationRules())
+  async function pendingReservation(key, partySize) {
+    const body = readPublicBody(
+      JSON.stringify({
+        idempotencyKey: key,
+        date,
+        preferredTime: "18:00",
+        partySize,
+        preferredZone: casaReservationZone,
+        customerName: "Cliente",
+        customerPhone: "+56933333333",
+        customerEmail: "cli@ejemplo.cl",
+        notes: "",
+        marketingOptIn: false,
+        termsAccepted: true,
+      }),
+      new Date("2026-12-01T12:00:00.000Z"),
+      rules,
+    )
+    return createPublicReservation(body, "127.0.0.1")
+  }
+  const first = await pendingReservation(randomUUID(), 5)
+  const second = await pendingReservation(randomUUID(), 5)
+  await transitionReservation(session, { id: first.id, action: "confirm", revision: 1 }, new Date("2026-12-01T12:00:00.000Z"))
+  let blocked = false
+  try {
+    await transitionReservation(session, { id: second.id, action: "confirm", revision: 1 }, new Date("2026-12-01T12:00:00.000Z"))
+  } catch {
+    blocked = true
+  }
+  assert.equal(blocked, true, "5+5 superan cupo 8")
+  await transitionReservation(session, { id: first.id, action: "cancel", revision: 2 }, new Date("2026-12-01T12:00:00.000Z"))
+  await transitionReservation(session, { id: second.id, action: "confirm", revision: 1 }, new Date("2026-12-01T12:00:00.000Z"))
+  const hold = await getDb().collection("branches").doc("casa-piu").collection("reservationHolds").doc(`${date}_${casaReservationZone}`).get()
+  const bookings = hold.data()?.bookings ?? {}
+  assert.equal(Object.keys(bookings).length, 1)
+  assert.equal(bookings[second.id].slots ?? bookings[second.id].tableIds?.length, 5)
+})

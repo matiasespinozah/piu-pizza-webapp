@@ -3,14 +3,15 @@ import { redirect } from "next/navigation"
 import { AlertCircle, CalendarCheck, Clock, Users } from "lucide-react"
 
 import { AdminDashboard, alertItems, type Metric } from "@/components/features/admin/admin-dashboard"
-import { casaHomeChartRows } from "@/lib/casa/admin/home-chart"
+import { casaReservationWritesEnabled } from "@/lib/casa/reservations/writes"
+import { webQuotaRows } from "@/lib/reservations/web-quota"
 import { casaReservationSummary } from "@/lib/casa/admin/summary"
 import { casaToListItem } from "@/lib/casa/admin/reservation-list"
 import { santiagoParts } from "@/lib/casa/time"
 import { requireCasaPanel } from "@/server/casa/authorization/panel"
 import { readCasaSession } from "@/server/casa/authorization/session"
 import type { CasaGraph } from "@/components/features/casa/admin/casa-desk-client"
-import { loadCasaFloorDesk, loadCasaHomeDesk } from "@/server/casa/admin/panel-data"
+import { loadCasaHomeDesk, loadCasaHomeQuota } from "@/server/casa/admin/panel-data"
 
 export const instant = false
 
@@ -32,11 +33,12 @@ export default async function CasaAdminHomePage() {
   const identity = await readCasaSession()
   const today = santiagoParts(new Date()).iso
   const measure = panel.permissions.includes("metrics.read")
-  const [home, floor] = identity
-    ? await Promise.all([loadCasaHomeDesk(identity), loadCasaFloorDesk(identity).catch(() => null)])
-    : [{ items: [], nextCursor: null }, null]
+  const parityReservations = casaReservationWritesEnabled()
+  const [home, quota] = identity
+    ? await Promise.all([loadCasaHomeDesk(identity), parityReservations ? loadCasaHomeQuota(identity, today) : Promise.resolve({ floor: null, demand: null })])
+    : [{ items: [], nextCursor: null }, { floor: null, demand: null }]
   const items = home.items ?? []
-  const graph = floor?.graph ?? null
+  const floor = quota.floor
   const summary = casaReservationSummary(items, today)
   const ready = Boolean(identity)
   const metrics: Metric[] = [
@@ -45,9 +47,30 @@ export default async function CasaAdminHomePage() {
     { title: "Reservas confirmadas", value: ready ? summary.upcoming : null, icon: Users, href: "/casa-admin/reservas?view=upcoming" },
     { title: "Requieren atención", value: ready ? summary.attention : null, icon: AlertCircle, href: "/casa-admin/reservas?view=attention" },
   ]
-  const rows = graph ? casaHomeChartRows(graph, items, today) : casaHomeChartRows(null, items, today)
-  const closed = dayClosed(graph, today)
-  const alerts = ready ? alertItems({ paused: false, closed, full: false, pending: summary.pending }) : []
+  const rows =
+    floor && !floor.day.closed
+      ? webQuotaRows({
+          date: today,
+          week: floor.rules.week,
+          serviceMinutes: floor.rules.serviceMinutes,
+          web: { salon: floor.rules.sectors.salon.web, terrace: 0 },
+          bookings: floor.bookings,
+          visits: quota.demand?.visits,
+          visit: floor.day,
+        })
+      : null
+  const closed = floor ? floor.day.closed : dayClosed(null, today)
+  const alerts =
+    ready && floor
+      ? alertItems({
+          paused: floor.rules.receptionPaused,
+          closed: floor.day.closed,
+          full: floor.day.full,
+          pending: summary.pending,
+        })
+      : ready
+        ? alertItems({ paused: false, closed, full: false, pending: summary.pending })
+        : []
   const upcoming = items
     .filter((item) => item.status === "confirmed" && item.date >= today)
     .slice(0, 3)

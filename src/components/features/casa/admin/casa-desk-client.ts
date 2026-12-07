@@ -58,9 +58,11 @@ type CasaGraph = {
   } | null
 }
 
-async function loadCasaDesk(view: string, cursor = "") {
-  const suffix = cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""
-  const response = await fetch(`/admin/casa/desk?view=${view}${suffix}`, { headers: { [casaRequestHeader]: casaRequestValue } })
+async function loadCasaDesk(view: string, cursor = "", serviceDate = "") {
+  const params = new URLSearchParams({ view })
+  if (cursor) params.set("cursor", cursor)
+  if (serviceDate && /^\d{4}-\d{2}-\d{2}$/.test(serviceDate)) params.set("serviceDate", serviceDate)
+  const response = await fetch(`/admin/casa/desk?${params.toString()}`, { headers: { [casaRequestHeader]: casaRequestValue } })
   const body = (await response.json()) as DeskBody
   if (!response.ok || !body.ok) throw new Error(response.status === 403 ? "No tienes permiso para esta consulta." : "No se pudo cargar.")
   return body

@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     if (!identity) return casaJson({ ok: false }, 401)
     const url = new URL(request.url)
     const view = url.searchParams.get("view") ?? ""
-    const data = await readCasaDesk(identity, view, url.searchParams.get("cursor"))
+    const data = await readCasaDesk(identity, view, url.searchParams.get("cursor"), url.searchParams.get("serviceDate"))
     return casaJson({ ok: true, ...data })
   } catch (error) {
     if (error instanceof ReservationError) {

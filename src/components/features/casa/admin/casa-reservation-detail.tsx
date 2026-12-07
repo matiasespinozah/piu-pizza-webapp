@@ -83,8 +83,8 @@ function CasaReservationDetail({
         {item.proposedDate ? <p className="text-sm text-olive">Propuesta: {item.proposedDate} {item.proposedTime}</p> : null}
       </DetailSection>
 
-      <DetailSection icon={Table2} title="Mesa">
-        <Input aria-label="Etiqueta de mesa" value={tableLabel} onChange={(event) => setTableLabel(event.target.value)} className="admin-control" placeholder="Opcional" />
+      <DetailSection icon={Table2} title="Etiqueta opcional">
+        <Input aria-label="Etiqueta opcional" value={tableLabel} onChange={(event) => setTableLabel(event.target.value)} className="admin-control" placeholder="Ej. terraza 3" maxLength={40} />
         <Button
           type="button"
           variant="secondary"
@@ -92,7 +92,7 @@ function CasaReservationDetail({
           disabled={pending || !tableLabel.trim()}
           onClick={() => void act(withRevision({ action: "assign", id: item.id, tableLabel: tableLabel.trim() }))}
         >
-          Asignar mesa
+          Guardar etiqueta
         </Button>
       </DetailSection>
 

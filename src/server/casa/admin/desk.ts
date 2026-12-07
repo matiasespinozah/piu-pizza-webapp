@@ -134,14 +134,14 @@ async function listReservationsLegacy(cursor: { date: string; createdAt: string 
   return { items, nextCursor }
 }
 
-async function readCasaDesk(actor: unknown, view: string, cursorValue: string | null = null) {
+async function readCasaDesk(actor: unknown, view: string, cursorValue: string | null = null, serviceDate: string | null = null) {
   if (!(view in viewPermission)) throw new CasaAccessError("unknown-permission")
   const parity = casaReservationWritesEnabled()
   if (parity) {
     const mapped = view === "home" ? "reservations" : view
     const cursor = reservationCursor(cursorValue)
     const idCursor = cursor && "parityId" in cursor ? cursor.parityId : cursorValue
-    return readParityDesk(actor, mapped, idCursor ?? null)
+    return readParityDesk(actor, mapped, idCursor ?? null, serviceDate)
   }
   if (view === "home") {
     try {

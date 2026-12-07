@@ -204,6 +204,7 @@ async function drillCasaAvailability(input: {
   now: Date
   rateKey: string
 }) {
+  assertLegacyReservationWritesAllowed()
   assertCasaDataTarget()
   await chargeRate("availability", input.rateKey, casaReservationLimits.availabilityPerHour, input.now)
   requireVisitDate(input.date)
@@ -247,6 +248,7 @@ function consentFromReservationPayload(raw: unknown) {
 }
 
 async function drillCasaReservation(raw: unknown, now: Date, rateKey: string, gate?: (tx: Transaction) => Promise<void>): Promise<DrillResult> {
+  assertLegacyReservationWritesAllowed()
   assertCasaDataTarget()
   const consent = consentFromReservationPayload(raw)
   let request: CasaReservationRequest
@@ -377,6 +379,7 @@ async function applyTransition(
   gate?: (tx: Transaction) => Promise<void>,
   extra?: CasaStaffExtra,
 ) {
+  assertLegacyReservationWritesAllowed()
   assertCasaDataTarget()
   const documentId = requireDocumentId(id)
   let status = ""
@@ -639,6 +642,10 @@ async function drillCasaStatus(token: string, now: Date, rateKey: string) {
 
 function assertCasaReservationsStayClosed() {
   assertCasaReadyForOperations()
+}
+
+function assertLegacyReservationWritesAllowed() {
+  if (casaReservationWritesEnabled()) throw new CasaDataError("conflict", "legacy-disabled")
 }
 
 async function staffCasaReservation(input: {

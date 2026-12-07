@@ -4,7 +4,8 @@ import { CasaReservasBoard, type Query } from "@/components/features/casa/admin/
 import { santiagoParts } from "@/lib/casa/time"
 import { requireCasaSection } from "@/server/casa/authorization/panel"
 import { readCasaSession } from "@/server/casa/authorization/session"
-import { loadCasaFloorDesk, loadCasaReservationsDesk } from "@/server/casa/admin/panel-data"
+import { casaReservationWritesEnabled } from "@/lib/casa/reservations/writes"
+import { loadCasaFloorDesk, loadCasaReceptionFloor, loadCasaReservationsDesk } from "@/server/casa/admin/panel-data"
 
 export const instant = false
 
@@ -28,17 +29,35 @@ export default async function CasaReservasPage({ searchParams }: { searchParams:
     id: one(params.id),
     serviceDate: one(params.serviceDate),
   }
-  const [reservations, floor] = identity
-    ? await Promise.all([loadCasaReservationsDesk(identity), loadCasaFloorDesk(identity).catch(() => null)])
-    : [{ items: [], nextCursor: null }, null]
+  const today = santiagoParts(new Date()).iso
+  const serviceDate = query.serviceDate && /^\d{4}-\d{2}-\d{2}$/.test(query.serviceDate) ? query.serviceDate : today
+  const parityReservations = casaReservationWritesEnabled()
+  const [reservations, floor, receptionFloor] = identity
+    ? await Promise.all([
+        loadCasaReservationsDesk(identity),
+        loadCasaFloorDesk(identity, serviceDate).catch(() => null),
+        parityReservations ? loadCasaReceptionFloor(identity, serviceDate) : Promise.resolve(null),
+      ])
+    : [{ items: [], nextCursor: null }, null, null]
+  const initialReception =
+    receptionFloor && receptionFloor.rules
+      ? {
+          rules: receptionFloor.rules,
+          day: receptionFloor.day,
+          confirmedCount: receptionFloor.confirmedCount,
+          date: serviceDate,
+        }
+      : null
   return (
     <CasaReservasBoard
-      today={santiagoParts(new Date()).iso}
+      today={today}
       query={query}
       initialItems={reservations.items ?? []}
       initialNextCursor={reservations.nextCursor ?? null}
       initialGraph={floor?.graph ?? null}
       initialPartyCap={floor?.floor?.rules?.maxParty?.salon ?? null}
+      initialReception={initialReception}
+      parityReservations={parityReservations}
       initialReady={Boolean(identity)}
       showHistoricalBackup={Boolean(identity?.globalOwner)}
     />

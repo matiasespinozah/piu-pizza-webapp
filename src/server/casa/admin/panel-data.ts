@@ -4,10 +4,12 @@ import { cache } from "react"
 
 import type { CasaGraph, CasaReservationItem } from "@/components/features/casa/admin/casa-desk-client"
 import { readCasaDesk } from "@/server/casa/admin/desk"
-import type { OperationRules } from "@/lib/reservations/operations"
+import { casaReservationWritesEnabled } from "@/lib/casa/reservations/writes"
+import { casaParityStaffSession } from "@/server/casa/admin/parity-session"
+import { readCasaDayDemand, readCasaFloor } from "@/server/casa/operations/restaurant-rules"
 
-const loadCasaDeskPage = cache(async (actor: unknown, view: string, cursor: string | null = null) => {
-  return readCasaDesk(actor, view, cursor)
+const loadCasaDeskPage = cache(async (actor: unknown, view: string, cursor: string | null = null, serviceDate: string | null = null) => {
+  return readCasaDesk(actor, view, cursor, serviceDate)
 })
 
 function listPayload(data: Awaited<ReturnType<typeof readCasaDesk>>) {
@@ -22,9 +24,11 @@ function graphPayload(data: Awaited<ReturnType<typeof readCasaDesk>>) {
   return null
 }
 
-function floorPayload(data: Awaited<ReturnType<typeof readCasaDesk>>) {
+type CasaFloorSnapshot = NonNullable<Awaited<ReturnType<typeof readCasaFloor>>>
+
+function floorPayload(data: Awaited<ReturnType<typeof readCasaDesk>>): CasaFloorSnapshot | null {
   if ("floor" in data && data.floor?.rules) {
-    return data.floor as { rules: OperationRules; confirmedCount: number }
+    return data.floor as CasaFloorSnapshot
   }
   return null
 }
@@ -37,9 +41,25 @@ async function loadCasaReservationsDesk(actor: unknown, cursor: string | null = 
   return listPayload(await loadCasaDeskPage(actor, "reservations", cursor))
 }
 
-async function loadCasaFloorDesk(actor: unknown) {
-  const data = await loadCasaDeskPage(actor, "floor")
+async function loadCasaFloorDesk(actor: unknown, serviceDate: string | null = null) {
+  const data = await loadCasaDeskPage(actor, "floor", null, serviceDate)
   return { graph: graphPayload(data), floor: floorPayload(data) }
 }
 
-export { loadCasaFloorDesk, loadCasaHomeDesk, loadCasaReservationsDesk }
+async function loadCasaReceptionFloor(actor: unknown, serviceDate: string) {
+  if (!casaReservationWritesEnabled()) return null
+  const session = await casaParityStaffSession(actor, "settings.policies")
+  return readCasaFloor(session, serviceDate).catch(() => null)
+}
+
+async function loadCasaHomeQuota(actor: unknown, today: string) {
+  if (!casaReservationWritesEnabled()) return { floor: null as CasaFloorSnapshot | null, demand: null as Awaited<ReturnType<typeof readCasaDayDemand>> | null }
+  const session = await casaParityStaffSession(actor, "settings.policies")
+  const floor = await readCasaFloor(session, today).catch(() => null)
+  if (!floor) return { floor: null, demand: null }
+  const demand = await readCasaDayDemand(session, today).catch(() => null)
+  return { floor, demand }
+}
+
+export { loadCasaFloorDesk, loadCasaHomeDesk, loadCasaHomeQuota, loadCasaReceptionFloor, loadCasaReservationsDesk }
+export type { CasaFloorSnapshot }
