@@ -9,6 +9,18 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ## [Sin publicar]
 
+### Cambiado
+
+- `apphosting.yaml`: activa `PIU_CASA_RESERVATIONS_WRITES` y `PIU_CASA_RESERVATION_STATUS` para pruebas privadas de reservas Casa (sin `PIU_CASA_PUBLIC` ni correos Casa).
+
+### Agregado
+
+- Guía `docs/hitos/casa-activacion-operativa-12d.md` para carta, reservas, correos, respaldos y variables de Casa en `piu-pizza-cl` sin afectar Restaurant.
+
+### Cambiado
+
+- `apphosting.yaml` en develop documenta (comentado) `PIU_CASA_RESERVATIONS_WRITES` y `PIU_CASA_RESERVATION_STATUS` para pruebas privadas sin abrir Casa al público.
+
 ### Corregido
 
 - Reservas Casa: lista, resumen, atención del día y ficha siguen las consultas y acciones de Restaurant (sin zonas ni mesas). Apagar escrituras bloquea altas y cupos; el motor de mesas no vuelve a escribir. La ocupación usa la capacidad general y el medidor de `/casa/reservas` queda en métricas de Casa.
@@ -26,6 +38,7 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Cambiado
 
+- Inicio y carta de Casa PIÙ replican la estructura visual de Restaurant (hero, sugerencias, esencia, reservas y explorador de carta) con contenido y rutas de Casa; Restaurant no se modifica.
 - El inicio de Casa PIÙ muestra en el hero la foto de celular o la de escritorio, con el mismo recorte que Restaurant.
 - El correo de confirmación de reserva (Restaurant y Casa) advierte en rojo que la mesa se libera **15 minutos** después de la hora acordada y sugiere avisar por WhatsApp si hay atraso.
 - En el correo de reserva rechazada, el aviso de **orden de llegada** sube justo después del mensaje inicial (Restaurant y Casa), con un bloque destacado «¡Igual puedes visitarnos!».

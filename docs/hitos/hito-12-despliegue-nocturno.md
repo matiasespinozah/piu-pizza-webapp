@@ -2,6 +2,8 @@
 
 Lista de verificación antes y durante una ventana nocturna hacia `main` / producción (`piu-pizza-cl`, App Hosting). Ajustar según lo que entre en el release concreto.
 
+Para activar Casa en producción (carta, reservas, correos y respaldos) sin tocar Restaurant, ver [`casa-activacion-operativa-12d.md`](./casa-activacion-operativa-12d.md).
+
 ## Previa (día del deploy, sin escribir en producción)
 
 - [ ] CI en verde en `develop` (lint, tipos, build, tests acordados).
