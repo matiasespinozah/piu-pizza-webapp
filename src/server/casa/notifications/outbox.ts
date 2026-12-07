@@ -37,11 +37,11 @@ async function notifyCasaReservation(id: string, kind: CasaMessageKind) {
   const message = casaMessage({
     kind,
     customerName: String(data.customerName ?? ""),
-    referenceCode: String(data.publicCode ?? ""),
+    referenceCode: String(data.referenceCode ?? data.publicCode ?? ""),
     date: String(data.date ?? ""),
-    time: String(data.start ?? ""),
+    time: String(data.preferredTime ?? data.start ?? ""),
     partySize: typeof data.partySize === "number" ? data.partySize : 0,
-    zoneName: String(data.zoneName ?? ""),
+    zoneName: String(data.zoneName ?? "Casa PIÙ"),
     email: String(data.customerEmail ?? ""),
   })
   const noticeId = jobId(`notice|${kind}|${id}|${revision}`)

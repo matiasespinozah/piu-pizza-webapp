@@ -53,6 +53,7 @@ test("el sitio público no importa Firebase ni el servidor", () => {
     const casaPreviewApi =
       path.endsWith("src/app/api/casa/visitas/route.ts") ||
       path.endsWith("src/app/api/casa/reminders/route.ts") ||
+      path.endsWith("src/app/api/casa/reservations/route.ts") ||
       path.includes("src/app/api/casa/demo/")
     const publicHours =
       path.endsWith("src/components/features/layout/public-site-footer.tsx") ||
