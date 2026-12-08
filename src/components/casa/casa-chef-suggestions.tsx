@@ -46,18 +46,18 @@ function CasaChefSuggestions({ suggestions }: { suggestions: readonly Product[] 
 
   return (
     <Section
-      id="sugerencias"
-      aria-labelledby="casa-sugerencias-heading"
+      id="cafeteria"
+      aria-labelledby="casa-cafeteria-heading"
       spacing="none"
       className="scroll-mt-24 bg-cream pt-10 pb-14 sm:pt-14 sm:pb-20 lg:py-24"
     >
       <Container>
         <Reveal className="flex max-w-[38rem] flex-col gap-5">
-          <Eyebrow className="text-terracotta">Selección Casa PIÙ</Eyebrow>
-          <Heading id="casa-sugerencias-heading" as="h2" size="h2">
-            Sugerencias del chef
+          <Eyebrow className="text-terracotta">Casa PIÙ</Eyebrow>
+          <Heading id="casa-cafeteria-heading" as="h2" size="h2">
+            Cafetería
           </Heading>
-          <Text>Tres platos para empezar por lo mejor de la casa.</Text>
+          <Text>Combos y promos para compartir café, algo dulce o salado en el salón.</Text>
         </Reveal>
       </Container>
 

@@ -2,6 +2,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 
+import { casaCafeteriaProducts } from "@/lib/casa/catalog/suggestions"
 import { casaPreviewEnabled } from "@/lib/casa/preview"
 import { casaPublicProfile } from "@/lib/casa/public"
 import { casaBranchSnapshot } from "@/lib/casa/state"
@@ -42,10 +43,26 @@ test("las páginas de Casa no consultan datos ni enlazan al local de Restaurant"
   assert.equal(bundled.includes('href="/#inicio"'), false)
   assert.equal(bundled.includes('href="/casa/carta"'), true)
   assert.equal(bundled.includes('href="/casa/reservas"'), true)
+  assert.match(text("src/app/casa/reservas/page.tsx"), /reservation-layout/)
+  assert.match(text("src/app/casa/reservas/page.tsx"), /CasaReservationHeader/)
   assert.equal(bundled.includes('"/nosotros"'), true)
   assert.equal(text("src/app/sitemap.ts").includes("/casa"), false)
   assert.match(text("src/app/casa/layout.tsx"), /casaPreviewEnabled/)
   assert.match(text("src/app/casa/layout.tsx"), /notFound/)
+})
+
+test("el inicio de Casa destaca solo la categoría Cafetería", () => {
+  const products = [
+    { id: "a", categoryId: "pizzeria-clasica", name: "Pizza" },
+    { id: "b", categoryId: "cafeteria", name: "Combo" },
+    { id: "c", categoryId: "cafeteria", name: "Promo" },
+  ]
+  const highlighted = casaCafeteriaProducts(products)
+  assert.equal(highlighted.length, 2)
+  assert.equal(highlighted.every((product) => product.categoryId === "cafeteria"), true)
+  const rail = text("src/components/casa/casa-chef-suggestions.tsx")
+  assert.match(rail, /Cafetería/)
+  assert.doesNotMatch(rail, /Sugerencias del chef/)
 })
 
 test("Restaurant no importa la vista de Casa", () => {
