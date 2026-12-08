@@ -11,6 +11,8 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Cambiado
 
+- `/casa/reservas` y `/casa/reservas/estado` replican el layout de Restaurant (cabecera, grilla, estilos del formulario y pie Casa) en móvil y escritorio.
+- Inicio de Casa: la franja que imitaba «Sugerencias del chef» muestra la categoría **Cafetería** del catálogo Casa (sin categoría de chef en este local).
 - Respaldos: histórico Restaurant `1QxmigwU1laUwbBtuPBUqK8pxjTWf5RlC` y Casa `1J-dpcUZXvxnNmYtmc5C76e-9nxrhBEMc`. `PIU_Respaldo_Reservas.xlsx` sigue en `0AOGhjSyhqHexUk9PVA`. La guía deja de pedir esos IDs: ya están en el código.
 - Inicio de Casa espera la conexión antes de leer la carta, para que el build de producción no prerenderice `/casa`.
 - Hito 12E: Experiencias abre Casa PIÙ (`/casa`). `apphosting.yaml` deja correos Casa listos (`PIU_CASA_RESERVATION_EMAILS`, remitente, corte `2026-12-07T23:43:00.000Z` y secretos referenciados) sin activar `PIU_RESERVATION_EMAILS` de Restaurant. Guía `docs/hitos/casa-activacion-12e.md`.

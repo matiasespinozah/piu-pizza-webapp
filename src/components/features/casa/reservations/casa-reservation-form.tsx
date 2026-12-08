@@ -23,6 +23,26 @@ import { admitRequest, visitException, type DayOverride } from "@/lib/reservatio
 import type { ReservationDraft, ReservationErrors, ReservationStep } from "@/lib/reservations/types"
 
 const whatsappHref = `https://wa.me/56927214013?text=${encodeURIComponent("Hola, quiero consultar por una visita en Casa PIÙ.")}`
+const consultHref = `https://wa.me/56927214013?text=${encodeURIComponent("Hola, quiero consultar por una reserva en Casa PIÙ.")}`
+
+function CasaReservationClosed({ message }: { message: string }) {
+  return (
+    <section
+      data-reservation-form=""
+      data-reservation-paused="on"
+      className="mx-auto w-full max-w-xl rounded-3xl border border-olive-line bg-surface-raised px-5 py-8 shadow-lift"
+    >
+      <p className="font-label text-xs font-semibold tracking-[0.14em] text-terracotta uppercase">Reservas en línea</p>
+      <h2 className="mt-3 font-heading text-xl leading-snug font-extrabold tracking-[-0.02em] text-olive sm:text-2xl">{message}</h2>
+      <p className="mt-4 text-base leading-relaxed text-olive-strong">Si quieres consultar, escríbenos por WhatsApp.</p>
+      <Button asChild variant="accent" size="lg" className="mt-6 h-12 w-full">
+        <a href={consultHref} target="_blank" rel="noopener noreferrer">
+          Escribir por WhatsApp
+        </a>
+      </Button>
+    </section>
+  )
+}
 
 const initialDraft: ReservationDraft = {
   date: "",
@@ -183,17 +203,35 @@ function CasaReservationForm({ receptionEnabled }: { receptionEnabled: boolean }
   if (rulesReady && rules.receptionPaused) {
     const notice = admitRequest(rules, null, "2099-01-05")
     return (
-      <section className="mx-auto w-full max-w-xl rounded-3xl border border-olive-line bg-surface-raised px-5 py-8 shadow-lift">
-        <p className="font-heading text-xl font-bold text-olive">{notice.ok ? "Por ahora no estamos tomando reservas en línea." : notice.message}</p>
+      <CasaReservationClosed message={notice.ok ? "Por ahora no estamos tomando reservas en línea." : notice.message} />
+    )
+  }
+
+  if (receptionEnabled && !rulesReady) {
+    return (
+      <section data-reservation-form="" data-reservation-enabled="on" aria-busy="true" className="min-h-[32.5rem] rounded-3xl border border-olive-line bg-surface-raised px-5 py-8 shadow-lift">
+        <p className="text-base text-olive-muted">Revisando si podemos tomar tu reserva…</p>
       </section>
     )
   }
 
   if (!receptionEnabled) {
     return (
-      <section className="rounded-3xl border border-olive-line bg-surface-raised px-4 py-6 shadow-lift">
-        <h2 className="font-heading text-2xl font-bold text-olive">Las reservas en línea aún no están disponibles</h2>
-        <p className="mt-3 text-base text-olive-strong">Activa el interruptor de escrituras Casa en el emulador para probar el flujo completo.</p>
+      <section
+        data-reservation-form=""
+        data-reservation-enabled="off"
+        className="rounded-3xl border border-olive-line bg-surface-raised px-4 py-6 shadow-lift"
+        aria-labelledby={titleId}
+      >
+        <h2 id={titleId} ref={headingRef} tabIndex={-1} className="font-heading text-2xl font-bold text-olive">
+          Las reservas en línea aún no están disponibles
+        </h2>
+        <p className="mt-3 text-base text-olive-strong">Por ahora no puedes enviar una solicitud por aquí. Escríbenos por WhatsApp y te ayudamos a reservar.</p>
+        <Button asChild variant="accent" size="lg" className="mt-5 h-12 w-full">
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+            Escribir por WhatsApp
+          </a>
+        </Button>
       </section>
     )
   }
@@ -216,6 +254,9 @@ function CasaReservationForm({ receptionEnabled }: { receptionEnabled: boolean }
     <form
       data-reservation-form=""
       data-reservation-step={step}
+      data-reservation-enabled={receptionEnabled ? "on" : "off"}
+      method="post"
+      action="/casa/reservas"
       className="flex w-full min-w-0 flex-col gap-6"
       onSubmit={(event) => {
         event.preventDefault()
@@ -224,7 +265,7 @@ function CasaReservationForm({ receptionEnabled }: { receptionEnabled: boolean }
       }}
     >
       <ReservationProgress step={step} onSelect={edit} />
-      <section aria-labelledby={titleId} className="min-w-0 rounded-3xl border border-olive-line bg-surface-raised px-4 py-5 shadow-lift">
+      <section aria-labelledby={titleId} className="reservation-step min-w-0 rounded-3xl border border-olive-line bg-surface-raised px-4 py-5 shadow-lift">
         <h2 id={titleId} ref={headingRef} tabIndex={-1} className="sr-only">
           {stepTitle[step]}
         </h2>
@@ -281,11 +322,28 @@ function CasaReservationForm({ receptionEnabled }: { receptionEnabled: boolean }
             Continuar
           </Button>
         ) : (
-          <Button type="submit" variant="accent" size="lg" className="h-12 flex-1" disabled={sending || blocked || !draft.termsAccepted}>
+          <Button
+            type="submit"
+            variant="accent"
+            size="lg"
+            className="h-12 flex-1"
+            disabled={!receptionEnabled || sending || blocked || !draft.termsAccepted}
+          >
             {sending ? "Enviando…" : "Enviar solicitud"}
           </Button>
         )}
       </div>
+
+      {step === 3 ? (
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="self-center text-sm font-semibold text-olive underline decoration-terracotta underline-offset-4 outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-ring"
+        >
+          ¿Necesitas ayuda?
+        </a>
+      ) : null}
     </form>
   )
 }
