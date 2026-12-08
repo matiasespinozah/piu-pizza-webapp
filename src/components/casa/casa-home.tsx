@@ -6,14 +6,14 @@ import { CasaHero } from "@/components/casa/casa-hero"
 import { CasaReserveSection } from "@/components/casa/casa-reserve-section"
 import { CasaVisitMeter } from "@/components/casa/casa-visit-meter"
 import { VisitSection } from "@/components/features/home/visit-section"
-import { casaChefSuggestions } from "@/lib/casa/catalog/suggestions"
+import { casaCafeteriaProducts } from "@/lib/casa/catalog/suggestions"
 import { readCasaMenu } from "@/server/casa/catalog/read"
 import { connection } from "next/server"
 
 async function CasaHome() {
   await connection()
   const menu = await readCasaMenu()
-  const suggestions = casaChefSuggestions(menu.products)
+  const cafeteriaProducts = casaCafeteriaProducts(menu.products)
 
   return (
     <div className="bg-cream">
@@ -22,7 +22,7 @@ async function CasaHome() {
         <main>
           <CasaVisitMeter surface="casa-home" />
           <CasaHero />
-          <CasaChefSuggestions suggestions={suggestions} />
+          <CasaChefSuggestions suggestions={cafeteriaProducts} />
           <CasaEssenceSection />
           <CasaReserveSection />
           <VisitSection />
