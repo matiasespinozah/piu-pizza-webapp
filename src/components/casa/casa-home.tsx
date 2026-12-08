@@ -8,8 +8,10 @@ import { CasaVisitMeter } from "@/components/casa/casa-visit-meter"
 import { VisitSection } from "@/components/features/home/visit-section"
 import { casaChefSuggestions } from "@/lib/casa/catalog/suggestions"
 import { readCasaMenu } from "@/server/casa/catalog/read"
+import { connection } from "next/server"
 
 async function CasaHome() {
+  await connection()
   const menu = await readCasaMenu()
   const suggestions = casaChefSuggestions(menu.products)
 
