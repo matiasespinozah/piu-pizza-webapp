@@ -20,13 +20,13 @@ function isUsableProductImageSrc(src: string | null | undefined): src is string 
   return value.startsWith("/")
 }
 
-function resolveProductImageSrc(src: string | null | undefined) {
-  if (!isUsableProductImageSrc(src)) return PRODUCT_PLACEHOLDER_SRC
+function resolveProductImageSrc(src: string | null | undefined, placeholderSrc: string = PRODUCT_PLACEHOLDER_SRC) {
+  if (!isUsableProductImageSrc(src)) return placeholderSrc
   return src.trim()
 }
 
-function isProductPlaceholderSrc(src: string) {
-  return src.trim() === PRODUCT_PLACEHOLDER_SRC
+function isProductPlaceholderSrc(src: string, placeholderSrc: string = PRODUCT_PLACEHOLDER_SRC) {
+  return src.trim() === placeholderSrc
 }
 
 export {

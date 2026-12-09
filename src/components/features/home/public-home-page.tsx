@@ -8,11 +8,11 @@ import { PublicSiteFooter } from "@/components/features/layout/public-site-foote
 import { VisitMeter } from "@/components/features/metrics/visit-meter"
 import { RestaurantJsonLd } from "@/components/features/seo/restaurant-json-ld"
 import { SiteHeader } from "@/components/features/site-header"
-import { getChefSuggestions } from "@/server/dal/catalog"
+import { getChefSuggestions, getPublicCatalog } from "@/server/dal/catalog"
 import { getPublicWeek } from "@/server/reservations/public-hours"
 
 async function PublicHomePage() {
-  const [suggestions, week] = await Promise.all([getChefSuggestions(), getPublicWeek()])
+  const [suggestions, catalog, week] = await Promise.all([getChefSuggestions(), getPublicCatalog(), getPublicWeek()])
 
   return (
     <div className="bg-cream">
@@ -23,7 +23,7 @@ async function PublicHomePage() {
         <main>
           <VisitMeter surface="home" />
           <Hero />
-          <ChefSuggestions suggestions={suggestions} />
+          <ChefSuggestions suggestions={suggestions} categories={catalog.categories} />
           <EssenceSection />
           <ReserveSection />
           <VisitSection />

@@ -15,13 +15,13 @@ const casaPublic = casaPublicSiteEnabled()
 export const metadata: Metadata = casaPublic
   ? {
       title: { default: "Casa PIÙ", template: "%s · Casa PIÙ" },
-      description: "Pizzas, cafetería y un salón para compartir en Casa PIÙ.",
+      description: "Pizzas, cafetería y una terraza para compartir en Casa PIÙ.",
       alternates: { canonical: "/casa" },
       robots: { index: true, follow: true },
       openGraph: {
         url: "/casa",
         title: "Casa PIÙ",
-        description: "Pizzas, cafetería y un salón para compartir.",
+        description: "Pizzas, cafetería y una terraza para compartir.",
         locale: "es_CL",
         type: "website",
       },

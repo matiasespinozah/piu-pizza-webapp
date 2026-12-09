@@ -5,6 +5,7 @@ import Image, { getImageProps } from "next/image"
 import { cn } from "cn"
 
 import type { ImageVariants } from "@/lib/catalog/photos"
+import { useProductImagePlaceholder } from "@/components/features/menu/product-image-placeholder"
 import {
   PRODUCT_PLACEHOLDER_SRC,
   isProductPlaceholderSrc,
@@ -47,6 +48,8 @@ type ProductImageProps = {
   quality?: number
   /** Miniatura: la ilustración predeterminada usa menos margen interior. */
   compact?: boolean
+  /** Sustituye `not_image.png` (p. ej. carta de Casa PIÙ). Tiene prioridad sobre el contexto. */
+  placeholderSrc?: string
 }
 
 /**
@@ -99,18 +102,26 @@ function ProductImageFrame({
   eager = false,
   quality = 80,
   compact = false,
+  placeholderSrc,
 }: ProductImageProps) {
-  const resolved = resolveProductImageSrc(src)
+  const contextPlaceholder = useProductImagePlaceholder()
+  const activePlaceholder = placeholderSrc ?? contextPlaceholder ?? PRODUCT_PLACEHOLDER_SRC
+  const resolved = resolveProductImageSrc(src, activePlaceholder)
   const [failedSrc, setFailedSrc] = React.useState<string | null>(null)
   const [variantsFailed, setVariantsFailed] = React.useState(false)
 
   const primaryFailed = failedSrc === resolved
-  const placeholderFailed = failedSrc === PRODUCT_PLACEHOLDER_SRC
-  const showPlaceholder = !isUsableProductImageSrc(src) || primaryFailed || isProductPlaceholderSrc(resolved)
+  const placeholderFailed = failedSrc === activePlaceholder
+  const showPlaceholder =
+    !isUsableProductImageSrc(src) || primaryFailed || isProductPlaceholderSrc(resolved, activePlaceholder)
   const showEmpty = placeholderFailed
-  const displaySrc = showPlaceholder ? PRODUCT_PLACEHOLDER_SRC : resolved
+  const displaySrc = showPlaceholder ? activePlaceholder : resolved
   const useVariants = !showPlaceholder && !variantsFailed && variants != null
-  const alt = showPlaceholder ? `Ilustración de PIÙ para ${name}` : `Fotografía de ${name}`
+  const alt = showPlaceholder
+    ? activePlaceholder === PRODUCT_PLACEHOLDER_SRC
+      ? `Ilustración de PIÙ para ${name}`
+      : `Ilustración de Casa PIÙ para ${name}`
+    : `Fotografía de ${name}`
 
   return (
     <div className={cn("photo-frame relative overflow-hidden rounded-xl", ratioClass[ratio], className)}>

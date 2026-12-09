@@ -2,7 +2,6 @@ import { cn } from "cn"
 import { Clock } from "lucide-react"
 import Image from "next/image"
 
-import casaReserva from "@/assets/home/casa-piu-desktop.webp"
 import { ReservationVenueCallout } from "@/components/features/reservations/reservation-venue-callout"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Eyebrow, Heading } from "@/components/ui/typography"
@@ -57,8 +56,10 @@ async function CasaReservationHeader() {
         <HoursList hours={hours} className="mt-3" />
       </section>
       <Image
-        src={casaReserva}
-        alt="Salón de Casa PIÙ con mesas para compartir pizzas y café."
+        src="/terraza_casapiu.png"
+        alt="Terraza de Casa PIÙ con mesas para compartir pizzas y café."
+        width={1216}
+        height={801}
         sizes="(min-width: 1024px) 22rem, 0px"
         className="mt-8 hidden aspect-[1216/801] w-full object-cover object-center lg:block"
       />

@@ -72,7 +72,7 @@ const visitVenues = [
     badge: "Casa Più · Pizzas y Cafetería",
     indexLabel: "02 · Santa Rosa",
     landmark: "Entre Metro Monte Tabor y Las Parcelas.",
-    highlights: ["Pizzas y Cafetería", "Para compartir"] as const,
+    highlights: ["Pizzas y Cafetería", "Terraza"] as const,
     reserveHref: whatsappChat("56927214013", "Hola, quiero consultar por Casa Più."),
     reserveLabel: "Escribir por WhatsApp",
     reserveExternal: true,
