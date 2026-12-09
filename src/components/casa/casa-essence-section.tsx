@@ -8,9 +8,9 @@ function CasaEssenceSection() {
     <Section id="esencia" spacing="sm" className="scroll-mt-24 bg-cream">
       <Container>
         <Reveal>
-          <Eyebrow className="text-terracotta">El lugar</Eyebrow>
+          <Eyebrow className="text-terracotta">Terraza</Eyebrow>
           <Heading as="h2" size="h2" className="mt-4 max-w-[34rem]">
-            Un lugar para compartir.
+            Una terraza para compartir.
           </Heading>
         </Reveal>
         <CasaPlaceHighlight />

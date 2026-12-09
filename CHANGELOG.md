@@ -9,8 +9,17 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ## [Sin publicar]
 
+### Corregido
+
+- `public-surface.test.mjs`: permite lecturas de servidor en `casa-home` y `casa-reservation-header`, como en Restaurant.
+
 ### Cambiado
 
+- Inicio y reservas de Casa: el copy público dice **terraza** (no salón). La sección «Una terraza para compartir» muestra un carrusel con `terraza_casapiu.png` y `terraza_casapiu2.png`.
+- Preview local de Casa (`PIU_CASA_PREVIEW=on`): inicio y `/casa/carta` leen la carta de `data/catalog/carta_casa_piu.json` si no hay emulador ni Firestore, para ver la sección Cafetería y el resto sin importar a producción.
+- Carta e inicio de Casa: los productos sin foto muestran `public/not_image_casa_piu.png` en lugar de la ilustración de Restaurant.
+- Inicio Restaurant y Casa: las tarjetas de la selección (sugerencias del chef / cafetería) enlazan a la categoría correspondiente en `/carta` o `/casa/carta` (`#slug`, como el explorador de carta).
+- Hero de Casa: carrusel (exterior y roll en `public/`, cambio cada 5 s, flechas y puntos; respeta `prefers-reduced-motion`) con variantes móvil y escritorio.
 - `/casa/reservas` y `/casa/reservas/estado` replican el layout de Restaurant (cabecera, grilla, estilos del formulario y pie Casa) en móvil y escritorio.
 - Inicio de Casa: la franja que imitaba «Sugerencias del chef» muestra la categoría **Cafetería** del catálogo Casa (sin categoría de chef en este local).
 - Respaldos: histórico Restaurant `1QxmigwU1laUwbBtuPBUqK8pxjTWf5RlC` y Casa `1J-dpcUZXvxnNmYtmc5C76e-9nxrhBEMc`. `PIU_Respaldo_Reservas.xlsx` sigue en `0AOGhjSyhqHexUk9PVA`. La guía deja de pedir esos IDs: ya están en el código.

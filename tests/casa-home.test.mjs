@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 
 import { casaCafeteriaProducts } from "@/lib/casa/catalog/suggestions"
+import { readCasaLocalPreviewMenu } from "@/lib/casa/catalog/local-preview"
 import { casaPreviewEnabled } from "@/lib/casa/preview"
 import { casaPublicProfile } from "@/lib/casa/public"
 import { casaBranchSnapshot } from "@/lib/casa/state"
@@ -49,6 +50,20 @@ test("las páginas de Casa no consultan datos ni enlazan al local de Restaurant"
   assert.equal(text("src/app/sitemap.ts").includes("/casa"), false)
   assert.match(text("src/app/casa/layout.tsx"), /casaPreviewEnabled/)
   assert.match(text("src/app/casa/layout.tsx"), /notFound/)
+})
+
+test("la carta local de preview trae productos de Cafetería para el inicio", () => {
+  const menu = readCasaLocalPreviewMenu()
+  const highlighted = casaCafeteriaProducts(menu.products)
+  assert.ok(highlighted.length >= 1)
+  assert.equal(highlighted.every((product) => product.categoryId === "cafeteria"), true)
+})
+
+test("el hero de Casa usa el carrusel con las fotos en public", () => {
+  const carousel = text("src/components/casa/casa-hero-carousel.tsx")
+  assert.match(carousel, /exterior_casapiu/)
+  assert.match(carousel, /roll_casapiu_desktop/)
+  assert.equal(text("src/components/casa/casa-hero.tsx").includes("CasaHeroCarousel"), true)
 })
 
 test("el inicio de Casa destaca solo la categoría Cafetería", () => {

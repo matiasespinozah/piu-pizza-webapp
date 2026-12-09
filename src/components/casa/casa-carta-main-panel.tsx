@@ -4,6 +4,8 @@ import * as React from "react"
 
 import { CasaVisitMeter } from "@/components/casa/casa-visit-meter"
 import { MenuExplorer } from "@/components/features/menu/menu-explorer"
+import { ProductImagePlaceholderProvider } from "@/components/features/menu/product-image-placeholder"
+import { CASA_PRODUCT_PLACEHOLDER_SRC } from "@/lib/casa/catalog/placeholder"
 import { MenuHeader } from "@/components/features/menu/menu-header"
 import { Container } from "@/components/ui/layout"
 import { isCartaNavidadSeason } from "@/lib/seasonal/carta-navidad"
@@ -40,7 +42,9 @@ function CasaCartaMainPanel({
         <MenuHeader seasonal={seasonal} />
         <CasaVisitMeter surface="casa-carta" />
         {hasMenu ? (
-          <MenuExplorer categories={categories} products={products} seasonal={seasonal} />
+          <ProductImagePlaceholderProvider src={CASA_PRODUCT_PLACEHOLDER_SRC}>
+            <MenuExplorer categories={categories} products={products} seasonal={seasonal} />
+          </ProductImagePlaceholderProvider>
         ) : (
           <Container className="pb-24">
             <p className="max-w-xl font-heading text-2xl font-bold text-olive">
