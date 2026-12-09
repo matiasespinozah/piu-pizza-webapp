@@ -17,7 +17,7 @@ const publicSite = casaPublicSiteEnabled()
 export const metadata: Metadata = publicSite
   ? {
       title: "Carta · Casa PIÙ",
-      description: "Explora la carta de Casa PIÙ: pizzas, cafetería y pastelería para compartir.",
+      description: "Explora la carta de Casa PIÙ: pizzas, cafetería y pastelería para disfrutar en la terraza.",
       alternates: { canonical: "/casa/carta" },
       robots: { index: true, follow: true },
       openGraph: {

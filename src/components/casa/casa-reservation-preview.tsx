@@ -67,7 +67,7 @@ function CasaReservationPreview({ slots }: { slots: string[] }) {
                   Personas
                   <Input inputMode="numeric" value={String(party)} onChange={(event) => setParty(Math.min(4, Math.max(1, Number(event.target.value) || 1)))} />
                 </label>
-                <p className="text-sm text-olive-strong">Zona de prueba: Prueba · salón. No se elige mesa.</p>
+                <p className="text-sm text-olive-strong">Zona de prueba: Prueba · terraza. No se elige mesa.</p>
               </div>
             ) : null}
             {step === 2 ? (
@@ -112,7 +112,7 @@ function CasaReservationPreview({ slots }: { slots: string[] }) {
                 <p className="font-label text-xs font-semibold tracking-[0.14em] text-terracotta uppercase">Nada quedó guardado</p>
                 <p className="mt-3 font-heading text-2xl font-extrabold text-olive">CASA-DEMO</p>
                 <p className="mt-3 text-sm leading-relaxed text-olive-strong">
-                  {party} personas, {time}, Prueba · salón. Este código no sirve para consultar una reserva ni abre el seguimiento del restaurante.
+                  {party} personas, {time}, Prueba · terraza. Este código no sirve para consultar una reserva ni abre el seguimiento del restaurante.
                 </p>
               </div>
             ) : null}

@@ -22,7 +22,7 @@ async function CasaHome() {
         <main>
           <CasaVisitMeter surface="casa-home" />
           <CasaHero />
-          <CasaChefSuggestions suggestions={cafeteriaProducts} />
+          <CasaChefSuggestions suggestions={cafeteriaProducts} categories={menu.categories} />
           <CasaEssenceSection />
           <CasaReserveSection />
           <VisitSection />

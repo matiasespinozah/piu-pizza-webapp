@@ -1,10 +1,8 @@
 import { Fraunces } from "next/font/google"
-import { getImageProps } from "next/image"
 import Link from "next/link"
 import { CalendarIcon, ChevronDownIcon, UtensilsCrossedIcon } from "lucide-react"
 
-import casaDesktop from "@/assets/home/casa-piu-desktop.webp"
-import casaMobile from "@/assets/home/casa-piu-mobile.webp"
+import { CasaHeroCarousel } from "@/components/casa/casa-hero-carousel"
 import { Button } from "@/components/ui/button"
 import { Eyebrow } from "@/components/ui/typography"
 
@@ -15,25 +13,6 @@ const editorial = Fraunces({
   display: "swap",
 })
 
-const heroAlt = "Casa PIÙ: pastelería, café y el salón para compartir."
-
-function CasaHeroPhoto() {
-  const common = { alt: heroAlt, sizes: "100vw" }
-  const { props: desktop } = getImageProps({ ...common, src: casaDesktop })
-  const { props: mobile } = getImageProps({ ...common, src: casaMobile, priority: true })
-
-  return (
-    <picture>
-      <source media="(min-width: 768px)" sizes={desktop.sizes} srcSet={desktop.srcSet || desktop.src} />
-      <img
-        {...mobile}
-        alt={heroAlt}
-        className="absolute inset-0 size-full object-cover object-[center_40%] md:object-[center_52%]"
-      />
-    </picture>
-  )
-}
-
 function CasaHero() {
   return (
     <section
@@ -41,12 +20,12 @@ function CasaHero() {
       className="relative scroll-mt-0 bg-olive pt-[calc(env(safe-area-inset-top)+4rem)] md:overflow-hidden md:pt-0"
     >
       <div className="hero-mobile-shot relative aspect-[941/1430] w-full overflow-hidden md:absolute md:inset-[-2px] md:aspect-auto md:h-auto">
-        <CasaHeroPhoto />
+        <CasaHeroCarousel />
         <div className="hero-mobile-overlay pointer-events-none absolute inset-0 md:hidden" aria-hidden />
         <div className="hero-scrim pointer-events-none absolute inset-0 hidden md:block" aria-hidden />
       </div>
 
-      <div className="absolute inset-x-0 top-[calc(env(safe-area-inset-top)+4rem)] z-10 flex aspect-[941/1430] flex-col items-center px-3 pt-6 text-center sm:px-5 md:relative md:inset-auto md:aspect-auto md:h-[clamp(20rem,46vw,calc(100svh-8rem))] md:items-start md:justify-center md:px-8 md:pt-24 md:pb-14 md:text-left">
+      <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+4rem)] z-10 flex aspect-[941/1430] flex-col items-center px-3 pt-6 text-center sm:px-5 md:relative md:inset-auto md:aspect-auto md:h-[clamp(20rem,46vw,calc(100svh-8rem))] md:items-start md:justify-center md:px-8 md:pt-24 md:pb-14 md:text-left">
         <div className="flex w-full min-w-0 flex-col items-center md:max-w-[34rem] md:items-start md:translate-x-[4vw] lg:translate-x-[5vw]">
           <div className="hero-rise hero-rise-1 flex items-center justify-center gap-3 md:hidden">
             <span className="h-px w-6 bg-terracotta-soft" aria-hidden />
@@ -61,12 +40,12 @@ function CasaHero() {
           <h1
             className={`${editorial.className} hero-title hero-rise hero-rise-3 mt-3 w-full min-w-0 overflow-visible pb-[0.14em] text-[clamp(1.35rem,6.6vw,1.85rem)] leading-[1.28] font-medium tracking-[-0.03em] md:mt-4 md:text-[clamp(1.7rem,3.4vw,3.05rem)] md:leading-[1.22] md:tracking-[-0.015em]`}
           >
-            Un lugar para
+            Una terraza para
             <br />
             compartir.
           </h1>
 
-          <div className="absolute inset-x-4 bottom-3 flex justify-center sm:inset-x-5 md:static md:inset-auto md:bottom-auto md:justify-start">
+          <div className="pointer-events-auto absolute inset-x-4 bottom-3 flex justify-center sm:inset-x-5 md:static md:inset-auto md:bottom-auto md:justify-start">
             <div className="hero-rise hero-rise-5 flex w-full max-w-[22rem] items-stretch justify-center gap-2 sm:max-w-[24rem] md:mt-5 md:w-auto md:max-w-none md:flex-col md:items-start lg:flex-row lg:items-center lg:gap-3">
               <Button
                 asChild
@@ -97,7 +76,7 @@ function CasaHero() {
 
       <Link
         href="/casa#cafeteria"
-        className="hero-cue absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-[calc(2rem+4vw)] z-10 hidden size-11 items-center justify-center text-cream outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cream md:inline-flex lg:left-[calc(2rem+5vw)]"
+        className="hero-cue pointer-events-auto absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-[calc(2rem+4vw)] z-10 hidden size-11 items-center justify-center text-cream outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cream md:inline-flex lg:left-[calc(2rem+5vw)]"
         aria-label="Bajar a la siguiente sección"
       >
         <ChevronDownIcon className="hero-cue-icon size-6" aria-hidden />

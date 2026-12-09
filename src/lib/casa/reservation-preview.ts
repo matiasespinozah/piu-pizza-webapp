@@ -26,7 +26,7 @@ function casaReservationPreviewGraph(): CasaOperationsGraph {
         data: {
           fixture: true,
           purpose: "test",
-          name: "Prueba · salón",
+          name: "Prueba · terraza",
           description: "Dato ficticio.",
           sortOrder: 1,
           status: "active",

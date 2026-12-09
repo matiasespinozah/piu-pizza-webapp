@@ -1,47 +1,21 @@
 import Link from "next/link"
 import { ArrowRightIcon } from "lucide-react"
 
+import { HomeSuggestionCard } from "@/components/features/home/home-suggestion-card"
 import { Reveal } from "@/components/features/home/reveal"
-import { ProductImage } from "@/components/features/menu/product-image"
 import { Button } from "@/components/ui/button"
 import { Container, Section } from "@/components/ui/layout"
-import { formatCLP } from "@/components/ui/price"
 import { Eyebrow, Heading, Text } from "@/components/ui/typography"
-import type { Product } from "@/lib/catalog/types"
+import { cartaCategoryHref } from "@/lib/catalog/carta-category-link"
+import type { Category, Product } from "@/lib/catalog/types"
 
-function SuggestionCard({ suggestion, index }: { suggestion: Product; index: number }) {
-  const order = String(index + 1).padStart(2, "0")
-
-  return (
-    <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-olive-line bg-surface-raised">
-      <div className="relative">
-        <ProductImage
-          src={suggestion.imageUrl}
-          variants={suggestion.imageVariants}
-          name={suggestion.name}
-          ratio="4/3"
-          sizes="(max-width: 1024px) 78vw, 380px"
-          className="w-full rounded-none bg-olive-wash"
-        />
-        <span className="absolute top-3 left-3 rounded-full bg-cream/90 px-2.5 py-1 font-label text-[0.6875rem] font-semibold tracking-[0.14em] text-olive">
-          {order}
-        </span>
-      </div>
-
-      <div className="flex flex-1 flex-col px-5 pt-4 pb-5">
-        <h3 className="font-heading text-[1.45rem] leading-[1.1] font-extrabold tracking-[-0.02em] text-olive">
-          {suggestion.name}
-        </h3>
-        <p className="mt-2 flex-1 text-[0.9375rem] leading-[1.5] text-olive-strong">{suggestion.description}</p>
-        <p className="mt-4 font-label text-xl font-bold tracking-[0.02em] text-terracotta tabular-nums">
-          {formatCLP(suggestion.priceClp)}
-        </p>
-      </div>
-    </article>
-  )
-}
-
-function ChefSuggestions({ suggestions }: { suggestions: readonly Product[] }) {
+function ChefSuggestions({
+  suggestions,
+  categories,
+}: {
+  suggestions: readonly Product[]
+  categories: readonly Category[]
+}) {
   return (
     <Section
       id="sugerencias"
@@ -66,7 +40,11 @@ function ChefSuggestions({ suggestions }: { suggestions: readonly Product[] }) {
               key={suggestion.id}
               className="w-[min(19.5rem,78vw)] shrink-0 snap-start lg:w-auto lg:min-w-0"
             >
-              <SuggestionCard suggestion={suggestion} index={index} />
+              <HomeSuggestionCard
+                suggestion={suggestion}
+                index={index}
+                href={cartaCategoryHref("/carta", categories, suggestion.categoryId)}
+              />
             </li>
           ))}
         </ul>
