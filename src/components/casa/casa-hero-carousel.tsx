@@ -22,14 +22,14 @@ const casaHeroSlides: readonly CasaHeroSlide[] = [
     alt: "Fachada de Casa PIÙ en Av. Santa Rosa.",
     desktopSrc: "/exterior_casapiu.png",
     mobileSrc: "/exterior_casapiu.mobile.png",
-    objectClassName: "object-[center_42%] md:object-[center_48%]",
+    objectClassName: "object-[center_42%] md:object-bottom",
   },
   {
     id: "roll",
     alt: "Roll de Casa PIÙ con relleno y presentación en la terraza.",
     desktopSrc: "/roll_casapiu_desktop.png",
     mobileSrc: "/roll_casapiu_mobile.png",
-    objectClassName: "object-[center_45%] md:object-[center_50%]",
+    objectClassName: "object-[center_45%] md:object-bottom",
   },
 ] as const
 
@@ -62,18 +62,58 @@ function CasaHeroSlidePhoto({ slide, eager }: { slide: CasaHeroSlide; eager: boo
   )
 }
 
-function CasaHeroCarousel() {
+function CasaHeroCarouselDots({
+  index,
+  onGoTo,
+  className,
+}: {
+  index: number
+  onGoTo: (next: number) => void
+  className?: string
+}) {
+  return (
+    <div className={cn(className)}>
+      <div className="flex items-center gap-2.5 rounded-full border border-cream/25 bg-olive/55 px-3.5 py-2 shadow-sm backdrop-blur-[2px]">
+        {casaHeroSlides.map((slide, dotIndex) => (
+          <button
+            key={slide.id}
+            type="button"
+            aria-label={`Mostrar foto: ${slide.alt}`}
+            aria-current={dotIndex === index ? "true" : undefined}
+            className={cn(
+              "size-2.5 rounded-full border border-cream/40 motion-safe:transition motion-safe:duration-300 md:size-3",
+              dotIndex === index ? "scale-110 bg-cream" : "bg-cream/40 hover:bg-cream/65",
+            )}
+            onClick={() => onGoTo(dotIndex)}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function CasaHeroCarousel({
+  index: controlledIndex,
+  onIndexChange,
+}: {
+  index?: number
+  onIndexChange?: (index: number) => void
+} = {}) {
   const slideCount = casaHeroSlides.length
-  const [index, setIndex] = useState(0)
+  const [uncontrolledIndex, setUncontrolledIndex] = useState(0)
+  const controlled = controlledIndex !== undefined && onIndexChange !== undefined
+  const index = controlled ? controlledIndex : uncontrolledIndex
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => false)
   const paused = useRef(false)
   const timer = useRef(0)
 
   const goTo = useCallback(
     (next: number) => {
-      setIndex(((next % slideCount) + slideCount) % slideCount)
+      const normalized = ((next % slideCount) + slideCount) % slideCount
+      if (controlled) onIndexChange?.(normalized)
+      else setUncontrolledIndex(normalized)
     },
-    [slideCount],
+    [controlled, onIndexChange, slideCount],
   )
 
   const goNext = useCallback(() => goTo(index + 1), [goTo, index])
@@ -86,7 +126,7 @@ function CasaHeroCarousel() {
       window.clearTimeout(timer.current)
       if (paused.current || document.hidden) return
       timer.current = window.setTimeout(() => {
-        setIndex((current) => (current + 1) % slideCount)
+        goTo(index + 1)
       }, AUTO_MS)
     }
 
@@ -99,7 +139,7 @@ function CasaHeroCarousel() {
       window.clearTimeout(timer.current)
       document.removeEventListener("visibilitychange", onVisibility)
     }
-  }, [index, reducedMotion, slideCount])
+  }, [goTo, index, reducedMotion, slideCount])
 
   return (
     <div
@@ -149,25 +189,15 @@ function CasaHeroCarousel() {
               <ChevronRightIcon className="size-5" aria-hidden />
             </button>
           </div>
-          <div className="pointer-events-auto absolute inset-x-0 bottom-[5.75rem] z-20 flex justify-center gap-2.5 md:bottom-5">
-            {casaHeroSlides.map((slide, dotIndex) => (
-              <button
-                key={slide.id}
-                type="button"
-                aria-label={`Mostrar foto: ${slide.alt}`}
-                aria-current={dotIndex === index ? "true" : undefined}
-                className={cn(
-                  "size-2.5 rounded-full border border-cream/30 motion-safe:transition motion-safe:duration-300",
-                  dotIndex === index ? "scale-110 bg-cream" : "bg-cream/35 hover:bg-cream/55",
-                )}
-                onClick={() => goTo(dotIndex)}
-              />
-            ))}
-          </div>
+          <CasaHeroCarouselDots
+            index={index}
+            onGoTo={goTo}
+            className="pointer-events-auto absolute inset-x-0 bottom-[5.75rem] z-20 flex justify-center md:hidden"
+          />
         </>
       ) : null}
     </div>
   )
 }
 
-export { CasaHeroCarousel, casaHeroSlides }
+export { CasaHeroCarousel, CasaHeroCarouselDots, casaHeroSlides }
