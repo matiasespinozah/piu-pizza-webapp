@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     const identity = await readCasaSession()
     if (!identity) return casaJson({ ok: false }, 401)
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
-    if (!body) return casaJson({ ok: false }, 400)
+    if (!body) return casaJson({ ok: false, message: "No pudimos leer la solicitud." }, 400)
     const result = await runCasaCatalog(identity, body)
     if (result && typeof result === "object" && "id" in result) {
       return casaJson({ ok: true, id: result.id })

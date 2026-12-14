@@ -47,8 +47,20 @@ async function readCasaCatalogSourcesTx(tx: Transaction): Promise<CasaCatalogSou
   ])
   if (categories.size >= readCap || products.size >= readCap) throw new CasaDataError("invalid-document")
   return {
-    categories: categories.docs.map((item) => ({ id: item.id, data: parseCasaCatalogCategory(item.data()) })),
-    products: products.docs.map((item) => ({ id: item.id, data: parseCasaCatalogProduct(item.data()) })),
+    categories: categories.docs.flatMap((item) => {
+      try {
+        return [{ id: item.id, data: parseCasaCatalogCategory(item.data()) }]
+      } catch {
+        return []
+      }
+    }),
+    products: products.docs.flatMap((item) => {
+      try {
+        return [{ id: item.id, data: parseCasaCatalogProduct(item.data()) }]
+      } catch {
+        return []
+      }
+    }),
   }
 }
 
@@ -74,9 +86,14 @@ function toSourceProduct(id: string, data: CasaCatalogProduct, categories: Reado
 
 function writeCasaPublicCatalogFromSources(tx: Transaction, sources: CasaCatalogSources) {
   const ids = new Set(sources.categories.map((item) => item.id))
-  const products = sources.products
-    .filter((item) => ids.has(item.data.categoryId))
-    .map((item) => toSourceProduct(item.id, item.data, ids))
+  const products = sources.products.flatMap((item) => {
+    if (!ids.has(item.data.categoryId)) return []
+    try {
+      return [toSourceProduct(item.id, item.data, ids)]
+    } catch {
+      return []
+    }
+  })
   let projected
   try {
     projected = projectPublicCatalog(
