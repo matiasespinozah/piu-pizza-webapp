@@ -94,4 +94,4 @@ function casaCatalogPhotosReady() {
   return Boolean(process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET)
 }
 
-export { casaCatalogPhotosReady, replaceCasaProductPhoto }
+export { casaCatalogPhotosReady, deleteStoredCasaPhotos, replaceCasaProductPhoto }

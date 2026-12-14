@@ -76,17 +76,18 @@ test("la carta y el personal de Casa no tocan Restaurant", async () => {
   assert.equal(menu.source, "emulator")
   assert.equal(menu.products.some((item) => item.name === "Alfa prueba" && item.priceClp === 1800), true)
   await runCasaCatalog(carta, {
-    action: "product-update",
-    id: productId,
-    categoryId,
-    name: "Alfa prueba",
-    description: "Producto de Casa",
-    priceClp: 1800,
-    availability: "available",
-    isFeatured: true,
-    isVisible: false,
-    active: true,
-    sortOrder: 1,
+    action: "save-product",
+    product: {
+      id: productId,
+      categoryId,
+      name: "Alfa prueba",
+      description: "Producto de Casa",
+      priceClp: 1800,
+      availability: "available",
+      isFeatured: true,
+      isVisible: false,
+      sortOrder: 1,
+    },
   })
   menu = await readCasaMenu()
   assert.equal(menu.products.some((item) => item.id === productId), false)

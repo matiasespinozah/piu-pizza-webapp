@@ -22,6 +22,11 @@ env:
     value: "off"
   - variable: PIU_MAINTENANCE_LOCK_ID
     value: "2026-12-03-noche"
+  # Clave del panel de mantenimiento (Configuración Restaurant y Casa). Crear en Secret Manager antes del deploy.
+  - variable: PIU_MAINTENANCE_DEV_PIN
+    secret: PIU_MAINTENANCE_DEV_PIN
+    availability:
+      - RUNTIME
   # Casa contra Firebase real y sitio público en /casa.
   - variable: PIU_CASA_PRODUCTION
     value: "on"

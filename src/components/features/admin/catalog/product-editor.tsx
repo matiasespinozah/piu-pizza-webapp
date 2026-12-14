@@ -28,7 +28,8 @@ import { Text } from "@/components/ui/typography"
 import type { AdminCategory, AdminProduct } from "@/lib/catalog/types"
 
 import { ConfirmDeleteDialog } from "./catalog-confirm"
-import { postCatalog, postCatalogPhoto, type ProductInput } from "./catalog-requests"
+import { useCatalogApi } from "./catalog-client"
+import { type ProductInput } from "./catalog-requests"
 
 const controlClass = "h-11 w-full rounded-lg border border-input bg-transparent px-3 text-base"
 
@@ -43,6 +44,7 @@ type ProductEditorProps = {
 }
 
 function ProductEditor({ open, categories, product, defaultCategoryId, onOpenChange, onRefresh, onSaved }: ProductEditorProps) {
+  const { postCatalog, postCatalogPhoto } = useCatalogApi()
   const baseline = useState(() => draftFrom(product, defaultCategoryId))[0]
   const [draft, setDraft] = useState(baseline)
   const [savedId, setSavedId] = useState<string | null>(product?.id ?? null)

@@ -66,6 +66,16 @@ test("el menú de Casa sigue el permiso y no el rol de Restaurant", () => {
   assert.deepEqual(owner, ["inicio", "reservas", "disponibilidad", "carta", "configuracion", "personal"])
 })
 
+test("la carta de Casa reutiliza el editor de Restaurant contra las APIs de Casa", () => {
+  const source = text("src/components/features/casa/admin/casa-catalog.tsx")
+  assert.match(source, /CatalogEditor/)
+  assert.match(source, /\/admin\/casa\/catalog/)
+  assert.equal(source.includes("Actualizar web"), false)
+  assert.match(text("src/server/casa/admin/catalog.ts"), /save-product/)
+  assert.match(text("src/server/casa/admin/catalog.ts"), /save-category/)
+  assert.match(text("src/server/casa/admin/catalog.ts"), /delete-product/)
+})
+
 test("el panel de Casa no escribe la sesión ni el claim de Restaurant", () => {
   const files = [
     "src/server/casa/authorization/panel.ts",

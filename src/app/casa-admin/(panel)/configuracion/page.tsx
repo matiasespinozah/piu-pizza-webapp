@@ -2,11 +2,11 @@ import type { Metadata } from "next"
 
 import { MaintenanceSiteControl } from "@/components/features/admin/maintenance-site-control"
 import { RestaurantSettings } from "@/components/features/admin/tables/restaurant-settings"
-import { CasaSettingsBoard } from "@/components/features/casa/admin/casa-settings-board"
 import { casaRequestHeader, casaRequestValue } from "@/lib/casa/session-policy"
 import { casaReservationWritesEnabled } from "@/lib/casa/reservations/writes"
 import { maintenanceHostingArmed } from "@/lib/maintenance/config"
 import { todayIsoInSantiago } from "@/lib/reservations/schedule"
+import { Heading, Text } from "@/components/ui/typography"
 import { requireCasaSection } from "@/server/casa/authorization/panel"
 import { readCasaSession } from "@/server/casa/authorization/session"
 import { casaParityStaffSession } from "@/server/casa/admin/parity-session"
@@ -47,9 +47,12 @@ export default async function CasaConfiguracionPage() {
     )
   }
   return (
-    <div className="grid gap-4">
+    <section className="mx-auto flex w-full max-w-3xl flex-col gap-3">
       {identity?.globalOwner ? <MaintenanceSiteControl armed={maintenanceHostingArmed()} snapshot={maintenance} /> : null}
-      <CasaSettingsBoard />
-    </div>
+      <Heading as="h1" size="h3">
+        Configuración
+      </Heading>
+      <Text>Este proceso no está conectado a Firestore. Desde aquí no se cambian horarios ni cupos.</Text>
+    </section>
   )
 }

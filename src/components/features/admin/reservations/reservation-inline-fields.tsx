@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { adminRequestHeader, adminRequestValue } from "@/lib/auth/session-policy"
+import { staffJsonHeaders, useReservationStaffClient } from "@/components/features/admin/reservations/reservation-staff-client"
 import type { ReservationDetail } from "@/lib/reservations/views"
 
 function TableField({ reservation }: { reservation: ReservationDetail }) {
@@ -109,6 +109,7 @@ function NoteField({ reservation }: { reservation: ReservationDetail }) {
 
 function useSave(reservation: ReservationDetail) {
   const router = useRouter()
+  const staff = useReservationStaffClient()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState("")
 
@@ -116,9 +117,9 @@ function useSave(reservation: ReservationDetail) {
     setPending(true)
     setError("")
     try {
-      const response = await fetch(`/api/admin/reservations/${reservation.id}`, {
+      const response = await fetch(staff.itemPath(reservation.id), {
         method: "PATCH",
-        headers: { "content-type": "application/json", [adminRequestHeader]: adminRequestValue },
+        headers: staffJsonHeaders(staff),
         body: JSON.stringify({ action, revision: reservation.revision, reason: "", ...fields }),
       })
       const body = (await response.json().catch(() => null)) as { message?: string } | null

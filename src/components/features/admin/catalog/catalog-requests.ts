@@ -83,4 +83,4 @@ function categoryInput(category: AdminCategory, patch: Partial<CategoryInput> = 
 }
 
 export { categoryInput, postCatalog, postCatalogPhoto, productInput }
-export type { CategoryInput, ProductInput }
+export type { CatalogResult, CategoryInput, ProductInput }
