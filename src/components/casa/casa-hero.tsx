@@ -2,7 +2,7 @@ import { Fraunces } from "next/font/google"
 import Link from "next/link"
 import { CalendarIcon, ChevronDownIcon, UtensilsCrossedIcon } from "lucide-react"
 
-import { CasaHeroCarousel } from "@/components/casa/casa-hero-carousel"
+import { CasaHeroStage } from "@/components/casa/casa-hero-stage"
 import { Button } from "@/components/ui/button"
 import { Eyebrow } from "@/components/ui/typography"
 
@@ -19,11 +19,7 @@ function CasaHero() {
       id="inicio"
       className="relative scroll-mt-0 bg-olive pt-[calc(env(safe-area-inset-top)+4rem)] md:overflow-hidden md:pt-0"
     >
-      <div className="hero-mobile-shot relative aspect-[941/1430] w-full overflow-hidden md:absolute md:inset-[-2px] md:aspect-auto md:h-auto">
-        <CasaHeroCarousel />
-        <div className="hero-mobile-overlay pointer-events-none absolute inset-0 md:hidden" aria-hidden />
-        <div className="hero-scrim pointer-events-none absolute inset-0 hidden md:block" aria-hidden />
-      </div>
+      <CasaHeroStage />
 
       <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+4rem)] z-10 flex aspect-[941/1430] flex-col items-center px-3 pt-6 text-center sm:px-5 md:relative md:inset-auto md:aspect-auto md:h-[clamp(20rem,46vw,calc(100svh-8rem))] md:items-start md:justify-center md:px-8 md:pt-24 md:pb-14 md:text-left">
         <div className="flex w-full min-w-0 flex-col items-center md:max-w-[34rem] md:items-start md:translate-x-[4vw] lg:translate-x-[5vw]">

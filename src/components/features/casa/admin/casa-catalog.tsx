@@ -86,6 +86,14 @@ function CasaCatalogBoard() {
     }
   }, [])
 
+  function visibilityMessage(product: Product, nextVisible: boolean) {
+    if (!nextVisible) return `${product.name} quedó oculto en la web.`
+    if (shortcut === "hidden") {
+      return `${product.name} volvió a la carta y salió de Ocultos. Búscalo en Todos. En el sitio puede tardar unos minutos.`
+    }
+    return `${product.name} volvió a la carta. En el sitio puede tardar unos minutos.`
+  }
+
   async function act(payload: Record<string, unknown>, message = "") {
     setPending(true)
     setError("")
@@ -97,6 +105,11 @@ function CasaCatalogBoard() {
     } finally {
       setPending(false)
     }
+  }
+
+  async function toggleVisibility(product: Product) {
+    const nextVisible = !product.isVisible
+    await act({ action: "product-update", ...product, isVisible: nextVisible }, visibilityMessage(product, nextVisible))
   }
 
   const names = new Map(categories.map((category) => [category.id, category.name]))
@@ -133,7 +146,9 @@ function CasaCatalogBoard() {
             </div>
             {view === "products" ? (
               <div className="flex shrink-0 gap-2">
-                <Button type="button" variant="secondary" className="h-11" loading={pending} onClick={() => void act({ action: "publish" }, published ? "Carta publicada de nuevo." : "Carta publicada.")}>{published ? "Publicar de nuevo" : "Publicar"}</Button>
+                <Button type="button" variant="secondary" className="h-11" loading={pending} onClick={() => void act({ action: "publish" }, "Carta actualizada en la web.")} title="Los cambios ya se publican al guardar. Úsalo solo si algo no se reflejó.">
+                  Actualizar web
+                </Button>
                 <Button type="button" variant="accent" className="h-11" onClick={() => setAddOpen(true)}><PlusIcon aria-hidden />Agregar</Button>
               </div>
             ) : null}
@@ -225,7 +240,7 @@ function CasaCatalogBoard() {
                           <span className={cn("absolute top-0.5 size-6 rounded-full bg-cream shadow-tactile", product.availability === "available" ? "right-0.5" : "left-0.5")} />
                         </span>
                       </button>
-                      <Button type="button" variant="secondary" className="h-11" disabled={pending} onClick={() => void act({ action: "product-update", ...product, isVisible: !product.isVisible })}>{product.isVisible ? "Ocultar" : "Mostrar"}</Button>
+                      <Button type="button" variant="secondary" className="h-11" disabled={pending} onClick={() => void toggleVisibility(product)}>{product.isVisible ? "Ocultar" : "Mostrar"}</Button>
                     </article>
                   </li>
                 ))}
@@ -262,7 +277,7 @@ function CasaCatalogBoard() {
                         <td className="px-3 py-3 text-olive-strong">{product.isVisible ? "Visible" : "Oculto"}</td>
                         <td className="px-4 py-3 text-right">
                           <Button type="button" variant="ghost" size="sm" className="h-11" disabled={pending} onClick={() => setEditing(product)}>Editar</Button>
-                          <Button type="button" variant="ghost" size="sm" className="h-11" disabled={pending} onClick={() => void act({ action: "product-update", ...product, isVisible: !product.isVisible })}>{product.isVisible ? "Ocultar" : "Mostrar"}</Button>
+                          <Button type="button" variant="ghost" size="sm" className="h-11" disabled={pending} onClick={() => void toggleVisibility(product)}>{product.isVisible ? "Ocultar" : "Mostrar"}</Button>
                         </td>
                       </tr>
                     ))}
