@@ -7,7 +7,13 @@ function isCasaCatalogPhotoUrl(value: string) {
     return false
   }
 
-  const hosted = url.protocol === "https:" && url.hostname === "firebasestorage.googleapis.com"
+  const hosted =
+    url.protocol === "https:" &&
+    (url.hostname === "firebasestorage.googleapis.com" ||
+      url.hostname === "firebasestorage.app" ||
+      url.hostname === "storage.googleapis.com" ||
+      url.hostname.endsWith(".firebasestorage.app") ||
+      url.hostname.endsWith(".storage.googleapis.com"))
   const emulator =
     url.protocol === "http:" &&
     (url.hostname === "127.0.0.1" || url.hostname === "localhost") &&

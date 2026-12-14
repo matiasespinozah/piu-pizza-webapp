@@ -15,6 +15,7 @@ import {
   type CasaCatalogCategory,
   type CasaCatalogProduct,
 } from "@/lib/casa/catalog"
+import { isCasaCatalogPhotoUrl } from "@/lib/casa/catalog/photos"
 import { CasaDataError } from "@/lib/casa/errors"
 import { requireDocumentId } from "@/lib/casa/ids"
 import { assertCasaDataTarget } from "@/lib/casa/target"
@@ -76,7 +77,7 @@ function toSourceProduct(id: string, data: CasaCatalogProduct, categories: Reado
     name: data.name,
     description: data.description,
     priceClp: data.priceClp,
-    imageUrl: data.imageUrl,
+    imageUrl: data.imageUrl && isCasaCatalogPhotoUrl(data.imageUrl) ? data.imageUrl : null,
     availability: data.availability,
     isFeatured: data.isFeatured,
     isVisible: data.active && data.isVisible,
@@ -166,7 +167,9 @@ async function createCasaProduct(
   await getDb().runTransaction(async (tx) => {
     if (gate) await gate(tx)
     const sources = await readCasaCatalogSourcesTx(tx)
-    if (!sources.categories.some((item) => item.id === categoryId)) throw new CasaDataError("invalid-document")
+    if (!sources.categories.some((item) => item.id === categoryId)) {
+      throw new CasaDataError("invalid-document", "Esa categoría no existe.")
+    }
     if (sources.products.some((item) => item.id === documentId)) throw new CasaDataError("invalid-document")
     tx.create(casaDocumentRef("products", documentId), parsed)
     sources.products.push({ id: documentId, data: parsed })
@@ -186,8 +189,10 @@ async function updateCasaProduct(
     if (gate) await gate(tx)
     const sources = await readCasaCatalogSourcesTx(tx)
     const current = sources.products.find((item) => item.id === documentId)
-    if (!current) throw new CasaDataError("invalid-document")
-    if (categoryId && !sources.categories.some((item) => item.id === categoryId)) throw new CasaDataError("invalid-document")
+    if (!current) throw new CasaDataError("invalid-document", "Ese producto no está en la carta.")
+    if (categoryId && !sources.categories.some((item) => item.id === categoryId)) {
+      throw new CasaDataError("invalid-document", "Esa categoría no existe.")
+    }
     const next = parseCasaCatalogProduct({ ...current.data, ...patch, updatedAt: nowStamp() })
     tx.set(casaDocumentRef("products", documentId), next)
     current.data = next
@@ -260,37 +265,50 @@ async function publishCasaCatalog(gate?: CasaWriteGate) {
 async function readCasaCatalogDraft() {
   const root = casaRoot()
   const [categories, products, published] = await Promise.all([
-    root.collection("categories").orderBy(FieldPath.documentId()).limit(80).get(),
-    root.collection("products").orderBy(FieldPath.documentId()).limit(80).get(),
+    root.collection("categories").orderBy(FieldPath.documentId()).limit(readCap).get(),
+    root.collection("products").orderBy(FieldPath.documentId()).limit(readCap).get(),
     root.collection("catalog").doc("public").get(),
   ])
+  if (categories.size >= readCap || products.size >= readCap) throw new CasaDataError("invalid-document")
   return {
-    categories: categories.docs.map((item) => {
-      const data = parseCasaCatalogCategory(item.data())
-      return {
-        id: item.id,
-        slug: data.slug,
-        name: data.name,
-        description: data.description,
-        sortOrder: data.sortOrder,
-        active: data.active,
-        isVisible: data.isVisible,
+    categories: categories.docs.flatMap((item) => {
+      try {
+        const data = parseCasaCatalogCategory(item.data())
+        return [
+          {
+            id: item.id,
+            slug: data.slug,
+            name: data.name,
+            description: data.description,
+            sortOrder: data.sortOrder,
+            active: data.active,
+            isVisible: data.isVisible,
+          },
+        ]
+      } catch {
+        return []
       }
     }),
-    products: products.docs.map((item) => {
-      const data = parseCasaCatalogProduct(item.data())
-      return {
-        id: item.id,
-        categoryId: data.categoryId,
-        name: data.name,
-        description: data.description,
-        priceClp: data.priceClp,
-        availability: data.availability,
-        isFeatured: data.isFeatured,
-        isVisible: data.isVisible,
-        active: data.active,
-        sortOrder: data.sortOrder,
-        imageUrl: data.imageUrl ?? null,
+    products: products.docs.flatMap((item) => {
+      try {
+        const data = parseCasaCatalogProduct(item.data())
+        return [
+          {
+            id: item.id,
+            categoryId: data.categoryId,
+            name: data.name,
+            description: data.description,
+            priceClp: data.priceClp,
+            availability: data.availability,
+            isFeatured: data.isFeatured,
+            isVisible: data.isVisible,
+            active: data.active,
+            sortOrder: data.sortOrder,
+            imageUrl: data.imageUrl ?? null,
+          },
+        ]
+      } catch {
+        return []
       }
     }),
     published: published.exists,

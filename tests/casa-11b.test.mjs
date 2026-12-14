@@ -49,7 +49,7 @@ test("fotos de Casa viven en casa-products y la demostración usa cookies", () =
   assert.match(proxy, /credentialCookie/)
   assert.match(proxy, /tokenCookie/)
   assert.match(proxy, /path: "\/"/)
-  assert.match(text("src/server/casa/catalog/photos.ts"), /products\.images/)
+  assert.match(text("src/server/casa/catalog/photos.ts"), /products\.update/)
 })
 
 test("recordatorios y adaptadores sin envíos reales", async () => {

@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 
 import { parseCasaCatalogProduct, readPublishedCasaCatalog } from "@/lib/casa/catalog"
+import { isUsableProductImageSrc } from "@/lib/product-image"
 import { casaCatalogFixtureEnabled, casaFixtureProducts } from "@/lib/casa/catalog-fixture"
 import { CasaDataError } from "@/lib/casa/errors"
 
@@ -24,6 +25,37 @@ const category = {
   createdAt: stamp,
   updatedAt: stamp,
 }
+
+test("un producto de Casa admite descripción vacía y foto en casa-products", () => {
+  const parsed = parseCasaCatalogProduct({
+    fixture: true,
+    purpose: "test",
+    categoryId: "cafeteria",
+    name: "Agua",
+    description: "",
+    priceClp: 1500,
+    active: true,
+    imageUrl: "https://firebasestorage.googleapis.com/v0/b/piu-pizza-cl.firebasestorage.app/o/casa-products%2Fcafeteria--agua%2Fhash.webp?alt=media&token=1",
+    availability: "available",
+    isFeatured: false,
+    isVisible: true,
+    sortOrder: 1,
+    createdAt: stamp,
+    updatedAt: stamp,
+  })
+  assert.equal(parsed.description, "")
+  assert.equal(parsed.imageUrl?.includes("casa-products"), true)
+  assert.equal(
+    isUsableProductImageSrc(
+      "https://firebasestorage.googleapis.com/v0/b/piu-pizza-cl.firebasestorage.app/o/casa-products%2Fcafeteria--agua%2Fhash.webp?alt=media&token=1",
+    ),
+    true,
+  )
+  assert.equal(
+    isUsableProductImageSrc("https://firebasestorage.googleapis.com/v0/b/demo/o/products%2Fabc%2Fhash.webp?alt=media&token=1"),
+    true,
+  )
+})
 
 test("un producto de prueba no acepta foto ni una categoría con ruta", () => {
   assert.throws(

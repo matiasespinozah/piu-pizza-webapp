@@ -1,7 +1,9 @@
+import { revalidatePath } from "next/cache"
 import { NextResponse } from "next/server"
 
+import { CasaAccessError } from "@/lib/casa/access"
 import { CasaDataError } from "@/lib/casa/errors"
-import { casaTrusted } from "@/server/casa/authorization/http"
+import { casaClosed, casaFailed, casaJson, casaTrusted } from "@/server/casa/authorization/http"
 import { readCasaSession } from "@/server/casa/authorization/session"
 import { maxUploadBytes } from "@/server/catalog/images"
 import { replaceCasaProductPhoto } from "@/server/casa/catalog/photos"
@@ -17,9 +19,11 @@ function tooLarge() {
 export async function POST(request: Request) {
   const blocked = await blockUnlessMaintenanceOwner(request)
   if (blocked) return blocked
-  if (!casaTrusted(request)) return NextResponse.json({ ok: false }, { status: 403, headers: noStore })
+  const closed = casaClosed()
+  if (closed) return closed
+  if (!casaTrusted(request)) return casaJson({ ok: false, message: "No se pudo completar la operación." }, 403)
   const identity = await readCasaSession()
-  if (!identity) return NextResponse.json({ ok: false }, { status: 401, headers: noStore })
+  if (!identity) return casaJson({ ok: false }, 401)
   const declared = Number(request.headers.get("content-length"))
   if (Number.isFinite(declared) && declared > maxBodyBytes) return tooLarge()
   const form = await request.formData().catch(() => null)
@@ -31,9 +35,16 @@ export async function POST(request: Request) {
   if (file.size > maxUploadBytes) return tooLarge()
   try {
     const saved = await replaceCasaProductPhoto(identity, id, Buffer.from(await file.arrayBuffer()))
+    revalidatePath("/casa")
+    revalidatePath("/casa/carta")
     return NextResponse.json({ ok: true, ...saved }, { headers: noStore })
   } catch (error) {
-    if (error instanceof CasaDataError) return NextResponse.json({ ok: false, message: "No se pudo guardar la foto." }, { status: 409, headers: noStore })
-    return NextResponse.json({ ok: false, message: "No se pudo guardar la foto." }, { status: 500, headers: noStore })
+    if (error instanceof CasaDataError) {
+      return NextResponse.json({ ok: false, message: error.message }, { status: error.code === "unconfigured" ? 503 : 400, headers: noStore })
+    }
+    if (error instanceof CasaAccessError) {
+      return NextResponse.json({ ok: false, message: "No autorizado." }, { status: 403, headers: noStore })
+    }
+    return casaFailed(error)
   }
 }
