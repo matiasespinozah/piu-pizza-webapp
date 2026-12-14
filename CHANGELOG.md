@@ -15,6 +15,7 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Corregido
 
+- `/casa-admin/carta`: alta, edición, ocultar, eliminar, orden, categorías y foto usan las mismas acciones que Restaurant (`save-product`, foto en `casa-products/`) y actualizan la carta pública de Casa. Las fotos de Casa se muestran en la carta (antes el visor solo aceptaba URLs de Restaurant).
 - `/casa-admin/carta`: ocultar un producto sin descripción (aguas, bebidas) ya no responde 400; el guardado admite texto vacío, como en Restaurant.
 - Mantenimiento global (Restaurant y Casa): el panel queda colapsado hasta ingresar `PIU_MAINTENANCE_DEV_PIN`; la API exige la misma clave en cabecera para cambiar el estado.
 - `/casa-admin/carta` usa el mismo editor de Restaurant (productos, categorías, orden, ocultar, fotos, eliminar), contra `branches/casa-piu/` y sin el botón «Actualizar web».

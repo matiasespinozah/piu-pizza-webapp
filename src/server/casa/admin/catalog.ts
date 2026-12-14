@@ -62,8 +62,10 @@ function productDocumentId(value: unknown) {
   return requireDocumentId(value.trim())
 }
 
-function whole(value: unknown) {
-  if (typeof value !== "number" || !Number.isInteger(value)) throw new CasaDataError("invalid-document")
+function whole(value: unknown, max = 1_000_000) {
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value > max) {
+    throw new CasaDataError("invalid-document", "Revisa los datos. Hay un campo vacío o un precio que no es un entero.")
+  }
   return value
 }
 
@@ -116,7 +118,7 @@ async function saveCategoryLikeRestaurant(actor: unknown, raw: unknown) {
   if (!input) throw new CasaDataError("invalid-document", "Revisa los datos de la categoría.")
   const name = text(input.name, 80)
   const description = optionalText(input.description, 280)
-  const sortOrder = whole(input.sortOrder)
+  const sortOrder = whole(input.sortOrder, 999)
   const isVisible = flag(input.isVisible)
   const existingId = typeof input.id === "string" && input.id.trim() ? text(input.id, 80) : null
   if (existingId) {
@@ -146,7 +148,7 @@ async function saveCategoryLikeRestaurant(actor: unknown, raw: unknown) {
 async function saveProductLikeRestaurant(actor: unknown, raw: unknown) {
   const input = asRecord(raw)
   if (!input) throw new CasaDataError("invalid-document", "Revisa los datos del producto.")
-  const categoryId = text(input.categoryId, 80)
+  const categoryId = requireDocumentId(text(input.categoryId, 80))
   const name = text(input.name, 80)
   const description = productDescription(input.description)
   const priceClp = whole(input.priceClp)
@@ -154,7 +156,7 @@ async function saveProductLikeRestaurant(actor: unknown, raw: unknown) {
   if (!availability) throw new CasaDataError("invalid-document", "Revisa los datos. Hay un campo vacío o un precio que no es un entero.")
   const isVisible = flag(input.isVisible)
   const isFeatured = flag(input.isFeatured)
-  const sortOrder = whole(input.sortOrder)
+  const sortOrder = whole(input.sortOrder, 999)
   const existingId = productDocumentId(input.id)
   if (existingId) {
     await updateCasaProduct(
@@ -178,11 +180,7 @@ async function saveProductLikeRestaurant(actor: unknown, raw: unknown) {
       isVisible,
       sortOrder,
     },
-    async (tx) => {
-      await authorizeCasaWrite(actor, "products.create", tx)
-      await authorizeCasaWrite(actor, "products.price", tx)
-      await authorizeCasaWrite(actor, "products.availability", tx)
-    },
+    gateFor(actor, "products.create"),
   )
   return { id }
 }
@@ -249,15 +247,13 @@ async function runCasaCatalog(actor: unknown, body: Record<string, unknown>) {
         isVisible: flag(body.isVisible),
         sortOrder: whole(body.sortOrder),
       },
-      async (tx) => {
-        await authorizeCasaWrite(actor, "products.create", tx)
-        await authorizeCasaWrite(actor, "products.price", tx)
-        await authorizeCasaWrite(actor, "products.availability", tx)
-      },
+      gateFor(actor, "products.create"),
     )
   }
   if (action === "product-set-visibility") {
-    return updateCasaProduct(text(body.id, 80), { isVisible: flag(body.isVisible) }, gateFor(actor, "products.update"))
+    const id = productDocumentId(body.id)
+    if (!id) throw new CasaDataError("invalid-document", "Falta el producto.")
+    return updateCasaProduct(id, { isVisible: flag(body.isVisible) }, gateFor(actor, "products.update"))
   }
   if (action === "product-set-availability") {
     const availability = body.availability === "unavailable" ? "unavailable" : body.availability === "available" ? "available" : null
