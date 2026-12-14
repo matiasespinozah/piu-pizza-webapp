@@ -81,11 +81,13 @@ function ReservationListCard({
   href,
   selected,
   actions,
+  hideZone = false,
 }: {
   item: ReservationListItem
   href: string
   selected: boolean
   actions?: ReactNode
+  hideZone?: boolean
 }) {
   const tone = statusTone[item.status]
   return (
@@ -113,10 +115,12 @@ function ReservationListCard({
               <Users aria-hidden className="size-3.5 text-olive-muted" />
               {item.partySize}
             </span>
-            <span className="inline-flex items-center gap-1">
-              <MapPin aria-hidden className="size-3.5 text-olive-muted" />
-              {item.zoneLabel ?? zoneConfig(item.preferredZone).label}
-            </span>
+            {hideZone ? null : (
+              <span className="inline-flex items-center gap-1">
+                <MapPin aria-hidden className="size-3.5 text-olive-muted" />
+                {item.zoneLabel ?? zoneConfig(item.preferredZone).label}
+              </span>
+            )}
             <span className="font-label text-xs text-olive-muted">{item.referenceCode}</span>
           </span>
         </span>

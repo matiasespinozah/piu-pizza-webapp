@@ -27,7 +27,8 @@ import { newCategoryId } from "@/lib/catalog/slug"
 import type { AdminCategory } from "@/lib/catalog/types"
 
 import { ConfirmDeleteDialog } from "./catalog-confirm"
-import { postCatalog, type CategoryInput } from "./catalog-requests"
+import { useCatalogApi } from "./catalog-client"
+import { type CategoryInput } from "./catalog-requests"
 
 type CategoryEditorProps = {
   open: boolean
@@ -39,6 +40,7 @@ type CategoryEditorProps = {
 }
 
 function CategoryEditor({ open, category, existingIds, nextOrder, onOpenChange, onSaved }: CategoryEditorProps) {
+  const { postCatalog } = useCatalogApi()
   const baseline = useState(() => draftFrom(category, nextOrder))[0]
   const [draft, setDraft] = useState(baseline)
   const [fieldError, setFieldError] = useState("")

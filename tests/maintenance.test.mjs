@@ -14,6 +14,7 @@ import {
 } from "../src/lib/maintenance/paths.ts"
 import { maintenanceDocumentHtml } from "../src/lib/maintenance/document.ts"
 import { applyMaintenanceDeployLock, resolveMaintenanceState } from "../src/lib/maintenance/schedule.ts"
+import { maintenanceDevPinConfigured, verifyMaintenanceDevPin } from "../src/server/maintenance/dev-pin.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 
@@ -30,6 +31,14 @@ function walk(dir) {
   }
   return files
 }
+
+test("la clave de desarrollador se valida solo en el servidor", () => {
+  assert.equal(maintenanceDevPinConfigured({}), false)
+  assert.equal(maintenanceDevPinConfigured({ PIU_MAINTENANCE_DEV_PIN: "2001" }), true)
+  assert.equal(verifyMaintenanceDevPin("2001", { PIU_MAINTENANCE_DEV_PIN: "2001" }), true)
+  assert.equal(verifyMaintenanceDevPin("2000", { PIU_MAINTENANCE_DEV_PIN: "2001" }), false)
+  assert.equal(verifyMaintenanceDevPin("", { PIU_MAINTENANCE_DEV_PIN: "2001" }), false)
+})
 
 test("el mantenimiento del hosting nace apagado sin PIU_MAINTENANCE_MODE", () => {
   assert.equal(maintenanceHostingArmed({}), false)

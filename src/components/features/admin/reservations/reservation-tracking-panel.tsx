@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation"
 import { Link2 } from "lucide-react"
 
 import { DetailSection } from "@/components/features/admin/reservations/reservation-admin-ui"
+import { staffJsonHeaders, useReservationStaffClient } from "@/components/features/admin/reservations/reservation-staff-client"
 import { Button } from "@/components/ui/button"
-import { adminRequestHeader, adminRequestValue } from "@/lib/auth/session-policy"
-import { trackingHref } from "@/lib/reservations/tracking-link"
 import type { ReservationDetail } from "@/lib/reservations/views"
 
 function ReservationTrackingPanel({ reservation }: { reservation: ReservationDetail }) {
   const router = useRouter()
+  const staff = useReservationStaffClient()
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState("")
   const [link, setLink] = useState("")
@@ -20,9 +20,9 @@ function ReservationTrackingPanel({ reservation }: { reservation: ReservationDet
     setPending(true)
     setMessage("")
     try {
-      const response = await fetch(`/api/admin/reservations/${reservation.id}`, {
+      const response = await fetch(staff.itemPath(reservation.id), {
         method: "PATCH",
-        headers: { "content-type": "application/json", [adminRequestHeader]: adminRequestValue },
+        headers: staffJsonHeaders(staff),
         body: JSON.stringify({ action: "share_tracking", revision: reservation.revision }),
       })
       const body = (await response.json().catch(() => null)) as { message?: string; trackingToken?: string } | null
@@ -30,7 +30,7 @@ function ReservationTrackingPanel({ reservation }: { reservation: ReservationDet
         setMessage(body?.message || "No se pudo copiar el enlace.")
         return
       }
-      const url = new URL(trackingHref(body.trackingToken), window.location.origin).href
+      const url = new URL(staff.trackingPath(body.trackingToken), window.location.origin).href
       setLink(url)
       try {
         await navigator.clipboard.writeText(url)

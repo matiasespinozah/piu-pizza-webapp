@@ -59,8 +59,15 @@ function parseCasaCatalogCategory(data: unknown) {
   return parsed.data
 }
 
+function normalizeCasaCatalogRecord(data: unknown) {
+  if (typeof data !== "object" || data === null || Array.isArray(data)) return data
+  const next = { ...data } as Record<string, unknown>
+  if (next.imageUrl === "") next.imageUrl = null
+  return next
+}
+
 function parseCasaCatalogProduct(data: unknown) {
-  const parsed = casaCatalogProductSchema.safeParse(data)
+  const parsed = casaCatalogProductSchema.safeParse(normalizeCasaCatalogRecord(data))
   if (!parsed.success) throw new CasaDataError("invalid-document")
   requireDocumentId(parsed.data.categoryId)
   return parsed.data

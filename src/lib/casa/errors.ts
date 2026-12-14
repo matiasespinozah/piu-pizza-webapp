@@ -31,6 +31,8 @@ class CasaDataError extends Error {
     const message =
       code === "conflict" && reason === "retry-exhausted"
         ? "Hay mucha demanda en este momento. Espera unos segundos y vuelve a intentar. Si ya enviaste la solicitud, usa el enlace de seguimiento."
+        : reason.trim()
+          ? reason
         : {
             "invalid-id": "El identificador de Casa PIÙ no es válido.",
             escape: "Esa referencia intenta salir del árbol de Casa PIÙ.",

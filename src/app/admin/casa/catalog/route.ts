@@ -30,6 +30,9 @@ export async function POST(request: Request) {
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null
     if (!body) return casaJson({ ok: false }, 400)
     const result = await runCasaCatalog(identity, body)
+    if (result && typeof result === "object" && "id" in result) {
+      return casaJson({ ok: true, id: result.id })
+    }
     return casaJson({ ok: true, result })
   } catch (error) {
     return casaFailed(error)

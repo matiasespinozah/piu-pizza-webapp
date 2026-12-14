@@ -6,12 +6,13 @@ import { CalendarClock, Check, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { ReservationRescheduleSheet } from "@/components/features/admin/reservations/reservation-reschedule-sheet"
-import { adminRequestHeader, adminRequestValue } from "@/lib/auth/session-policy"
+import { staffJsonHeaders, useReservationStaffClient } from "@/components/features/admin/reservations/reservation-staff-client"
 import type { StaffAction } from "@/lib/reservations/transitions"
 import type { ReservationListItem } from "@/lib/reservations/views"
 
 function ReservationQuickActions({ item }: { item: ReservationListItem }) {
   const router = useRouter()
+  const staff = useReservationStaffClient()
   const [armed, setArmed] = useState<StaffAction | null>(null)
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState("")
@@ -30,9 +31,9 @@ function ReservationQuickActions({ item }: { item: ReservationListItem }) {
     setPending(true)
     setMessage("")
     try {
-      const response = await fetch(`/api/admin/reservations/${id}`, {
+      const response = await fetch(staff.itemPath(id), {
         method: "PATCH",
-        headers: { "content-type": "application/json", [adminRequestHeader]: adminRequestValue },
+        headers: staffJsonHeaders(staff),
         body: JSON.stringify({ action, revision, reason: "" }),
       })
       const body = (await response.json().catch(() => null)) as { message?: string; code?: string } | null
