@@ -81,7 +81,7 @@ test("la carta y el personal de Casa no tocan Restaurant", async () => {
       id: productId,
       categoryId,
       name: "Alfa prueba",
-      description: "Producto de Casa",
+      description: "",
       priceClp: 1800,
       availability: "available",
       isFeatured: true,
