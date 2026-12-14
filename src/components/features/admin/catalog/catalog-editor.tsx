@@ -46,7 +46,8 @@ import type { AdminCategory, AdminProduct } from "@/lib/catalog/types"
 import "../admin-shell.css"
 import { CategoryEditor } from "./category-editor"
 import { CategoryOrder } from "./category-order"
-import { postCatalog, productInput } from "./catalog-requests"
+import { useCatalogApi } from "./catalog-client"
+import { productInput } from "./catalog-requests"
 import { ConfirmDeleteDialog } from "./catalog-confirm"
 import { CategoryFlag, ProductFlags } from "./catalog-status"
 import { ProductEditor } from "./product-editor"
@@ -64,6 +65,7 @@ const shortcutLabel: Record<Shortcut, string> = {
 }
 
 function CatalogEditor({ categories, products }: { categories: AdminCategory[]; products: AdminProduct[] }) {
+  const { postCatalog } = useCatalogApi()
   const router = useRouter()
   const pendingScroll = useRef<number | null>(null)
   const orderLock = useRef(false)

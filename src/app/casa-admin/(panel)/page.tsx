@@ -76,6 +76,8 @@ export default async function CasaAdminHomePage() {
       closed={closed}
       measure={measure}
       root="/casa-admin"
+      hideZone
+      occupancyNote="Cupos web del local. No mide mesas físicas ocupadas."
     />
   )
 }

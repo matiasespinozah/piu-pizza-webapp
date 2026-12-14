@@ -71,6 +71,7 @@ const result = spawnSync(
       GCLOUD_PROJECT: "demo-piu-pizza",
       PIU_FIREBASE_DATA: "on",
       PIU_MAINTENANCE_MODE: "on",
+      PIU_MAINTENANCE_DEV_PIN: "2001",
       FIRESTORE_EMULATOR_HOST: `127.0.0.1:${firestorePort}`,
       FIREBASE_AUTH_EMULATOR_HOST: `127.0.0.1:${authPort}`,
     },

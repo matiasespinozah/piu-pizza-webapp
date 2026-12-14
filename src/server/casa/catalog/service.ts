@@ -2,7 +2,13 @@ import "server-only"
 
 import { FieldPath, type Transaction } from "firebase-admin/firestore"
 
-import { projectPublicCatalog, assertPublicCatalogFits, type SourceCategory, type SourceProduct } from "@/lib/catalog/public-snapshot"
+import {
+  projectPublicCatalog,
+  assertPublicCatalogFits,
+  PublicCatalogTooLargeError,
+  type SourceCategory,
+  type SourceProduct,
+} from "@/lib/catalog/public-snapshot"
 import {
   parseCasaCatalogCategory,
   parseCasaCatalogProduct,
@@ -68,11 +74,22 @@ function toSourceProduct(id: string, data: CasaCatalogProduct, categories: Reado
 
 function writeCasaPublicCatalogFromSources(tx: Transaction, sources: CasaCatalogSources) {
   const ids = new Set(sources.categories.map((item) => item.id))
-  const projected = projectPublicCatalog(
-    sources.categories.map((item) => toSourceCategory(item.id, item.data)),
-    sources.products.map((item) => toSourceProduct(item.id, item.data, ids)),
-  )
-  assertPublicCatalogFits(projected)
+  const products = sources.products
+    .filter((item) => ids.has(item.data.categoryId))
+    .map((item) => toSourceProduct(item.id, item.data, ids))
+  let projected
+  try {
+    projected = projectPublicCatalog(
+      sources.categories.map((item) => toSourceCategory(item.id, item.data)),
+      products,
+    )
+    assertPublicCatalogFits(projected)
+  } catch (error) {
+    if (error instanceof PublicCatalogTooLargeError) {
+      throw new CasaDataError("invalid-document", "La carta supera lo que se puede publicar de una vez.")
+    }
+    throw error
+  }
   tx.set(casaRoot().collection("catalog").doc("public"), {
     fixture: true,
     purpose: "test",
@@ -162,6 +179,54 @@ async function updateCasaProduct(
   return documentId
 }
 
+async function reorderCasaCategories(moves: readonly { id: string; sortOrder: number }[], gate?: CasaWriteGate) {
+  const parsedMoves = moves.map((move) => ({ id: requireDocumentId(move.id), sortOrder: move.sortOrder }))
+  await getDb().runTransaction(async (tx) => {
+    if (gate) await gate(tx)
+    const sources = await readCasaCatalogSourcesTx(tx)
+    for (const move of parsedMoves) {
+      const current = sources.categories.find((item) => item.id === move.id)
+      if (!current) throw new CasaDataError("invalid-document", "Esa categoría no está en la carta.")
+      current.data = parseCasaCatalogCategory({ ...current.data, sortOrder: move.sortOrder, updatedAt: nowStamp() })
+      tx.set(casaDocumentRef("categories", move.id), current.data)
+    }
+    writeCasaPublicCatalogFromSources(tx, sources)
+  })
+}
+
+async function deleteCasaCategory(id: string, gate?: CasaWriteGate) {
+  const documentId = requireDocumentId(id)
+  await getDb().runTransaction(async (tx) => {
+    if (gate) await gate(tx)
+    const sources = await readCasaCatalogSourcesTx(tx)
+    if (!sources.categories.some((item) => item.id === documentId)) {
+      throw new CasaDataError("invalid-document", "Esa categoría no está en la carta.")
+    }
+    if (sources.products.some((item) => item.data.categoryId === documentId)) {
+      throw new CasaDataError("conflict", "Esa categoría todavía tiene productos. Muévelos o elimínalos antes.")
+    }
+    tx.delete(casaDocumentRef("categories", documentId))
+    sources.categories = sources.categories.filter((item) => item.id !== documentId)
+    writeCasaPublicCatalogFromSources(tx, sources)
+  })
+  return documentId
+}
+
+async function deleteCasaProduct(id: string, gate?: CasaWriteGate) {
+  const documentId = requireDocumentId(id)
+  await getDb().runTransaction(async (tx) => {
+    if (gate) await gate(tx)
+    const sources = await readCasaCatalogSourcesTx(tx)
+    if (!sources.products.some((item) => item.id === documentId)) {
+      throw new CasaDataError("invalid-document", "Ese producto no está en la carta.")
+    }
+    tx.delete(casaDocumentRef("products", documentId))
+    sources.products = sources.products.filter((item) => item.id !== documentId)
+    writeCasaPublicCatalogFromSources(tx, sources)
+  })
+  return documentId
+}
+
 /** Arma la proyección y la guarda solo en el árbol de Casa. Si falla, no escribe. */
 async function publishCasaCatalog(gate?: CasaWriteGate) {
   let path = ""
@@ -187,8 +252,9 @@ async function readCasaCatalogDraft() {
       const data = parseCasaCatalogCategory(item.data())
       return {
         id: item.id,
+        slug: data.slug,
         name: data.name,
-        description: data.description ?? "",
+        description: data.description,
         sortOrder: data.sortOrder,
         active: data.active,
         isVisible: data.isVisible,
@@ -217,9 +283,12 @@ async function readCasaCatalogDraft() {
 export {
   createCasaCategory,
   createCasaProduct,
+  deleteCasaCategory,
+  deleteCasaProduct,
   publishCasaCatalog,
   readCasaCatalogDraft,
   readCasaCatalogSourcesTx,
+  reorderCasaCategories,
   updateCasaCategory,
   updateCasaProduct,
   writeCasaPublicCatalogFromSources,

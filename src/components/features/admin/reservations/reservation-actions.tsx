@@ -6,9 +6,9 @@ import { Ban, CalendarCheck, CalendarClock, CheckCheck, CircleCheck, XCircle, ty
 import { cn } from "cn"
 
 import { ReservationRescheduleSheet } from "@/components/features/admin/reservations/reservation-reschedule-sheet"
+import { staffJsonHeaders, useReservationStaffClient } from "@/components/features/admin/reservations/reservation-staff-client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { adminRequestHeader, adminRequestValue } from "@/lib/auth/session-policy"
 import type { ReservationDetail } from "@/lib/reservations/views"
 import type { StaffAction } from "@/lib/reservations/transitions"
 
@@ -35,6 +35,7 @@ const softCapacity = new Set([
 
 function ReservationActions({ reservation }: { reservation: ReservationDetail }) {
   const router = useRouter()
+  const staff = useReservationStaffClient()
   const [armed, setArmed] = useState<StaffAction | null>(null)
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState("")
@@ -52,9 +53,9 @@ function ReservationActions({ reservation }: { reservation: ReservationDetail })
     setPending(true)
     setMessage("")
     try {
-      const response = await fetch(`/api/admin/reservations/${reservation.id}`, {
+      const response = await fetch(staff.itemPath(reservation.id), {
         method: "PATCH",
-        headers: { "content-type": "application/json", [adminRequestHeader]: adminRequestValue },
+        headers: staffJsonHeaders(staff),
         body: JSON.stringify({
           action,
           revision: reservation.revision,

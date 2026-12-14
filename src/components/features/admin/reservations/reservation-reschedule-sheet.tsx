@@ -7,9 +7,8 @@ import { Check, Link2, MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
-import { adminRequestHeader, adminRequestValue } from "@/lib/auth/session-policy"
+import { staffJsonHeaders, useReservationStaffClient } from "@/components/features/admin/reservations/reservation-staff-client"
 import { zoneConfig } from "@/lib/reservations/configuration"
-import { trackingHref } from "@/lib/reservations/tracking-link"
 import { normalizeChileMobile } from "@/lib/reservations/validation"
 import type { ReservationZone } from "@/lib/reservations/types"
 
@@ -28,15 +27,14 @@ type ReservationRescheduleSheetProps = {
 
 const fieldClass = "h-11 w-full min-w-0 max-w-full rounded-xl border border-input bg-cream px-3 text-base"
 
-function absoluteTrackingHref(token: string) {
-  const path = trackingHref(token)
+function absoluteTrackingHref(path: string) {
   if (typeof window === "undefined") return path
   return new URL(path, window.location.origin).href
 }
 
-function whatsappHref(phone: string, name: string, url: string) {
+function whatsappHref(phone: string, name: string, url: string, venueName: string) {
   const digits = phone.replace(/\D/g, "")
-  const text = `Hola ${name.trim()}, reagendamos tu reserva en PIÙ. Quedó pendiente de confirmación. Puedes ver el estado aquí: ${url}`
+  const text = `Hola ${name.trim()}, reagendamos tu reserva en ${venueName}. Quedó pendiente de confirmación. Puedes ver el estado aquí: ${url}`
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
 }
 
@@ -53,6 +51,7 @@ function ReservationRescheduleSheet({
   zone,
 }: ReservationRescheduleSheetProps) {
   const router = useRouter()
+  const staff = useReservationStaffClient()
   const [visitDate, setVisitDate] = useState(date)
   const [visitTime, setVisitTime] = useState(time)
   const [visitZone, setVisitZone] = useState<ReservationZone>(zone)
@@ -83,7 +82,7 @@ function ReservationRescheduleSheet({
   useEffect(() => {
     if (!open) return
     let active = true
-    void fetch(`/api/admin/reservations/${id}`, { cache: "no-store" })
+    void fetch(staff.itemPath(id), { cache: "no-store" })
       .then(async (response) => {
         if (!response.ok) return null
         return (await response.json()) as { reservation?: { customerPhone?: string; revision?: number } }
@@ -97,15 +96,15 @@ function ReservationRescheduleSheet({
     return () => {
       active = false
     }
-  }, [open, id, revision, date, time, zone])
+  }, [open, id, revision, date, time, zone, staff])
 
   async function save() {
     setPending(true)
     setError("")
     try {
-      const response = await fetch(`/api/admin/reservations/${id}`, {
+      const response = await fetch(staff.itemPath(id), {
         method: "PATCH",
-        headers: { "content-type": "application/json", [adminRequestHeader]: adminRequestValue },
+        headers: staffJsonHeaders(staff),
         body: JSON.stringify({
           action: "reschedule",
           revision: currentRevision,
@@ -120,7 +119,7 @@ function ReservationRescheduleSheet({
         setError(body?.message || "No se pudo reagendar.")
         return
       }
-      setLink(typeof body?.trackingToken === "string" ? absoluteTrackingHref(body.trackingToken) : "")
+      setLink(typeof body?.trackingToken === "string" ? absoluteTrackingHref(staff.trackingPath(body.trackingToken)) : "")
       setSaved(true)
       router.refresh()
     } catch {
@@ -142,7 +141,7 @@ function ReservationRescheduleSheet({
   }
 
   const mobile = normalizeChileMobile(phone)
-  const sendHref = saved && link && mobile ? whatsappHref(mobile, customerName, link) : ""
+  const sendHref = saved && link && mobile ? whatsappHref(mobile, customerName, link, staff.venueName) : ""
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -190,13 +189,15 @@ function ReservationRescheduleSheet({
               Hora
               <Input type="time" value={visitTime} onChange={(event) => setVisitTime(event.target.value)} aria-label="Hora de la reserva" className="bg-cream" />
             </label>
-            <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold text-olive">
-              Zona
-              <select value={visitZone} onChange={(event) => setVisitZone(event.target.value === "terrace" ? "terrace" : "salon")} aria-label="Zona de la reserva" className={fieldClass}>
-                <option value="salon">{zoneConfig("salon").label}</option>
-                <option value="terrace">{zoneConfig("terrace").label}</option>
-              </select>
-            </label>
+            {staff.hideZone ? null : (
+              <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold text-olive">
+                Zona
+                <select value={visitZone} onChange={(event) => setVisitZone(event.target.value === "terrace" ? "terrace" : "salon")} aria-label="Zona de la reserva" className={fieldClass}>
+                  <option value="salon">{zoneConfig("salon").label}</option>
+                  <option value="terrace">{zoneConfig("terrace").label}</option>
+                </select>
+              </label>
+            )}
           </div>
         )}
         {error ? (

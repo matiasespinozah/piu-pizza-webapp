@@ -9,8 +9,14 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Admin Casa (Inicio, Reservas, Disponibilidad, Configuración, Personal): mismas pantallas y componentes que Restaurant, contra APIs de Casa y sin salón/terraza. Restaurant no cambia de diseño.
+
 ### Corregido
 
+- Mantenimiento global (Restaurant y Casa): el panel queda colapsado hasta ingresar `PIU_MAINTENANCE_DEV_PIN`; la API exige la misma clave en cabecera para cambiar el estado.
+- `/casa-admin/carta` usa el mismo editor de Restaurant (productos, categorías, orden, ocultar, fotos, eliminar), contra `branches/casa-piu/` y sin el botón «Actualizar web».
 - `/casa-admin/carta`: al guardar (ocultar, precio, foto, etc.) se actualiza `branches/casa-piu/catalog/public` en la misma transacción que el borrador, como en Restaurant.
 - Hero de Casa en escritorio: foto anclada abajo, sin parallax que recortaba el borde, puntos del carrusel visibles sobre el hero (móvil sin cambios).
 - `public-surface.test.mjs`: permite lecturas de servidor en `casa-home` y `casa-reservation-header`, como en Restaurant.

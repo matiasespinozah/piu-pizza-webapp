@@ -5,6 +5,7 @@ import { Search } from "lucide-react"
 import { cn } from "cn"
 
 import { Button } from "@/components/ui/button"
+import { useReservationStaffClient } from "@/components/features/admin/reservations/reservation-staff-client"
 
 type ReservationFiltersProps = {
   q?: string
@@ -20,6 +21,7 @@ const fieldClass =
   "admin-control w-full min-w-0 max-w-full outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
 
 function ReservationFilters({ q, date, status, zone, view, month, active }: ReservationFiltersProps) {
+  const staff = useReservationStaffClient()
   const [open, setOpen] = useState(false)
 
   return (
@@ -38,7 +40,7 @@ function ReservationFilters({ q, date, status, zone, view, month, active }: Rese
         <div className="overflow-hidden" inert={open ? undefined : true}>
           <form
             method="get"
-            action="/admin/reservas"
+            action={staff.reservasPath}
             className={cn(
               "flex min-w-0 flex-col gap-3 pt-3 lg:flex-row lg:flex-wrap lg:items-end",
               open && "motion-safe:animate-in motion-safe:slide-in-from-right-8 motion-safe:fade-in-0 motion-safe:duration-300",
@@ -68,21 +70,23 @@ function ReservationFilters({ q, date, status, zone, view, month, active }: Rese
                 <option value="completed">Finalizada</option>
               </select>
             </label>
-            <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold text-olive lg:w-36">
-              Zona
-              <select name="zone" defaultValue={zone ?? ""} className={fieldClass}>
-                <option value="">Todas</option>
-                <option value="salon">Salón</option>
-                <option value="terrace">Terraza</option>
-              </select>
-            </label>
+            {staff.hideZone ? null : (
+              <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold text-olive lg:w-36">
+                Zona
+                <select name="zone" defaultValue={zone ?? ""} className={fieldClass}>
+                  <option value="">Todas</option>
+                  <option value="salon">Salón</option>
+                  <option value="terrace">Terraza</option>
+                </select>
+              </label>
+            )}
             {view ? <input type="hidden" name="view" value={view} /> : null}
             {month ? <input type="hidden" name="month" value={month} /> : null}
             <Button type="submit" className="h-11">
               Aplicar
             </Button>
             {active ? (
-              <a href="/admin/reservas" className="inline-flex h-11 items-center text-sm font-semibold text-olive underline underline-offset-4">
+              <a href={staff.reservasPath} className="inline-flex h-11 items-center text-sm font-semibold text-olive underline underline-offset-4">
                 Limpiar
               </a>
             ) : null}

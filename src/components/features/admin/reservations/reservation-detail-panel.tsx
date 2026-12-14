@@ -30,7 +30,17 @@ const actionLabel: Record<string, string> = {
 }
 
 /** Ficha de una solicitud: visita, contacto, observaciones, mesa, acciones, seguimiento e historial. */
-function ReservationDetailPanel({ detail, backHref, className }: { detail: ReservationDetail; backHref: string; className?: string }) {
+function ReservationDetailPanel({
+  detail,
+  backHref,
+  className,
+  hideZone = false,
+}: {
+  detail: ReservationDetail
+  backHref: string
+  className?: string
+  hideZone?: boolean
+}) {
   return (
     <article id="detalle" className={cn("admin-card scroll-mt-4 overflow-hidden", className)}>
       <header className="flex flex-col gap-3 px-4 py-4 sm:px-5">
@@ -55,7 +65,7 @@ function ReservationDetailPanel({ detail, backHref, className }: { detail: Reser
           <DetailFact label="Fecha" value={formatVisitDate(detail.date)} wide />
           <DetailFact label="Hora" value={detail.preferredTime} />
           <DetailFact label="Personas" value={String(detail.partySize)} />
-          <DetailFact label="Zona" value={zoneConfig(detail.preferredZone).label} wide />
+          {hideZone ? null : <DetailFact label="Zona" value={zoneConfig(detail.preferredZone).label} wide />}
         </dl>
       </DetailSection>
 

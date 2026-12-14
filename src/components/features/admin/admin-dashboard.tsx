@@ -55,6 +55,8 @@ function AdminDashboard({
   closed,
   measure = false,
   root = "/admin",
+  hideZone = false,
+  occupancyNote = "Cupos web de salón y terraza. No mide mesas físicas ocupadas.",
 }: {
   today: string
   ready: boolean
@@ -65,6 +67,8 @@ function AdminDashboard({
   closed: boolean
   measure?: boolean
   root?: string
+  hideZone?: boolean
+  occupancyNote?: string
 }) {
   return (
     <div className="mx-auto flex w-full max-w-[76rem] min-w-0 flex-col gap-3.5 lg:gap-5">
@@ -118,7 +122,7 @@ function AdminDashboard({
                     <span className="row-span-2 font-semibold text-olive-strong">{item.preferredTime}</span>
                     <span className="truncate font-semibold text-olive">{item.customerName}</span>
                     <span className="truncate text-xs text-olive-muted">
-                      {item.partySize} pers. · {zoneText(item)}
+                      {hideZone ? `${item.partySize} pers.` : `${item.partySize} pers. · ${zoneText(item)}`}
                     </span>
                   </Link>
                 </li>
@@ -157,7 +161,7 @@ function AdminDashboard({
           </Link>
         </div>
         {rows && rows.length > 0 ? <DashboardQuotaChart rows={rows} /> : <p className="py-6 text-sm text-olive-muted">{closed ? "Hoy no hay horario de reservas." : "Todavía no hay personas configuradas para graficar este día."}</p>}
-        <p className="mt-2 text-[0.6875rem] leading-snug text-olive-muted">Cupos web de salón y terraza. No mide mesas físicas ocupadas.</p>
+        <p className="mt-2 text-[0.6875rem] leading-snug text-olive-muted">{occupancyNote}</p>
       </section>
 
       <section className="admin-card px-3.5 py-3.5">

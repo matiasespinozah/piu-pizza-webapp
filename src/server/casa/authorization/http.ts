@@ -21,12 +21,14 @@ function casaStatus(error: unknown) {
     if (error.code === "invalid-identity" || error.code === "unknown-permission") return 400
     return 403
   }
+  if (error instanceof CasaDataError && error.code === "conflict") return 409
   if (error instanceof CasaDataError && (error.code === "invalid-id" || error.code === "invalid-document")) return 400
   return 400
 }
 
 function casaFailed(error: unknown) {
-  return casaJson({ ok: false }, casaStatus(error))
+  const message = error instanceof Error && error.message.trim() ? error.message : undefined
+  return casaJson({ ok: false, ...(message ? { message } : {}) }, casaStatus(error))
 }
 
 function casaClosed() {

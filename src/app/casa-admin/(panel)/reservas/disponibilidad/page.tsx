@@ -54,7 +54,7 @@ export default async function CasaDisponibilidadPage({ searchParams }: { searchP
             Disponibilidad de reservas
           </Heading>
           <p className="text-sm text-olive-muted">
-            Capacidad general por franja. Las confirmadas ocupan cupo; las pendientes aparecen en llegadas y ocupan al confirmar.
+            Cada media hora: cuántas personas siguen libres y cuántas llegan. Una reserva confirmada ocupa a su grupo durante la duración. Las pendientes se ven en las que llegan y ocupan lugar al confirmar. Se actualiza sola mientras esta página está abierta.
           </p>
         </div>
         <Link href="/casa-admin/reservas" className="inline-flex h-11 items-center self-start text-sm font-semibold text-terracotta sm:shrink-0">
@@ -91,7 +91,7 @@ export default async function CasaDisponibilidadPage({ searchParams }: { searchP
           </p>
           {floor.day.full ? <p className="mb-3 text-sm font-semibold text-status-waiting">Día marcado completo. No entran solicitudes nuevas.</p> : null}
           {demand?.truncated ? (
-            <p className="mb-3 text-sm font-semibold text-status-waiting">Hay más de 200 reservas ese día. El conteo puede quedar corto.</p>
+            <p className="mb-3 text-sm font-semibold text-status-waiting">Hay más de 200 reservas ese día. El conteo de personas puede quedar corto.</p>
           ) : null}
           <AvailabilityRefresh />
           <QuotaGridGeneral rows={rows} />
