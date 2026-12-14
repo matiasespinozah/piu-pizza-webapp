@@ -72,11 +72,26 @@ test("la carta y el personal de Casa no tocan Restaurant", async () => {
     sortOrder: 1,
   })
   await runCasaCatalog(carta, { action: "product-price", id: productId, priceClp: 1800 })
-  const published = await runCasaCatalog(carta, { action: "publish" })
-  assert.equal(published, "branches/casa-piu/catalog/public")
-  const menu = await readCasaMenu()
+  let menu = await readCasaMenu()
   assert.equal(menu.source, "emulator")
   assert.equal(menu.products.some((item) => item.name === "Alfa prueba" && item.priceClp === 1800), true)
+  await runCasaCatalog(carta, {
+    action: "product-update",
+    id: productId,
+    categoryId,
+    name: "Alfa prueba",
+    description: "Producto de Casa",
+    priceClp: 1800,
+    availability: "available",
+    isFeatured: true,
+    isVisible: false,
+    active: true,
+    sortOrder: 1,
+  })
+  menu = await readCasaMenu()
+  assert.equal(menu.products.some((item) => item.id === productId), false)
+  const published = await runCasaCatalog(carta, { action: "publish" })
+  assert.equal(published, "branches/casa-piu/catalog/public")
   assert.equal((await db.collection("products").doc("marca-restaurant").get()).data().priceClp, 16900)
   assert.equal((await db.collection("catalog").doc("public").get()).data().marker, "restaurant")
 

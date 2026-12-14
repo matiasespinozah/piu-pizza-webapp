@@ -11,6 +11,7 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Corregido
 
+- `/casa-admin/carta`: al guardar (ocultar, precio, foto, etc.) se actualiza `branches/casa-piu/catalog/public` en la misma transacción que el borrador, como en Restaurant.
 - Hero de Casa en escritorio: foto anclada abajo, sin parallax que recortaba el borde, puntos del carrusel visibles sobre el hero (móvil sin cambios).
 - `public-surface.test.mjs`: permite lecturas de servidor en `casa-home` y `casa-reservation-header`, como en Restaurant.
 
