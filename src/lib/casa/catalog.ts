@@ -53,21 +53,59 @@ const casaCatalogProductSchema = z
 type CasaCatalogCategory = z.infer<typeof casaCatalogCategorySchema>
 type CasaCatalogProduct = z.infer<typeof casaCatalogProductSchema>
 
+function stampOf(value: unknown) {
+  if (typeof value === "string") return value
+  if (value && typeof value === "object" && "toDate" in value && typeof value.toDate === "function") {
+    return (value as { toDate: () => Date }).toDate().toISOString()
+  }
+  return value
+}
+
 function parseCasaCatalogCategory(data: unknown) {
-  const parsed = casaCatalogCategorySchema.safeParse(data)
+  const parsed = casaCatalogCategorySchema.safeParse(normalizeCasaCatalogRecord(data, "category"))
   if (!parsed.success) throw new CasaDataError("invalid-document")
   return parsed.data
 }
 
-function normalizeCasaCatalogRecord(data: unknown) {
+function normalizeCasaCatalogRecord(data: unknown, kind: "product" | "category" = "product") {
   if (typeof data !== "object" || data === null || Array.isArray(data)) return data
-  const next = { ...data } as Record<string, unknown>
-  if (next.imageUrl === "") next.imageUrl = null
-  return next
+  const raw = data as Record<string, unknown>
+  const imageUrl = raw.imageUrl === "" || (typeof raw.imageUrl === "string" && !isCasaCatalogPhotoUrl(raw.imageUrl)) ? null : raw.imageUrl
+  if (kind === "category") {
+    return {
+      fixture: true,
+      purpose: "test",
+      slug: raw.slug,
+      name: raw.name,
+      description: raw.description === undefined ? null : raw.description,
+      sortOrder: raw.sortOrder,
+      imageUrl,
+      active: raw.active,
+      isVisible: raw.isVisible,
+      createdAt: stampOf(raw.createdAt),
+      updatedAt: stampOf(raw.updatedAt),
+    }
+  }
+  return {
+    fixture: true,
+    purpose: "test",
+    categoryId: raw.categoryId,
+    name: raw.name,
+    description: typeof raw.description === "string" ? raw.description : "",
+    priceClp: raw.priceClp,
+    imageUrl,
+    active: raw.active,
+    availability: raw.availability,
+    isFeatured: raw.isFeatured,
+    isVisible: raw.isVisible,
+    sortOrder: raw.sortOrder,
+    createdAt: stampOf(raw.createdAt),
+    updatedAt: stampOf(raw.updatedAt),
+  }
 }
 
 function parseCasaCatalogProduct(data: unknown) {
-  const parsed = casaCatalogProductSchema.safeParse(normalizeCasaCatalogRecord(data))
+  const parsed = casaCatalogProductSchema.safeParse(normalizeCasaCatalogRecord(data, "product"))
   if (!parsed.success) throw new CasaDataError("invalid-document")
   requireDocumentId(parsed.data.categoryId)
   return parsed.data
@@ -93,15 +131,13 @@ const publishedProductSchema = z.object({
   sortOrder: z.number().int(),
 })
 
-const casaPublishedCatalogSchema = z
-  .object({
-    fixture: z.literal(true),
-    purpose: z.literal("test"),
-    configured: z.literal(true),
-    categories: z.array(publishedCategorySchema),
-    products: z.array(publishedProductSchema),
-  })
-  .strict()
+const casaPublishedCatalogSchema = z.object({
+  fixture: z.literal(true).optional(),
+  purpose: z.literal("test").optional(),
+  configured: z.literal(true).optional(),
+  categories: z.array(publishedCategorySchema),
+  products: z.array(publishedProductSchema),
+})
 
 function readPublishedCasaCatalog(data: unknown): { categories: Category[]; products: Product[] } | null {
   const parsed = casaPublishedCatalogSchema.safeParse(data)

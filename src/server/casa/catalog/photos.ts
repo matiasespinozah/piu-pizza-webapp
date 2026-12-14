@@ -58,24 +58,24 @@ async function replaceCasaProductPhoto(actor: unknown, id: string, file: Buffer)
   try {
     prepared = await prepareProductImage(file)
   } catch (error) {
-    if (error instanceof CatalogImageError) throw new CasaDataError("invalid-document")
+    if (error instanceof CatalogImageError) throw new CasaDataError("invalid-document", error.message)
     throw error
   }
 
   const bucketName = process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
-  if (!bucketName) throw new CasaDataError("invalid-document")
+  if (!bucketName) throw new CasaDataError("unconfigured", "Storage no está configurado en este entorno.")
 
   const path = `casa-products/${productId}/${prepared.hash}.webp`
   const bucket = getStorage(getAdminApp()).bucket(bucketName)
   const imageUrl = await storeCasaPhotoFile(bucket, bucketName, path, prepared.bytes)
   if (!isCasaCatalogPhotoUrl(imageUrl)) {
     await bucket.file(path).delete().catch(() => undefined)
-    throw new CasaDataError("invalid-document")
+    throw new CasaDataError("invalid-document", "No se pudo publicar la foto.")
   }
 
   const stamp = new Date().toISOString()
   await getDb().runTransaction(async (tx: Transaction) => {
-    await authorizeCasaWrite(actor, "products.images", tx)
+    await authorizeCasaWrite(actor, "products.update", tx)
     const sources = await readCasaCatalogSourcesTx(tx)
     const current = sources.products.find((item) => item.id === productId)
     if (!current) throw new CasaDataError("invalid-document")
