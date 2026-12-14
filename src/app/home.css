@@ -225,6 +225,14 @@ body:has([data-slot="dialog-overlay"][data-state="open"]) .wa-fab {
   }
 }
 
+@media (min-width: 768px) {
+  /* Casa: sin parallax con scale; recortaba el borde inferior y los puntos del carrusel. */
+  .casa-hero-shot.hero-mobile-shot {
+    animation: hero-fade 800ms ease both;
+    animation-delay: 180ms;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-mobile-shot,
   .hero-frame,

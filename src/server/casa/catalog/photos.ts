@@ -15,6 +15,7 @@ import { casaDocumentRef } from "@/server/casa/store"
 import { CatalogImageError, prepareProductImage } from "@/server/catalog/images"
 import { getAdminApp } from "@/server/firebase/admin"
 import { getDb } from "@/server/firebase/firestore"
+import { readCasaCatalogSourcesTx, writeCasaPublicCatalogFromSources } from "@/server/casa/catalog/service"
 
 type PhotoBucket = ReturnType<ReturnType<typeof getStorage>["bucket"]>
 
@@ -75,11 +76,13 @@ async function replaceCasaProductPhoto(actor: unknown, id: string, file: Buffer)
   const stamp = new Date().toISOString()
   await getDb().runTransaction(async (tx: Transaction) => {
     await authorizeCasaWrite(actor, "products.images", tx)
-    const snap = await tx.get(ref)
-    if (!snap.exists) throw new CasaDataError("invalid-document")
-    const fields = parseCasaCatalogProduct(snap.data())
-    const next = parseCasaCatalogProduct({ ...fields, imageUrl, updatedAt: stamp })
+    const sources = await readCasaCatalogSourcesTx(tx)
+    const current = sources.products.find((item) => item.id === productId)
+    if (!current) throw new CasaDataError("invalid-document")
+    const next = parseCasaCatalogProduct({ ...current.data, imageUrl, updatedAt: stamp })
     tx.set(ref, next)
+    current.data = next
+    writeCasaPublicCatalogFromSources(tx, sources)
   })
 
   const fresh = await ref.get()
