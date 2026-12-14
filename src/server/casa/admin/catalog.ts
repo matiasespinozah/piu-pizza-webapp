@@ -2,7 +2,6 @@ import "server-only"
 
 import { randomBytes, randomUUID } from "node:crypto"
 
-import { CasaAccessError } from "@/lib/casa/access"
 import { CasaDataError } from "@/lib/casa/errors"
 import { requireDocumentId } from "@/lib/casa/ids"
 import { authorizeCasaWrite, requireCasaPermission } from "@/server/casa/authorization/service"
@@ -47,6 +46,20 @@ function text(value: unknown, max: number) {
 function optionalText(value: unknown, max: number) {
   if (value == null || value === "") return null
   return text(value, max)
+}
+
+/** Restaurant acepta descripción vacía; varios platos de Casa (aguas, bebidas) vienen así. */
+function productDescription(value: unknown) {
+  if (value == null) return ""
+  if (typeof value !== "string") throw new CasaDataError("invalid-document", "Revisa los datos del producto.")
+  const next = value.trim()
+  if (next.length > 500) throw new CasaDataError("invalid-document", "La descripción admite hasta 500 caracteres.")
+  return next
+}
+
+function productDocumentId(value: unknown) {
+  if (typeof value !== "string" || !value.trim()) return null
+  return requireDocumentId(value.trim())
 }
 
 function whole(value: unknown) {
@@ -135,23 +148,19 @@ async function saveProductLikeRestaurant(actor: unknown, raw: unknown) {
   if (!input) throw new CasaDataError("invalid-document", "Revisa los datos del producto.")
   const categoryId = text(input.categoryId, 80)
   const name = text(input.name, 80)
-  const description = text(input.description, 500)
+  const description = productDescription(input.description)
   const priceClp = whole(input.priceClp)
   const availability = input.availability === "unavailable" ? "unavailable" : input.availability === "available" ? "available" : null
   if (!availability) throw new CasaDataError("invalid-document", "Revisa los datos. Hay un campo vacío o un precio que no es un entero.")
   const isVisible = flag(input.isVisible)
   const isFeatured = flag(input.isFeatured)
   const sortOrder = whole(input.sortOrder)
-  const existingId = typeof input.id === "string" && input.id.trim() ? text(input.id, 80) : null
+  const existingId = productDocumentId(input.id)
   if (existingId) {
     await updateCasaProduct(
       existingId,
       { categoryId, name, description, priceClp, availability, isFeatured, isVisible, sortOrder, active: true },
-      async (tx) => {
-        await authorizeCasaWrite(actor, "products.update", tx)
-        await authorizeCasaWrite(actor, "products.price", tx)
-        await authorizeCasaWrite(actor, "products.availability", tx)
-      },
+      gateFor(actor, "products.update"),
     )
     return { id: existingId }
   }
@@ -232,7 +241,7 @@ async function runCasaCatalog(actor: unknown, body: Record<string, unknown>) {
       {
         categoryId: text(body.categoryId, 80),
         name,
-        description: text(body.description, 500),
+        description: productDescription(body.description),
         priceClp: whole(body.priceClp),
         active: true,
         availability,
@@ -270,12 +279,12 @@ async function runCasaCatalog(actor: unknown, body: Record<string, unknown>) {
       {
         categoryId: text(body.categoryId, 80),
         name: text(body.name, 80),
-        description: text(body.description, 500),
+        description: productDescription(body.description),
         priceClp: whole(body.priceClp),
         availability,
         isFeatured: flag(body.isFeatured),
         isVisible: flag(body.isVisible),
-        active: flag(body.active),
+        active: body.active === undefined ? true : flag(body.active),
         sortOrder: whole(body.sortOrder),
       },
       async (tx) => {
@@ -287,7 +296,7 @@ async function runCasaCatalog(actor: unknown, body: Record<string, unknown>) {
   }
   if (action === "product-price") return setCasaProductPrice(actor, text(body.id, 80), whole(body.priceClp))
   if (action === "publish") return publishCasaCatalog(gateFor(actor, "catalog.publish"))
-  throw new CasaAccessError("unknown-permission")
+  throw new CasaDataError("invalid-document", "Esa acción no es válida.")
 }
 
 export { readCasaCatalogBoard, runCasaCatalog }
