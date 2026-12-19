@@ -10,10 +10,14 @@ const whatsappHref = `https://wa.me/56928873619?text=${encodeURIComponent(reserv
 function ReservationStatusLookup({
   error,
   pending,
+  codePrefix = "PIU-",
+  whatsappHref: lookupWhatsapp = whatsappHref,
   onCode,
 }: {
   error: string
   pending: boolean
+  codePrefix?: string
+  whatsappHref?: string
   onCode: (code: string) => void
 }) {
   return (
@@ -24,13 +28,13 @@ function ReservationStatusLookup({
         </span>
         <div className="min-w-0">
           <h2 className="font-heading text-xl leading-tight font-bold text-olive">Consulta tu reserva</h2>
-          <p className="mt-1 text-sm text-olive-muted">Escribe el código. PIU- ya está puesto.</p>
+          <p className="mt-1 text-sm text-olive-muted">Escribe el código. {codePrefix} ya está puesto.</p>
         </div>
       </div>
-      <ReservationCodeForm error={error} pending={pending} onCode={onCode} />
+      <ReservationCodeForm error={error} pending={pending} codePrefix={codePrefix} onCode={onCode} />
       <p className="text-center text-sm text-olive-muted">
         ¿No lo tienes?{" "}
-        <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="font-semibold text-olive underline underline-offset-4">
+        <a href={lookupWhatsapp} target="_blank" rel="noopener noreferrer" className="font-semibold text-olive underline underline-offset-4">
           Escríbenos por WhatsApp
         </a>
       </p>

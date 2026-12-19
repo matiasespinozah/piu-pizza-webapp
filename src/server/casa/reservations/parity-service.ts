@@ -15,7 +15,15 @@ import { readOperationRules } from "@/lib/reservations/operations"
 import { isPastDate, preferenceSlots, todayIsoInSantiago, toMinutes } from "@/lib/reservations/schedule"
 import { eligibleServiceTables, readServiceTables } from "@/lib/reservations/service-tables"
 import { pastWindow, staffView } from "@/lib/reservations/staff-views"
-import { canTransition, nextStatus, type StaffAction } from "@/lib/reservations/transitions"
+import {
+  asCancelledBy,
+  canCustomerCancel,
+  canTransition,
+  holdsCapacity,
+  nextStatus,
+  restoreTarget,
+  type StaffAction,
+} from "@/lib/reservations/transitions"
 import type { ReservationStatus, ReservationZone } from "@/lib/reservations/types"
 import { createTrackingSecret, hashTrackingSecret, trackingExpiresOn, wrapTrackingSecret } from "@/lib/reservations/tracking"
 import { normalizeChileMobile, validateTime } from "@/lib/reservations/validation"
@@ -144,6 +152,7 @@ function listItem(id: string, data: ReservationData): ReservationListItem | null
     customerEmail: storedReservationEmail(data.customerEmail),
     createdAt: iso(data.createdAt) || text(data.date),
     revision,
+    cancelledBy: asCancelledBy(data.cancelledBy),
   }
 }
 
@@ -283,6 +292,8 @@ async function createPublicReservation(input: PublicReservationInput, ip: string
       rejectionReason: null,
       confirmedAt: null,
       cancelledAt: null,
+      cancelledBy: null,
+      cancelledFromStatus: null,
       fingerprint: mark,
       trackingId: freshId,
       marketingConsent: input.marketingOptIn,
@@ -342,7 +353,9 @@ function listQuery(db: Firestore, query: ListQuery) {
   const q = query.q?.trim() ?? ""
   const today = todayIsoInSantiago()
   const view = query.view ? staffView(query.view) : undefined
-  if (q.startsWith("PIU-")) return { built: ref.where("referenceCode", "==", q.toUpperCase()), schedule: false }
+  if (q.startsWith("PIU-") || q.toUpperCase().startsWith("CASA-")) {
+    return { built: ref.where("referenceCode", "==", q.toUpperCase()), schedule: false }
+  }
   if (q) {
     const name = q.toLocaleLowerCase("es-CL")
     return {
@@ -545,7 +558,8 @@ async function transitionReservation(session: StaffSession | null, input: Transi
     }
 
     const keepsStatus = input.action === "note" || input.action === "assign"
-    const to = keepsStatus ? status : nextStatus[input.action]
+    const restored = input.action === "restore" ? restoreTarget(data.cancelledFromStatus, data.confirmedAt) : null
+    const to = keepsStatus ? status : restored ?? nextStatus[input.action]
     const patch: ReservationData = {
       status: to,
       updatedAt: stamp,
@@ -602,11 +616,23 @@ async function transitionReservation(session: StaffSession | null, input: Transi
 
     if (input.action === "reject" || input.action === "cancel") {
       patch.rejectionReason = reason || null
-      if (input.action === "cancel") patch.cancelledAt = stamp
+      if (input.action === "cancel") {
+        patch.cancelledAt = stamp
+        patch.cancelledBy = "staff"
+        patch.cancelledFromStatus = status
+      }
+    }
+
+    if (input.action === "restore") {
+      patch.cancelledAt = null
+      patch.cancelledBy = null
+      patch.cancelledFromStatus = null
+      patch.rejectionReason = null
     }
 
     const releases = input.action === "cancel" || input.action === "complete"
-    const confirms = input.action === "confirm"
+    const restoresHold = input.action === "restore" && restored != null && holdsCapacity(restored)
+    const confirms = input.action === "confirm" || restoresHold
     const movesVisit = input.action === "reschedule"
     const oldDate = typeof data.holdDate === "string" ? data.holdDate : ""
     const oldZone = asZone(data.holdZone)
@@ -732,8 +758,10 @@ async function transitionReservation(session: StaffSession | null, input: Transi
       patch.tableLabel = label || (typeof data.tableLabel === "string" ? data.tableLabel : null)
       patch.holdDate = targetDate
       patch.holdZone = targetZone
-      patch.confirmedBy = actor.uid
-      patch.confirmedAt = stamp
+      if (!restoresHold) {
+        patch.confirmedBy = actor.uid
+        patch.confirmedAt = stamp
+      }
       patch.date = targetDate
       patch.preferredTime = targetTime
       patch.preferredZone = targetZone
@@ -843,7 +871,70 @@ async function transitionReservation(session: StaffSession | null, input: Transi
     await notifyCasaReservation(notice.id, "confirmed").catch(() => undefined)
   } else if (notice.action === "reject") {
     await notifyCasaReservation(notice.id, "rejected").catch(() => undefined)
+  } else if (notice.action === "cancel") {
+    await notifyCasaReservation(notice.id, "cancelled").catch(() => undefined)
   }
+}
+
+async function cancelReservationByCustomer(reservationId: string, now = new Date()) {
+  assertWritable()
+  if (!/^[0-9a-f-]{36}$/i.test(reservationId)) {
+    throw new ReservationError(404, "not_found", "No encontramos una solicitud con ese enlace.")
+  }
+  const db = getDb()
+  const ref = casaCollectionRef("reservations").doc(reservationId)
+  const stamp = Timestamp.fromDate(now)
+
+  const notice = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref)
+    if (!snap.exists) throw new ReservationError(404, "not_found", "No encontramos una solicitud con ese enlace.")
+    const data = snap.data() ?? {}
+    const status = asStatus(data.status)
+    const revision = typeof data.revision === "number" ? data.revision : 0
+    if (!status || revision < 1) throw new ReservationError(404, "not_found", "No encontramos una solicitud con ese enlace.")
+    if (!canCustomerCancel(status)) {
+      throw new ReservationError(409, "invalid_transition", "Esta reserva ya no se puede cancelar desde aquí.")
+    }
+    const oldDate = typeof data.holdDate === "string" ? data.holdDate : ""
+    const oldZone = asZone(data.holdZone)
+    const oldRef = oldDate && oldZone ? casaCollectionRef("reservationHolds").doc(`${oldDate}_${oldZone}`) : null
+    const oldSnap = oldRef ? await tx.get(oldRef) : null
+    if (oldRef) releaseHoldBooking(tx, oldRef, oldSnap?.data(), reservationId)
+    tx.update(ref, {
+      status: "cancelled",
+      updatedAt: stamp,
+      revision: revision + 1,
+      lastModifiedBy: null,
+      cancelledAt: stamp,
+      cancelledBy: "customer",
+      cancelledFromStatus: status,
+      rejectionReason: "Cliente canceló",
+      assignedTableIds: [],
+      holdDate: null,
+      holdZone: null,
+    })
+    tx.set(ref.collection("events").doc(), {
+      action: "cancel",
+      fromStatus: status,
+      toStatus: "cancelled",
+      actorUid: null,
+      at: stamp,
+      reason: "Cliente canceló",
+    })
+    return {
+      action: "cancel" as const,
+      id: reservationId,
+      referenceCode: text(data.referenceCode),
+      date: text(data.date),
+      time: text(data.preferredTime),
+      zone: asZone(data.preferredZone) ?? "salon",
+      partySize: Number(data.partySize) || 0,
+      revision: revision + 1,
+    }
+  })
+
+  await publishCasaReservationNotice(notice).catch(() => undefined)
+  await notifyCasaReservation(reservationId, "cancelled").catch(() => undefined)
 }
 
 type StaffReservationInput = {
@@ -955,6 +1046,8 @@ async function createStaffReservation(session: StaffSession | null, input: Staff
       rejectionReason: null,
       confirmedAt: null,
       cancelledAt: null,
+      cancelledBy: null,
+      cancelledFromStatus: null,
       trackingId: "",
     })
     tx.set(ref.collection("events").doc(), {
@@ -1064,6 +1157,7 @@ async function listCasaServiceBoard(session: StaffSession | null, now = new Date
 }
 
 export {
+  cancelReservationByCustomer,
   createPublicReservation,
   createStaffReservation,
   getReservationForStaff,

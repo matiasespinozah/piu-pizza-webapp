@@ -112,6 +112,49 @@ async function readPublicStatus(credential: string, address: string, now = new D
   return status
 }
 
+async function locatePublicReservation(credential: string, address: string, now = new Date()) {
+  if (!reservationStatusEnabled()) {
+    throw new ReservationError(503, "disabled", "El seguimiento en línea todavía no está disponible.")
+  }
+  const parsed = parseTrackingCredential(credential)
+  const db = getDb()
+  if (parsed.kind === "malformed") {
+    await consumeBudget(db, statusRateId("fail", address, now), trackingLimits.failuresPerAddressPerHour)
+    throw new ReservationError(400, "invalid", "Pega el enlace completo de seguimiento.")
+  }
+  if (parsed.kind === "reference") {
+    if (!publicReferencePattern.test(parsed.code)) {
+      await consumeBudget(db, statusRateId("fail", address, now), trackingLimits.failuresPerAddressPerHour)
+      throw notFound()
+    }
+    const found = await casaCollectionRef("reservations").where("referenceCode", "==", parsed.code).limit(1).get()
+    const doc = found.docs[0]
+    if (!doc) {
+      await consumeBudget(db, statusRateId("fail", address, now), trackingLimits.failuresPerAddressPerHour)
+      throw notFound()
+    }
+    await consumeBudget(db, statusRateId("token", `ref:${parsed.code}`, now), trackingLimits.checksPerTokenPerHour)
+    return doc.id
+  }
+
+  const trackingId = hashTrackingSecret(parsed.token)
+  await consumeBudget(db, statusRateId("token", trackingId, now), trackingLimits.checksPerTokenPerHour)
+  const access = await casaCollectionRef("reservationAccess").doc(trackingId).get()
+  const expiresOn = access.get("expiresOn")
+  const reservationId = access.get("reservationId")
+  const usable =
+    access.exists &&
+    access.get("revokedAt") == null &&
+    typeof expiresOn === "string" &&
+    !trackingExpired(expiresOn, now) &&
+    typeof reservationId === "string"
+  if (!usable) {
+    await consumeBudget(db, statusRateId("fail", address, now), trackingLimits.failuresPerAddressPerHour)
+    throw notFound()
+  }
+  return reservationId
+}
+
 function assertReservationId(id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) throw new ReservationError(404, "missing", "No encontramos esa solicitud.")
 }
@@ -226,6 +269,7 @@ function recoverTrackingToken(wrapped: unknown, revokedAt: unknown, idempotencyK
 export {
   activeTrackingTokenForStaff,
   issueReservationTracking,
+  locatePublicReservation,
   readPublicStatus,
   readCasaTrackingState,
   recoverTrackingToken,

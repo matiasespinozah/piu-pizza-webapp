@@ -33,6 +33,7 @@ function renderCasaMailMessage(
     partySize: number
     zoneName: string
     token?: string
+    trackingToken?: string | null
   },
   links: CasaMailLinks,
 ) {
@@ -67,7 +68,10 @@ function renderCasaMailMessage(
     time: input.time,
     partySize: input.partySize,
     zoneName: input.zoneName,
-    trackingUrl: links.trackingUrl,
+    trackingUrl:
+      input.trackingToken && /^[A-Za-z0-9_-]{43}$/.test(input.trackingToken)
+        ? `${links.trackingUrl}#${input.trackingToken}`
+        : links.trackingUrl,
     whatsappUrl: casaWhatsappUrl(kind, input.referenceCode, phone, profile.whatsappHref),
     siteUrl: links.siteUrl,
     logoUrl: links.logoUrl,

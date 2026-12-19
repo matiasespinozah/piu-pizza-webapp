@@ -66,6 +66,7 @@ function snap(overrides = {}) {
     time: "21:30",
     partySize: 2,
     zoneName: "Sala",
+    trackingToken: null,
     ...overrides,
   }
 }
@@ -164,6 +165,29 @@ test("invitaciones de personal usan documento aparte de las reservas", async () 
   const keys = [...store.docs.keys()]
   assert.equal(keys.some((id) => id.startsWith("invitation_")), true)
   assert.equal(keys.some((id) => id.includes("_received_")), false)
+})
+
+test("Casa pone el secreto en el enlace y el correo cancelado no invita a cancelar", async () => {
+  const store = memory()
+  const sent = senderOf()
+  const token = "b".repeat(43)
+  await place(store, snap({ revision: 1 }), null, "off")
+  const receivedId = casaReservationMailDocumentId("res-casa-1", "received", 1)
+  assert.equal(store.docs.get(receivedId).status, "queued")
+  const cancelled = await place(
+    store,
+    snap({ kind: "cancelled", status: "cancelled", revision: 3, trackingToken: token }),
+    sent.send,
+    "ready",
+  )
+  assert.equal(cancelled.outcome, "sent")
+  assert.equal(store.docs.get(receivedId).status, "skipped")
+  assert.match(sent.messages[0].subject, /cancelada/)
+  assert.match(sent.messages[0].html, new RegExp(`/casa/reservas/estado#${token}`))
+  assert.equal(sent.messages[0].html.includes("¿Quieres cancelar tu reserva?"), false)
+  const pending = await place(memory(), snap({ kind: "cancelled", status: "pending", revision: 3 }), senderOf().send, "ready")
+  assert.equal(pending.outcome, "skipped")
+  assert.equal(pending.reason, "not_cancelled")
 })
 
 test("Restaurant no cambia en este hito", () => {

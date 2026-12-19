@@ -17,6 +17,7 @@ Motor alineado al de Restaurant (`capacity`, `day-policy`, `validation`, `transi
 - `src/server/casa/reservations/parity-service.ts` — flujo Restaurant (pendiente sin cupo, confirmación con personas).
 - `src/server/casa/operations/restaurant-rules.ts` — configuración de horarios y cupo web.
 - `POST /api/casa/reservations` — misma forma que Restaurant; fija `preferredZone: salon`.
+- `POST /api/casa/reservations/cancel` — el cliente cancela con el enlace o el código `CASA-`; el panel puede revertir con `restore`.
 - `tests/casa-reservations-parity.emulator.test.mjs` — cupo, sobrecupo y config sin tocar raíz.
 
 ## UI y desk

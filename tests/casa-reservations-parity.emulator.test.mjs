@@ -6,7 +6,7 @@ import { buildCasaParityOperationsDocument } from "@/lib/casa/reservations/seed-
 import { casaReservationZone } from "@/lib/casa/reservations/parity"
 import { drillCasaReservationParity } from "@/server/casa/reservations/parity-bridge"
 import { saveCasaFloor } from "@/server/casa/operations/restaurant-rules"
-import { createPublicReservation, listCasaServiceBoard, listReservationsForStaff, transitionReservation } from "@/server/casa/reservations/parity-service"
+import { cancelReservationByCustomer, createPublicReservation, getReservationForStaff, listCasaServiceBoard, listReservationsForStaff, transitionReservation } from "@/server/casa/reservations/parity-service"
 import { drillCasaReservation } from "@/server/casa/reservations/service"
 import { CasaDataError } from "@/lib/casa/errors"
 import { getDb } from "@/server/firebase/firestore"
@@ -17,7 +17,21 @@ assert.ok(process.env.FIRESTORE_EMULATOR_HOST)
 assert.equal(process.env.GCLOUD_PROJECT, "demo-piu-pizza")
 process.env.PIU_CASA_RESERVATIONS_WRITES = "on"
 
-const date = "2026-12-10"
+function futureOpenDateFrom(isoStart, minOffset = 8) {
+  const [year, month, day] = isoStart.split("-").map(Number)
+  for (let offset = minOffset; offset <= minOffset + 14; offset += 1) {
+    const iso = new Date(Date.UTC(year, month - 1, day + offset)).toISOString().slice(0, 10)
+    if (new Date(`${iso}T15:00:00Z`).getUTCDay() !== 0) return iso
+  }
+  throw new Error("No hay una fecha de prueba.")
+}
+
+function futureOpenDate() {
+  return futureOpenDateFrom(new Date().toISOString().slice(0, 10))
+}
+
+const date = futureOpenDate()
+const nextDate = futureOpenDateFrom(date)
 const webCovers = 10
 
 const idA = randomUUID()
@@ -211,7 +225,7 @@ test("la lista pagina y el resumen no dependen de una sola página; atención tr
   const pending = await listReservationsForStaff(session, { view: "pending" })
   assert.equal(pending.items.length, 20)
   assert.ok(pending.nextCursor)
-  const board = await listCasaServiceBoard(session, new Date("2026-12-10T16:00:00.000Z"))
+  const board = await listCasaServiceBoard(session, new Date(`${date}T16:00:00.000Z`))
   assert.equal(board.arriving.some((item) => item.id === early.id), true)
 })
 
@@ -257,11 +271,46 @@ test("excepción de cupo, reagenda y revocación de seguimiento", async () => {
   assert.equal(await activeTrackingTokenForStaff(session, created.id), null)
   await transitionReservation(
     session,
-    { id: created.id, action: "reschedule", revision: 4, proposedDate: "2026-12-11", proposedTime: "19:00", proposedZone: "salon" },
+    { id: created.id, action: "reschedule", revision: 4, proposedDate: nextDate, proposedTime: "19:00", proposedZone: "salon" },
     new Date("2026-12-01T12:00:00.000Z"),
   )
   const moved = await getDb().collection("branches").doc("casa-piu").collection("reservations").doc(created.id).get()
   assert.equal(moved.get("status"), "pending")
-  assert.equal(moved.get("proposedDate"), "2026-12-11")
+  assert.equal(moved.get("proposedDate"), nextDate)
   assert.equal(moved.get("proposedTime"), "19:00")
+})
+
+test("Casa: el cliente cancela y el admin revierte al estado anterior", async () => {
+  await seedOps(20)
+  const session = { uid: "owner-test", email: "owner@test.cl", role: "superadmin", displayName: "Owner" }
+  const key = randomUUID()
+  const clock = new Date()
+  const rules = publicRules(defaultOperationRules())
+  const body = readPublicBody(
+    JSON.stringify({
+      idempotencyKey: key,
+      date,
+      preferredTime: "18:00",
+      partySize: 2,
+      preferredZone: casaReservationZone,
+      customerName: "Casa Ada",
+      customerPhone: "+56933333333",
+      customerEmail: "casa@ejemplo.cl",
+      notes: "",
+      marketingOptIn: false,
+      termsAccepted: true,
+    }),
+    clock,
+    rules,
+  )
+  await createPublicReservation(body, "127.0.0.1", clock)
+  await transitionReservation(session, { id: key, action: "confirm", revision: 1 }, clock)
+  await cancelReservationByCustomer(key, clock)
+  const cancelled = await getReservationForStaff(session, key)
+  assert.equal(cancelled.status, "cancelled")
+  assert.equal(cancelled.cancelledBy, "customer")
+  await transitionReservation(session, { id: key, action: "restore", revision: cancelled.revision }, clock)
+  const restored = await getReservationForStaff(session, key)
+  assert.equal(restored.status, "confirmed")
+  assert.equal(restored.cancelledBy, null)
 })

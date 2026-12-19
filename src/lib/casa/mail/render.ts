@@ -87,6 +87,16 @@ function walkInBlockHtml() {
 </table>`
 }
 
+function cancelInviteHtml(trackingUrl: string) {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${cream};border-radius:18px;border:1px solid ${closed};">
+<tr><td style="padding:16px 18px 6px;font-family:Georgia,'Palatino Linotype',Palatino,serif;font-size:18px;line-height:24px;color:${olive};text-align:center;">¿Quieres cancelar tu reserva?</td></tr>
+<tr><td style="padding:0 18px 12px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:21px;color:${olive};text-align:center;">Si ya no puedes venir, ábrela con tu código y cancélala desde el estado de tu reserva.</td></tr>
+<tr><td style="padding:0 18px 16px;" align="center">
+<a href="${escapeHtml(trackingUrl)}" style="display:inline-block;background:${cream};color:${closed};font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:20px;font-weight:700;text-decoration:none;border-radius:999px;padding:12px 18px;border:1px solid ${closed};">Cancelar mi reserva</a>
+</td></tr>
+</table>`
+}
+
 function statusFor(kind: CasaReservationMailKind) {
   if (kind === "confirmed" || kind === "reminder") return { label: kind === "reminder" ? "Confirmada" : "Confirmada", bg: sage, color: olive }
   if (kind === "rejected") return { label: "Rechazada", bg: closedSoft, color: closed }
@@ -156,6 +166,7 @@ function renderCasaReservationMail(content: CasaReservationMailContent) {
   ].join("")
   const earlyBlocks = rejected ? `<tr><td style="padding:18px 32px 0;">${walkInBlockHtml()}</td></tr>` : ""
   const extraBlocks = kind === "confirmed" ? `<tr><td style="padding:22px 32px 0;">${graceAlertHtml()}</td></tr>` : ""
+  const cancelInvite = kind === "received" || kind === "confirmed" ? `<tr><td style="padding:22px 32px 0;">${cancelInviteHtml(content.trackingUrl)}</td></tr>` : ""
   const html = `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -197,6 +208,7 @@ ${extraBlocks}
 </td></tr>
 <tr><td style="padding:12px 36px 0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:${muted};text-align:center;">${escapeHtml(follow)}</td></tr>
 <tr><td style="padding:18px 36px 0;font-family:Georgia,'Palatino Linotype',Palatino,serif;font-size:16px;line-height:24px;color:${olive};text-align:center;">${escapeHtml(closing)}</td></tr>
+${cancelInvite}
 <tr><td style="padding:22px 32px 0;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${sage};border-radius:18px;">
 <tr><td style="padding:16px 16px 4px;font-family:Georgia,'Palatino Linotype',Palatino,serif;font-size:18px;line-height:24px;color:${olive};text-align:center;">¿Dudas o consultas?</td></tr>
@@ -233,6 +245,10 @@ ${extraBlocks}
     follow,
     "",
     closing,
+    "",
+    kind === "received" || kind === "confirmed"
+      ? `¿Quieres cancelar tu reserva? Si ya no puedes venir, ábrela con tu código y cancélala desde el estado de tu reserva: ${content.trackingUrl}`
+      : "",
     "",
     `WhatsApp: ${content.whatsappUrl}`,
     content.siteUrl,

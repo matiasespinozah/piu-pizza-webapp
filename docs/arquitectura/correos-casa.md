@@ -26,6 +26,8 @@ Invitaciones de personal: prefijo `invitation_` + hash (separado de reservas).
 
 `received`, `confirmed`, `rejected`, `cancelled`, `proposal`, `reminder` usan `src/lib/casa/mail/render.ts`. Enlaces y WhatsApp son **solo Casa** (`/casa`, `/casa/reservas/estado`, `56927214013`). No hay envío automático de WhatsApp al cliente.
 
+El correo de cancelación sale cuando el personal o el cliente cancela y el estado sigue `cancelled`. Solicitud y confirmación incluyen el bloque **¿Quieres cancelar tu reserva?**, con el mismo enlace de seguimiento (`/casa/reservas/estado#token` si hay secreto vigente). Si la solicitud sigue en cola al confirmar, rechazar o cancelar, esa tarea queda `skipped`. Revertir una cancelación no reenvía sola la confirmación. El snapshot lee `referenceCode` y `preferredTime` de las reservas de paridad, además de los campos antiguos.
+
 ## Barridos (dos cron distintos)
 
 | Ruta | Secreto | Qué hace |

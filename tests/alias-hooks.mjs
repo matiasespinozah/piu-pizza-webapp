@@ -7,5 +7,8 @@ export async function resolve(specifier, context, nextResolve) {
     const url = new URL(`../src/${specifier.slice(2)}.ts`, import.meta.url)
     return nextResolve(url.href, context)
   }
+  if (specifier === "next/cache" || specifier === "next/headers" || specifier === "next/navigation") {
+    return nextResolve(`${specifier}.js`, context)
+  }
   return nextResolve(specifier, context)
 }

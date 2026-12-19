@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { renderCasaReservationMail } from "@/lib/casa/mail/render"
+import { casaPublicProfile } from "@/lib/casa/public"
 import { renderReservationMail } from "@/lib/reservations/mail/render"
 import { restaurantReservationWhatsapp, whatsappChat, whatsappHref } from "@/lib/site"
 
@@ -41,7 +42,6 @@ const casaSample = {
 export default function MailPreviewPage() {
   if (process.env.NODE_ENV === "production") notFound()
   const restaurantTracking = `${origin}/reservas/estado#vista-previa-local-no-es-una-reserva-real-00`
-  const casaTracking = `${origin}/casa/reservas/estado`
   const restaurant = {
     received: renderReservationMail({ ...restaurantSample, kind: "received", tableLabel: null, trackingUrl: restaurantTracking }),
     confirmed: renderReservationMail({ ...restaurantSample, kind: "confirmed", tableLabel: "Terraza 4", trackingUrl: restaurantTracking }),
@@ -52,15 +52,35 @@ export default function MailPreviewPage() {
       trackingUrl: restaurantTracking,
       whatsappUrl: restaurantReservationWhatsapp(restaurantSample.referenceCode, "followup"),
     }),
+    cancelled: renderReservationMail({ ...restaurantSample, kind: "cancelled", tableLabel: null, trackingUrl: restaurantTracking }),
   }
+  const casaTrackingOpen = `${origin}/casa/reservas/estado#vista-previa-local-no-es-una-reserva-real-00`
+  const casaProfile = casaPublicProfile()
+  const casaPhone = casaProfile.whatsappPhone ?? "56927214013"
   const casa = {
-    received: renderCasaReservationMail({ ...casaSample, kind: "received", trackingUrl: casaTracking, whatsappUrl: whatsappHref }),
-    confirmed: renderCasaReservationMail({ ...casaSample, kind: "confirmed", trackingUrl: casaTracking, whatsappUrl: whatsappHref }),
+    received: renderCasaReservationMail({
+      ...casaSample,
+      kind: "received",
+      trackingUrl: casaTrackingOpen,
+      whatsappUrl: casaProfile.whatsappHref,
+    }),
+    confirmed: renderCasaReservationMail({
+      ...casaSample,
+      kind: "confirmed",
+      trackingUrl: casaTrackingOpen,
+      whatsappUrl: whatsappChat(casaPhone, `Hola, voy con atraso en mi reserva ${casaSample.referenceCode}.`),
+    }),
     rejected: renderCasaReservationMail({
       ...casaSample,
       kind: "rejected",
-      trackingUrl: casaTracking,
-      whatsappUrl: whatsappChat("56927214013", `Hola, consulto por mi solicitud ${casaSample.referenceCode}.`),
+      trackingUrl: casaTrackingOpen,
+      whatsappUrl: whatsappChat(casaPhone, `Hola, consulto por mi solicitud ${casaSample.referenceCode}.`),
+    }),
+    cancelled: renderCasaReservationMail({
+      ...casaSample,
+      kind: "cancelled",
+      trackingUrl: casaTrackingOpen,
+      whatsappUrl: casaProfile.whatsappHref,
     }),
   }
   return <MailPreview restaurant={restaurant} casa={casa} />

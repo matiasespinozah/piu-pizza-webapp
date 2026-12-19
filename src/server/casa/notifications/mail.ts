@@ -18,6 +18,7 @@ import type { CasaMailJob, CasaMailStore, CasaReservationMailSnapshot } from "@/
 import type { CasaMessageKind } from "@/lib/casa/messages"
 import { isCasaReservationMailKind } from "@/lib/casa/mail/content"
 import { storedReservationEmail } from "@/lib/reservations/email"
+import { unwrapTrackingSecret } from "@/lib/reservations/tracking"
 import type { ReservationStatus } from "@/lib/reservations/types"
 import { assertCasaDataTarget } from "@/lib/casa/target"
 import { casaDocumentRef } from "@/server/casa/store"
@@ -108,11 +109,27 @@ async function loadCasaReservationSnapshot(reservationId: string, kind: CasaRese
     time: "",
     partySize: 0,
     zoneName: "",
+    trackingToken: null,
   }
   const snap = await casaDocumentRef("reservations", reservationId).get()
   if (!snap.exists) return empty
   const data = snap.data() ?? {}
   const rev = typeof data.revision === "number" ? data.revision : revision
+  const trackingId = typeof data.trackingId === "string" ? data.trackingId : ""
+  let trackingToken: string | null = null
+  if (trackingId) {
+    const access = await casaDocumentRef("reservationAccess", trackingId).get()
+    const wrapped = access.get("wrapped")
+    if (access.exists && access.get("revokedAt") == null && typeof wrapped === "string") {
+      trackingToken = unwrapTrackingSecret(wrapped, reservationId)
+    }
+  }
+  const zone =
+    typeof data.zoneName === "string" && data.zoneName.trim()
+      ? data.zoneName
+      : data.preferredZone === "terrace"
+        ? "Terraza"
+        : "Casa PIÙ"
   return {
     saved: true,
     reservationId,
@@ -120,12 +137,13 @@ async function loadCasaReservationSnapshot(reservationId: string, kind: CasaRese
     revision: rev,
     status: asStatus(data.status),
     email: storedReservationEmail(data.customerEmail),
-    customerName: typeof data.customerName === "string" ? data.customerName : "",
-    referenceCode: typeof data.publicCode === "string" ? data.publicCode : "",
+    customerName: typeof data.customerName === "string" ? data.customerName : typeof data.name === "string" ? data.name : "",
+    referenceCode: typeof data.referenceCode === "string" && data.referenceCode ? data.referenceCode : typeof data.publicCode === "string" ? data.publicCode : "",
     date: typeof data.date === "string" ? data.date : "",
-    time: typeof data.start === "string" ? data.start : "",
+    time: typeof data.preferredTime === "string" && data.preferredTime ? data.preferredTime : typeof data.start === "string" ? data.start : "",
     partySize: typeof data.partySize === "number" ? data.partySize : 0,
-    zoneName: typeof data.zoneName === "string" ? data.zoneName : "",
+    zoneName: zone,
+    trackingToken,
   }
 }
 

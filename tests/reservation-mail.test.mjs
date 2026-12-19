@@ -52,6 +52,7 @@ function snap(overrides = {}) {
     saved: true,
     reservationId: "res-1",
     kind: "received",
+    revision: 1,
     status: "pending",
     email: "ana@example.test",
     customerName: "Ana Soto",
@@ -370,6 +371,53 @@ test("la fecha de activación descarta la cola vieja sin borrarla y el barrido n
   assert.match(fn, /reservationMailRecover/)
 })
 
+test("cancelar envía el correo de cancelación y el bloque aparece en solicitud y confirmación", async () => {
+  const pending = await place(memory(), snap({ kind: "cancelled", status: "pending" }), senderOf().send, "ready")
+  assert.equal(pending.outcome, "skipped")
+  assert.equal(pending.reason, "not_cancelled")
+  const sent = senderOf()
+  const store = memory()
+  await place(store, snap(), null, "off")
+  const cancelled = await place(store, snap({ kind: "cancelled", status: "cancelled", revision: 2 }), sent.send, "ready")
+  assert.equal(cancelled.outcome, "sent")
+  assert.match(sent.messages[0].subject, /cancelada/)
+  assert.match(sent.messages[0].html, /Tu reserva fue cancelada/)
+  assert.equal(sent.messages[0].html.includes("¿Quieres cancelar tu reserva?"), false)
+  assert.equal(store.docs.get(mailDocumentId("res-1", "received")).status, "skipped")
+  const received = renderReservationMail({
+    kind: "received",
+    customerName: "Ana Soto",
+    referenceCode: "PIU-4821",
+    date: "2026-11-27",
+    time: "21:30",
+    partySize: 4,
+    zone: "salon",
+    tableLabel: null,
+    trackingUrl: trackingUrl("https://piupizzas.cl", token),
+    whatsappUrl: whatsappHref,
+    siteUrl: "https://piupizzas.cl",
+    logoUrl: "https://piupizzas.cl/logos/logopiu.png",
+  })
+  assert.match(received.html, /¿Quieres cancelar tu reserva\?/)
+  assert.match(received.html, /Cancelar mi reserva/)
+  const confirmed = renderReservationMail({
+    kind: "confirmed",
+    customerName: "Ana Soto",
+    referenceCode: "PIU-4821",
+    date: "2026-11-27",
+    time: "21:30",
+    partySize: 4,
+    zone: "salon",
+    tableLabel: null,
+    trackingUrl: trackingUrl("https://piupizzas.cl", token),
+    whatsappUrl: whatsappHref,
+    siteUrl: "https://piupizzas.cl",
+    logoUrl: "https://piupizzas.cl/logos/logopiu.png",
+  })
+  assert.match(confirmed.html, /¿Quieres cancelar tu reserva\?/)
+  assert.equal(mailDocumentId("res-1", "cancelled", 2), "res-1_cancelled_r2")
+})
+
 test("la reserva guarda el correo después de crearse y la confirmación no está dentro de la transacción", () => {
   const source = readFileSync(new URL("../src/server/reservations/service.ts", import.meta.url), "utf8")
   const create = source.slice(source.indexOf("async function createPublicReservation"), source.indexOf("function byVisit"))
@@ -380,6 +428,7 @@ test("la reserva guarda el correo después de crearse y la confirmación no est�
   assert.match(transition, /notice\.action === "confirm"/)
   assert.match(transition, /notice\.action === "reject"/)
   assert.match(transition, /kind: "rejected"/)
+  assert.match(transition, /kind: "cancelled"/)
   const rules = readFileSync(new URL("../firestore.rules", import.meta.url), "utf8")
   assert.match(rules, /match \/reservationMail\/\{mailId\}[\s\S]*allow read, write: if false/)
 })

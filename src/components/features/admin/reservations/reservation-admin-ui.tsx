@@ -9,7 +9,7 @@ import "../admin-shell.css"
 import { zoneConfig } from "@/lib/reservations/configuration"
 import { statusTone, type StatusTone } from "@/lib/reservations/status-tone"
 import type { ReservationEvent, ReservationListItem } from "@/lib/reservations/views"
-import { statusLabel } from "@/lib/reservations/views"
+import { reservationStatusLabel, statusLabel } from "@/lib/reservations/views"
 
 const toneBar: Record<StatusTone, string> = {
   waiting: "bg-status-waiting-solid",
@@ -107,7 +107,7 @@ function ReservationListCard({
         <span className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             <span className="min-w-0 font-heading text-base leading-tight font-bold text-olive">{item.customerName}</span>
-            <ReservationStatusBadge status={item.status} label={statusLabel[item.status]} />
+            <ReservationStatusBadge status={item.status} label={reservationStatusLabel(item.status, item.cancelledBy)} />
           </span>
           {item.customerEmail ? <span className="truncate text-xs text-olive-muted">{item.customerEmail}</span> : null}
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-olive-strong">
@@ -165,7 +165,7 @@ function ReservationHistory({ events, actionLabel }: { events: ReservationEvent[
           <span aria-hidden className={cn("relative mt-1.5 size-2.5 shrink-0 rounded-full ring-4", toneDot[statusTone[event.toStatus]])} />
           <div className="min-w-0 text-sm">
             <p className="font-semibold text-olive">
-              {actionLabel[event.action] ?? event.action}
+              {event.action === "cancel" && !event.actorUid ? "Cliente canceló" : (actionLabel[event.action] ?? event.action)}
               <span className="font-normal text-olive-muted"> · {statusLabel[event.toStatus]}</span>
             </p>
             <p className="text-xs break-all text-olive-muted">
