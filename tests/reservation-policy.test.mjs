@@ -400,6 +400,8 @@ test("las transiciones cerradas no vuelven atrás", () => {
   assert.equal(canTransition("pending", "propose"), true)
   assert.equal(canTransition("confirmed", "cancel"), true)
   assert.equal(canTransition("cancelled", "confirm"), false)
+  assert.equal(canTransition("cancelled", "restore"), true)
+  assert.equal(canTransition("confirmed", "restore"), false)
   assert.equal(canTransition("completed", "confirm"), false)
   assert.equal(canTransition("rejected", "confirm"), true)
   assert.equal(canTransition("rejected", "reschedule"), true)
@@ -461,6 +463,7 @@ test("el seguimiento no se enciende con las escrituras y el secreto no sale de c
 
   assert.equal(parseTrackingCredential("PIU-ABCD2345").kind, "reference")
   assert.equal(parseTrackingCredential("PIU-2021").kind, "reference")
+  assert.equal(parseTrackingCredential("CASA-2021").kind, "reference")
   assert.equal(formatPublicReference(2021), "PIU-2021")
   assert.equal(formatPublicReference(7), "PIU-0007")
   assert.equal(claimPublicReference(new Set(["PIU-2021"]), () => 2021), null)

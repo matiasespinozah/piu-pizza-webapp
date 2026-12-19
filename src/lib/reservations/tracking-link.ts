@@ -2,7 +2,7 @@ import type { ReservationStatus, ReservationZone } from "@/lib/reservations/type
 
 const trackingTokenLength = 43
 const tokenPattern = /^[A-Za-z0-9_-]{43}$/
-const referencePattern = /^PIU-[A-Z0-9]{4,16}$/i
+const referencePattern = /^(?:PIU-[A-Z0-9]{4,16}|CASA-\d{4,6})$/i
 
 const statuses = new Set<ReservationStatus>([
   "pending",

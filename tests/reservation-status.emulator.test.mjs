@@ -6,6 +6,7 @@ import { readPublicBody } from "@/lib/reservations/public-request"
 import { todayIsoInSantiago, weekdayOf } from "@/lib/reservations/schedule"
 import { createTrackingSecret, hashTrackingSecret, trackingLimits } from "@/lib/reservations/tracking"
 import { createPublicReservation, getReservationForStaff, transitionReservation } from "@/server/reservations/service"
+import { postReservationCancel } from "@/server/reservations/cancel-request"
 import { issueReservationTracking, readPublicStatus, revokeReservationTracking } from "@/server/reservations/tracking"
 
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, "Estas pruebas solo corren dentro del emulador.")
@@ -332,4 +333,50 @@ test("sin el interruptor de lectura no se consulta, aunque las escrituras estén
   } finally {
     process.env.PIU_RESERVATIONS_WRITES = previousWrites
   }
+})
+
+test("el cliente cancela con el enlace o el código y no puede cancelar si ya llegó", async () => {
+  const created = await send(payload())
+  const cancelled = await postReservationCancel(
+    new Request("http://localhost/api/reservations/cancel", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "http://localhost", host: "localhost", "x-forwarded-for": nextIp() },
+      body: JSON.stringify({ credential: created.trackingToken }),
+    }),
+  )
+  assert.equal(cancelled.status, 200)
+  const body = await cancelled.json()
+  assert.equal(body.status.status, "cancelled")
+  assert.equal((await getReservationForStaff(admin, created.id)).cancelledBy, "customer")
+
+  const byCode = await send(payload({ customerName: "Codigo Ada", customerPhone: "+56 9 1212 3434" }))
+  const codeCancel = await postReservationCancel(
+    new Request("http://localhost/api/reservations/cancel", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "http://localhost", host: "localhost", "x-forwarded-for": nextIp() },
+      body: JSON.stringify({ credential: byCode.receipt.referenceCode }),
+    }),
+  )
+  assert.equal(codeCancel.status, 200)
+
+  const arrived = await send(payload({ customerName: "Llego Ada", customerPhone: "+56 9 1313 3535" }))
+  await transitionReservation(admin, { id: arrived.id, action: "confirm", revision: 1 }, now)
+  await transitionReservation(admin, { id: arrived.id, action: "arrive", revision: 2 }, now)
+  const blocked = await postReservationCancel(
+    new Request("http://localhost/api/reservations/cancel", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "http://localhost", host: "localhost", "x-forwarded-for": nextIp() },
+      body: JSON.stringify({ credential: arrived.trackingToken }),
+    }),
+  )
+  assert.equal(blocked.status, 409)
+
+  const extra = await postReservationCancel(
+    new Request("http://localhost/api/reservations/cancel", {
+      method: "POST",
+      headers: { "content-type": "application/json", origin: "http://localhost", host: "localhost" },
+      body: JSON.stringify({ credential: created.trackingToken, status: "confirmed" }),
+    }),
+  )
+  assert.equal(extra.status, 400)
 })

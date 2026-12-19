@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import { zoneConfig } from "@/lib/reservations/configuration"
 import { formatVisitDate } from "@/lib/reservations/schedule"
 import type { ReservationDetail } from "@/lib/reservations/views"
-import { statusLabel } from "@/lib/reservations/views"
+import { reservationStatusLabel } from "@/lib/reservations/views"
 import { requestCountLabel } from "@/lib/reservations/email"
 
 const actionLabel: Record<string, string> = {
@@ -20,6 +20,7 @@ const actionLabel: Record<string, string> = {
   reject: "Rechazó",
   propose: "Propuso un cambio",
   cancel: "Canceló",
+  restore: "Revirtió la cancelación",
   arrive: "Marcó llegada",
   complete: "Finalizó",
   reschedule: "Reagendó",
@@ -56,7 +57,7 @@ function ReservationDetailPanel({
             <h2 className="font-heading text-2xl leading-tight font-extrabold break-words text-olive">{detail.customerName}</h2>
             <p className="mt-0.5 font-label text-xs tracking-[0.14em] text-olive-muted">{detail.referenceCode}</p>
           </div>
-          <ReservationStatusBadge status={detail.status} label={statusLabel[detail.status]} size="md" />
+          <ReservationStatusBadge status={detail.status} label={reservationStatusLabel(detail.status, detail.cancelledBy)} size="md" />
         </div>
       </header>
 

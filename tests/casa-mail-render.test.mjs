@@ -43,6 +43,16 @@ test("Casa recordatorio mantiene seguimiento Casa y WhatsApp de atraso", () => {
   assert.match(rendered.html, /21:30/)
 })
 
+test("Casa pide y confirma ofrecen cancelar desde el seguimiento", () => {
+  const received = renderCasaReservationMail({ ...base, kind: "received", whatsappUrl: whatsappChat("56927214013", "Hola") })
+  const confirmed = renderCasaReservationMail({ ...base, kind: "confirmed", whatsappUrl: whatsappChat("56927214013", "Hola") })
+  const cancelled = renderCasaReservationMail({ ...base, kind: "cancelled", whatsappUrl: whatsappChat("56927214013", "Hola") })
+  assert.match(received.html, /¿Quieres cancelar tu reserva\?/)
+  assert.match(confirmed.html, /Cancelar mi reserva/)
+  assert.match(cancelled.subject, /cancelada/)
+  assert.equal(cancelled.html.includes("¿Quieres cancelar tu reserva?"), false)
+})
+
 test("Casa rechaza con orden de llegada y enlace WhatsApp con código", () => {
   const wa = whatsappChat("56927214013", "Hola, consulto por mi solicitud CASA-9001.")
   const rendered = renderCasaReservationMail({

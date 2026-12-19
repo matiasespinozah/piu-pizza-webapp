@@ -1,4 +1,7 @@
-import { CalendarCheck, CalendarClock, Check, Inbox, MessageCircle, Navigation, RefreshCw, UtensilsCrossed, type LucideIcon } from "lucide-react"
+"use client"
+
+import { useState } from "react"
+import { Ban, CalendarCheck, CalendarClock, Check, Inbox, MessageCircle, Navigation, RefreshCw, UtensilsCrossed, type LucideIcon } from "lucide-react"
 import { cn } from "cn"
 
 import { statusIcon } from "@/components/features/reservations/reservation-status-badge"
@@ -8,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { zoneConfig } from "@/lib/reservations/configuration"
 import { formatVisitDate } from "@/lib/reservations/schedule"
 import { statusTone, toneSolidClass, type StatusTone } from "@/lib/reservations/status-tone"
+import { canCustomerCancel } from "@/lib/reservations/transitions"
 import type { PublicReservationStatus } from "@/lib/reservations/tracking-link"
 import type { ReservationStatus } from "@/lib/reservations/types"
 import { directionsUrl } from "@/lib/site"
@@ -105,14 +109,28 @@ function ReservationStatusCard({
   refreshing,
   refreshError,
   hideZone = false,
+  menuHref = "/carta",
+  reserveHref = "/reservas",
+  directionsHref = directionsUrl,
+  whatsappHrefFor,
+  cancelPath,
+  credential,
   onRefresh,
+  onCancelled,
 }: {
   status: PublicReservationStatus
   checkedAt: string
   refreshing: boolean
   refreshError: string
   hideZone?: boolean
+  menuHref?: string
+  reserveHref?: string
+  directionsHref?: string
+  whatsappHrefFor?: (reference: string) => string
+  cancelPath?: string
+  credential?: string
   onRefresh: () => void
+  onCancelled?: (status: PublicReservationStatus) => void
 }) {
   const view = presentation[status.status]
   const tone = statusTone[status.status]
@@ -180,7 +198,21 @@ function ReservationStatusCard({
           <ReservationVisitFacts visit={{ date: status.date, time: status.time, partySize: status.partySize, zone: status.zone }} hideZone={hideZone} />
         </div>
 
-        <StatusActions status={status} />
+        <StatusActions
+          status={status}
+          menuHref={menuHref}
+          reserveHref={reserveHref}
+          directionsHref={directionsHref ?? directionsUrl}
+          whatsappHrefFor={whatsappHrefFor ?? whatsappHref}
+        />
+
+        {cancelPath && credential && canCustomerCancel(status.status) ? (
+          <CancelReservationBlock
+            cancelPath={cancelPath}
+            credential={credential}
+            onCancelled={onCancelled}
+          />
+        ) : null}
 
         <p className="flex items-center justify-center gap-1.5 text-xs text-olive-muted" aria-live="polite">
           {refreshError ? (
@@ -197,15 +229,105 @@ function ReservationStatusCard({
   )
 }
 
-function StatusActions({ status }: { status: PublicReservationStatus }) {
+function CancelReservationBlock({
+  cancelPath,
+  credential,
+  onCancelled,
+}: {
+  cancelPath: string
+  credential: string
+  onCancelled?: (status: PublicReservationStatus) => void
+}) {
+  const [armed, setArmed] = useState(false)
+  const [pending, setPending] = useState(false)
+  const [error, setError] = useState("")
+
+  async function cancel() {
+    setPending(true)
+    setError("")
+    try {
+      const response = await fetch(cancelPath, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ credential }),
+      })
+      const body = (await response.json().catch(() => null)) as { ok?: boolean; status?: PublicReservationStatus; message?: string } | null
+      if (response.ok && body?.ok && body.status) {
+        onCancelled?.(body.status)
+        return
+      }
+      setError(body?.message || "No pudimos cancelar la reserva.")
+      setArmed(false)
+    } catch {
+      setError("No pudimos cancelar. Revisa tu conexión e inténtalo otra vez.")
+      setArmed(false)
+    } finally {
+      setPending(false)
+    }
+  }
+
+  if (!armed) {
+    return (
+      <div className="flex flex-col gap-2">
+        <Button
+          type="button"
+          className="h-12 w-full bg-status-closed text-cream shadow-tactile hover:bg-status-closed/90"
+          onClick={() => setArmed(true)}
+        >
+          <Ban aria-hidden />
+          Cancelar reserva
+        </Button>
+        {error ? (
+          <p className="text-center text-sm font-semibold text-status-closed" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col gap-3 rounded-2xl border border-status-closed/30 bg-status-closed-soft/70 px-4 py-4">
+      <p className="text-center text-sm font-semibold text-olive">¿Seguro que quieres cancelar?</p>
+      <p className="text-center text-sm text-olive-strong">La mesa o el cupo quedarán libres. Si cambias de opinión, escríbenos.</p>
+      <Button
+        type="button"
+        className="h-12 w-full bg-status-closed text-cream shadow-tactile hover:bg-status-closed/90"
+        disabled={pending}
+        loading={pending}
+        onClick={() => void cancel()}
+      >
+        Sí, cancelar
+      </Button>
+      <Button type="button" variant="secondary" className="h-12 w-full" disabled={pending} onClick={() => setArmed(false)}>
+        Volver
+      </Button>
+    </div>
+  )
+}
+
+function StatusActions({
+  status,
+  menuHref,
+  reserveHref,
+  directionsHref,
+  whatsappHrefFor,
+}: {
+  status: PublicReservationStatus
+  menuHref: string
+  reserveHref: string
+  directionsHref: string
+  whatsappHrefFor: (reference: string) => string
+}) {
   const whatsapp = (
-    <a href={whatsappHref(status.referenceCode)} target="_blank" rel="noopener noreferrer">
+    <a href={whatsappHrefFor(status.referenceCode)} target="_blank" rel="noopener noreferrer">
       <MessageCircle aria-hidden />
       Escribir por WhatsApp
     </a>
   )
   const menu = (
-    <a href="/carta">
+    <a href={menuHref}>
       <UtensilsCrossed aria-hidden />
       Ver la carta
     </a>
@@ -216,7 +338,7 @@ function StatusActions({ status }: { status: PublicReservationStatus }) {
     return (
       <div className="flex flex-col gap-2">
         <Button asChild variant="accent" size="lg" className={primary}>
-          <a href={directionsUrl} target="_blank" rel="noopener noreferrer">
+          <a href={directionsHref} target="_blank" rel="noopener noreferrer">
             <Navigation aria-hidden />
             Cómo llegar
           </a>
@@ -237,7 +359,7 @@ function StatusActions({ status }: { status: PublicReservationStatus }) {
     return (
       <div className="flex flex-col gap-2">
         <Button asChild variant="accent" size="lg" className={primary}>
-          <a href="/reservas">{status.status === "completed" ? "Reservar otra vez" : "Nueva solicitud"}</a>
+          <a href={reserveHref}>{status.status === "completed" ? "Reservar otra vez" : "Nueva solicitud"}</a>
         </Button>
         <Button asChild variant="secondary" size="lg" className="w-full">
           {whatsapp}

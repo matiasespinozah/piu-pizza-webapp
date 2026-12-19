@@ -403,6 +403,7 @@ function casaSlotOptions(input: {
 function casaTransition(from: ReservationStatus, action: CasaReservationAction) {
   if (!canTransition(from, action)) return null
   if (action === "note" || action === "assign") return from
+  if (action === "restore") return "pending"
   return nextStatus[action]
 }
 
@@ -415,7 +416,7 @@ const casaDeferredActions = [] as const
 
 function casaTransitionMatrix() {
   const statuses = ["pending", "confirmed", "rejected", "reschedule_requested", "cancelled", "arrived", "completed"] as const
-  const actions = ["confirm", "reject", "reschedule", "cancel", "arrive", "complete"] as const
+  const actions = ["confirm", "reject", "reschedule", "cancel", "restore", "arrive", "complete"] as const
   return statuses.map((status) => ({
     status,
     consumes: casaStatusConsumes(status),

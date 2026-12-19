@@ -38,6 +38,7 @@ type ReservationMailSnapshot = {
   saved: boolean
   reservationId: string
   kind: MailKind
+  revision: number
   status: ReservationStatus | null
   email: string | null
   customerName: string
@@ -79,7 +80,7 @@ type MailClock = {
 
 function mailJobFromRecord(value: Record<string, unknown> | undefined): MailJob | null {
   if (!value) return null
-  const kind = value.kind === "received" || value.kind === "confirmed" || value.kind === "rejected" ? value.kind : null
+  const kind = value.kind === "received" || value.kind === "confirmed" || value.kind === "rejected" || value.kind === "cancelled" ? value.kind : null
   const status: MailStatus | null =
     value.status === "queued" ||
     value.status === "sending" ||
@@ -107,7 +108,8 @@ function mailJobFromRecord(value: Record<string, unknown> | undefined): MailJob 
   }
 }
 
-function mailDocumentId(reservationId: string, kind: MailKind) {
+function mailDocumentId(reservationId: string, kind: MailKind, revision = 1) {
+  if (kind === "cancelled") return `${reservationId}_cancelled_r${revision}`
   return `${reservationId}_${kind}`
 }
 
@@ -136,6 +138,10 @@ function confirmedStillApplies(status: ReservationStatus | null) {
 
 function rejectedStillApplies(status: ReservationStatus | null) {
   return status === "rejected"
+}
+
+function cancelledStillApplies(status: ReservationStatus | null) {
+  return status === "cancelled"
 }
 
 function trackingUrl(origin: string, token: string | null) {
@@ -167,6 +173,7 @@ function snapshotReady(snapshot: ReservationMailSnapshot) {
   if (snapshot.kind === "received" && !receivedStillApplies(snapshot.status)) return "superseded"
   if (snapshot.kind === "confirmed" && !confirmedStillApplies(snapshot.status)) return "not_confirmed"
   if (snapshot.kind === "rejected" && !rejectedStillApplies(snapshot.status)) return "not_rejected"
+  if (snapshot.kind === "cancelled" && !cancelledStillApplies(snapshot.status)) return "not_cancelled"
   return null
 }
 
@@ -234,8 +241,8 @@ async function placeReservationMail(
   const since = clock.since ?? null
   const snapshot = await load()
   if (!snapshot.saved) return { outcome: "not_saved" }
-  const id = mailDocumentId(snapshot.reservationId, snapshot.kind)
-  if (snapshot.kind === "confirmed" || snapshot.kind === "rejected") {
+  const id = mailDocumentId(snapshot.reservationId, snapshot.kind, snapshot.revision)
+  if (snapshot.kind === "confirmed" || snapshot.kind === "rejected" || snapshot.kind === "cancelled") {
     const receivedId = mailDocumentId(snapshot.reservationId, "received")
     await store.commit(receivedId, (received) => {
       if (!received || received.status !== "queued") return null
@@ -421,6 +428,17 @@ async function recoverReservationMail(
   let skipped = 0
   let reviewed = 0
   for (const item of due) {
+    if (item.job.kind === "cancelled") {
+      const current = await load(item.job.reservationId, item.job.kind)
+      const expected = mailDocumentId(item.job.reservationId, "cancelled", current.revision)
+      if (item.id !== expected) {
+        await store.commit(item.id, (job) =>
+          job && job.status !== "sent" ? { ...job, status: "skipped", reason: "superseded", leaseUntil: null, nextAttemptAt: null } : null,
+        )
+        skipped += 1
+        continue
+      }
+    }
     const outcome = await placeReservationMail(
       store,
       () => load(item.job.reservationId, item.job.kind),
@@ -439,6 +457,7 @@ async function recoverReservationMail(
 export {
   backoffMs,
   claimDecision,
+  cancelledStillApplies,
   confirmedStillApplies,
   rejectedStillApplies,
   idempotencyWindowMs,

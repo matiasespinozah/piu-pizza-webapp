@@ -188,11 +188,14 @@ async function skipCasaJob(store: CasaMailStore, id: string, job: CasaMailJob, r
 }
 
 async function supersedeQueuedReceived(store: CasaMailStore, reservationId: string, revision: number) {
-  const receivedId = casaReservationMailDocumentId(reservationId, "received", revision)
-  await store.commit(receivedId, (received) => {
-    if (!received || received.status !== "queued") return null
-    return { ...received, status: "skipped", reason: "superseded", leaseUntil: null, nextAttemptAt: null, claimToken: null }
-  })
+  const last = Number.isInteger(revision) && revision > 0 ? Math.min(revision, 40) : 1
+  for (let rev = 1; rev <= last; rev += 1) {
+    const receivedId = casaReservationMailDocumentId(reservationId, "received", rev)
+    await store.commit(receivedId, (received) => {
+      if (!received || received.status !== "queued") return null
+      return { ...received, status: "skipped", reason: "superseded", leaseUntil: null, nextAttemptAt: null, claimToken: null }
+    })
+  }
 }
 
 async function deliverCasaMail(
@@ -432,6 +435,20 @@ async function recoverCasaReservationMail(
     if (item.job.kind === "invitation") continue
     const snap = await load(item.id)
     if (!snap) continue
+    if (
+      item.job.kind === "cancelled" &&
+      snap.kind !== "invitation" &&
+      item.job.revision != null &&
+      snap.revision !== item.job.revision
+    ) {
+      await store.commit(item.id, (job) =>
+        job && job.status !== "sent"
+          ? { ...job, status: "skipped", reason: "superseded", leaseUntil: null, nextAttemptAt: null, claimToken: null }
+          : null,
+      )
+      skipped += 1
+      continue
+    }
     const outcome = await deliverCasaMail(store, item.id, snap, transport, mode, links, { now, since, recover: true }, item.job)
     if (outcome.outcome === "sent") sent += 1
     if (outcome.outcome === "skipped") skipped += 1

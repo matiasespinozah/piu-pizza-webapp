@@ -1,3 +1,4 @@
+import type { CancelledBy } from "@/lib/reservations/transitions"
 import type { ReservationStatus, ReservationZone } from "@/lib/reservations/types"
 
 type ReservationListItem = {
@@ -13,6 +14,7 @@ type ReservationListItem = {
   customerEmail: string | null
   createdAt: string
   revision: number
+  cancelledBy?: CancelledBy | null
 }
 
 type ReservationEvent = {
@@ -71,6 +73,11 @@ const statusLabel: Record<ReservationStatus, string> = {
   completed: "Finalizada",
 }
 
+function reservationStatusLabel(status: ReservationStatus, cancelledBy?: CancelledBy | null) {
+  if (status === "cancelled" && cancelledBy === "customer") return "Cliente canceló"
+  return statusLabel[status]
+}
+
 export type {
   PublicReceipt,
   ReservationDetail,
@@ -79,4 +86,4 @@ export type {
   ReservationSummary,
   ReservationTrackingState,
 }
-export { statusLabel }
+export { reservationStatusLabel, statusLabel }

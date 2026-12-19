@@ -31,7 +31,7 @@ Si la respuesta del alta se pierde, el mismo navegador puede reintentar con la m
 
 En Firestore solo se guarda el hash del secreto, como id de `reservationAccess/{hash}`, más un cifrado para el reintento del alta. El documento de la reserva no tiene el secreto. La consulta es un `get` por ese id: no recorre la colección y no pide un índice compuesto nuevo. No se publicaron índices ni reglas en este paso.
 
-El cliente ve la referencia, el estado, la fecha, la hora, las personas, la zona y, si hay un cambio propuesto, la propuesta. No ve nombre, celular, observaciones, mesas, trabajadores ni el motivo interno. No puede aceptar el cambio ni modificar la reserva.
+El cliente ve la referencia, el estado, la fecha, la hora, las personas, la zona y, si hay un cambio propuesto, la propuesta. No ve nombre, celular, observaciones, mesas, trabajadores ni el motivo interno. No puede aceptar el cambio. Sí puede cancelar en `pending`, `confirmed` o `reschedule_requested` con `POST /api/reservations/cancel`, usando el mismo secreto o código, el mismo origen y el mismo tope de consultas. Esa cancelación exige `PIU_RESERVATIONS_WRITES=on`, escribe la reserva, el evento y libera el cupo si lo había. El personal puede revertir con `restore` y volver al estado anterior si todavía hay cupo.
 
 El enlace vale el día de la visita y los dos días siguientes (`trackingLinkGraceDays`). Eso no define cuánto tiempo se guardan el nombre y el celular: la conservación sigue pendiente. El personal puede revocar el enlace o emitir otro.
 
@@ -69,7 +69,7 @@ Esto no es el consentimiento de Analytics y el correo no sale al seguimiento pú
 
 El celular y las observaciones están en el detalle. Cada cambio pide la revisión que el servidor guardó; si otro trabajador ya la cambió, la operación responde 409.
 
-Confirmar, rechazar, proponer otro horario, cancelar, marcar llegada y finalizar pasan por `PATCH /api/admin/reservations/[id]`. Ese PATCH exige la cookie `piu_session` y el mismo encabezado del ingreso. El historial queda en `reservations/{id}/events` dentro de la misma transacción. El personal no puede editarlo.
+Confirmar, rechazar, proponer otro horario, cancelar, revertir una cancelación, marcar llegada y finalizar pasan por `PATCH /api/admin/reservations/[id]`. Ese PATCH exige la cookie `piu_session` y el mismo encabezado del ingreso. El historial queda en `reservations/{id}/events` dentro de la misma transacción. El personal no puede editarlo.
 
 ## Cupo
 

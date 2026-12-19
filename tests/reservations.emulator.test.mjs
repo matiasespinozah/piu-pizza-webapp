@@ -5,6 +5,7 @@ import { StaffAccessError } from "@/server/auth/authorization"
 import { getDb } from "@/server/firebase/firestore"
 import { readPublicBody } from "@/lib/reservations/public-request"
 import {
+  cancelReservationByCustomer,
   createPublicReservation,
   createStaffReservation,
   getReservationForStaff,
@@ -676,4 +677,29 @@ test("la ficha cuenta el mismo correo y guardar no usa el contador", async () =>
   assert.equal(plain.customerEmail, null)
   assert.equal(plain.requestCount, null)
   assert.equal((await getDb().collection("reservationGuests").limit(5).get()).size, 0)
+})
+
+test("el cliente cancela, el admin lo ve y puede revertir si hay cupo", async () => {
+  const created = await send(payload({ customerName: "Cancela Ada", customerPhone: "+56 9 7070 8080" }))
+  await transitionReservation(admin, { id: created.id, action: "confirm", revision: 1 }, now)
+  await cancelReservationByCustomer(created.id, now)
+  const cancelled = await getReservationForStaff(admin, created.id)
+  assert.equal(cancelled.status, "cancelled")
+  assert.equal(cancelled.cancelledBy, "customer")
+  const holdAfterCancel = await getDb().collection("reservationHolds").doc(`${monday}_salon`).get()
+  assert.equal(holdAfterCancel.data()?.bookings?.[created.id], undefined)
+
+  const blocker = await send(payload({ customerName: "Ocupa Mesa", customerPhone: "+56 9 7171 8181", partySize: 4 }))
+  await transitionReservation(owner, { id: blocker.id, action: "confirm", revision: 1 }, now)
+  await assert.rejects(
+    () => transitionReservation(admin, { id: created.id, action: "restore", revision: cancelled.revision }, now),
+    (error) => error.code === "capacity_overlap" || String(error.code).startsWith("capacity_"),
+  )
+  await transitionReservation(owner, { id: blocker.id, action: "cancel", revision: 2 }, now)
+  await transitionReservation(admin, { id: created.id, action: "restore", revision: cancelled.revision }, now)
+  const restored = await getReservationForStaff(admin, created.id)
+  assert.equal(restored.status, "confirmed")
+  assert.equal(restored.cancelledBy, null)
+  const holdAfterRestore = await getDb().collection("reservationHolds").doc(`${monday}_salon`).get()
+  assert.ok(holdAfterRestore.data()?.bookings?.[created.id])
 })

@@ -37,6 +37,7 @@ test("el sitio público no importa Firebase ni el servidor", () => {
     const adminPage = path.includes("src/app/admin/")
     const reservationApi =
       path.includes("src/app/api/reservations/") ||
+      path.endsWith("src/app/api/reservations/cancel/route.ts") ||
       path.includes("src/app/api/admin/reservations/") ||
       path.includes("src/app/api/admin/service/") ||
       path.endsWith("src/app/api/admin/maintenance/route.ts")
@@ -56,6 +57,7 @@ test("el sitio público no importa Firebase ni el servidor", () => {
       path.endsWith("src/app/api/casa/reminders/route.ts") ||
       path.endsWith("src/app/api/casa/reservations/route.ts") ||
       path.endsWith("src/app/api/casa/reservations/status/route.ts") ||
+      path.endsWith("src/app/api/casa/reservations/cancel/route.ts") ||
       path.endsWith("src/app/api/casa/admin/tables/route.ts") ||
       path.includes("src/app/api/casa/admin/reservations/") ||
       path.includes("src/app/api/casa/demo/")
