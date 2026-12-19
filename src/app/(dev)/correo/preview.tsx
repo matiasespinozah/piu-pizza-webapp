@@ -2,11 +2,12 @@
 
 import { useState } from "react"
 
-type MailSet = Record<"received" | "confirmed" | "rejected", { html: string }>
+type MailKind = "received" | "confirmed" | "rejected" | "cancelled"
+type MailSet = Record<MailKind, { html: string }>
 
 function MailPreview({ restaurant, casa }: { restaurant: MailSet; casa: MailSet }) {
   const [venue, setVenue] = useState<"restaurant" | "casa">("restaurant")
-  const [kind, setKind] = useState<"received" | "confirmed" | "rejected">("received")
+  const [kind, setKind] = useState<MailKind>("received")
   const [width, setWidth] = useState<375 | 600>(375)
   const set = venue === "restaurant" ? restaurant : casa
   const html = set[kind].html
@@ -33,6 +34,9 @@ function MailPreview({ restaurant, casa }: { restaurant: MailSet; casa: MailSet 
           </button>
           <button type="button" className="min-h-11 rounded-full border border-olive px-4 text-sm font-semibold" onClick={() => setKind("rejected")} aria-pressed={kind === "rejected"}>
             Rechazada
+          </button>
+          <button type="button" className="min-h-11 rounded-full border border-olive px-4 text-sm font-semibold" onClick={() => setKind("cancelled")} aria-pressed={kind === "cancelled"}>
+            Cancelada
           </button>
           <button type="button" className="min-h-11 rounded-full border border-olive px-4 text-sm font-semibold" onClick={() => setWidth(375)} aria-pressed={width === 375}>
             Celular

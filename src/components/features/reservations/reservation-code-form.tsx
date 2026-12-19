@@ -16,19 +16,22 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet"
 
-function digitsFrom(value: string) {
-  return value.toUpperCase().replace(/^PIU-?/, "").replace(/\D/g, "").slice(0, 4)
+function digitsFrom(value: string, prefix: string) {
+  const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  return value.toUpperCase().replace(new RegExp(`^${escaped}-?`), "").replace(/\D/g, "").slice(0, 4)
 }
 
 function ReservationCodeForm({
   pending = false,
   error = "",
   submitLabel = "Ver estado",
+  codePrefix = "PIU-",
   onCode,
 }: {
   pending?: boolean
   error?: string
   submitLabel?: string
+  codePrefix?: string
   onCode: (code: string) => void
 }) {
   const fieldId = useId()
@@ -41,7 +44,7 @@ function ReservationCodeForm({
       onSubmit={(event) => {
         event.preventDefault()
         if (!ready || pending) return
-        onCode(`PIU-${digits}`)
+        onCode(`${codePrefix}${digits}`)
       }}
     >
       <label htmlFor={fieldId} className="text-sm font-semibold text-olive">
@@ -49,7 +52,7 @@ function ReservationCodeForm({
       </label>
       <div className="flex min-w-0 items-center gap-2">
         <span className="flex h-11 shrink-0 items-center rounded-lg bg-olive px-3 font-label text-base font-semibold tracking-wide text-cream">
-          PIU-
+          {codePrefix}
         </span>
         <Input
           id={fieldId}
@@ -66,7 +69,7 @@ function ReservationCodeForm({
           aria-describedby={error ? `${fieldId}-error` : undefined}
           value={digits}
           className="h-12 min-w-0 flex-1 bg-cream text-base tracking-[0.28em]"
-          onChange={(event) => setDigits(digitsFrom(event.target.value))}
+          onChange={(event) => setDigits(digitsFrom(event.target.value, codePrefix))}
         />
       </div>
       {error ? (

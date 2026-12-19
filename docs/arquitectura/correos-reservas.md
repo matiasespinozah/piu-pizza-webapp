@@ -1,6 +1,6 @@
 # Correos de reserva
 
-Tres correos operativos en **Restaurant**, apagados hasta que `piupizzas.cl` esté verificado en Resend. Casa Più tiene su propio motor Resend e interruptores; ver [`correos-casa.md`](correos-casa.md). No son promociones: se envían aunque la casilla de marketing esté desmarcada. No se responde a `piupizzadolce@gmail.com`; el correo pide no contestarlo y ofrece el WhatsApp del local correspondiente.
+Cuatro correos operativos en **Restaurant**, apagados hasta que `piupizzas.cl` esté verificado en Resend. Casa Più tiene su propio motor Resend e interruptores; ver [`correos-casa.md`](correos-casa.md). No son promociones: se envían aunque la casilla de marketing esté desmarcada. No se responde a `piupizzadolce@gmail.com`; el correo pide no contestarlo y ofrece el WhatsApp del local correspondiente.
 
 ## Cuándo sale cada uno
 
@@ -9,8 +9,11 @@ Tres correos operativos en **Restaurant**, apagados hasta que `piupizzas.cl` est
 | Solicitud recibida | Después de guardar una reserva pública nueva, si tiene correo y sigue `pending` | `PIÙ Pizza & Dolce \| Recibimos tu solicitud de reserva` |
 | Reserva confirmada | Después de que el personal confirma y el estado queda `confirmed` | `PIÙ Pizza & Dolce \| ¡Tu reserva está confirmada!` |
 | Solicitud rechazada | Después de que el personal rechaza (`reject`) y el estado queda `rejected` | `PIÙ Pizza & Dolce \| No pudimos confirmar tu reserva` |
+| Reserva cancelada | Después de cancelar (personal o cliente) y el estado queda `cancelled` | `PIÙ Pizza & Dolce \| Tu reserva fue cancelada` |
 
-El correo de confirmación recalca en rojo que la mesa se libera **15 minutos** después de la hora acordada si el cliente no se presenta, y sugiere avisar por WhatsApp si hay atraso. El de rechazo explica falta de cupo en reservas, invita a acercarse por orden de llegada y el botón de WhatsApp lleva mensaje precargado con el código `PIU-` (Restaurant) o `CASA-` (Casa).
+El correo de confirmación recalca en rojo que la mesa se libera **15 minutos** después de la hora acordada si el cliente no se presenta, y sugiere avisar por WhatsApp si hay atraso. El de rechazo explica falta de cupo en reservas, invita a acercarse por orden de llegada y el botón de WhatsApp lleva mensaje precargado con el código `PIU-` (Restaurant) o `CASA-` (Casa). Los de solicitud y confirmación cierran con el bloque **¿Quieres cancelar tu reserva?**, que abre el mismo enlace de seguimiento para cancelar desde Mi reserva. El de cancelación usa la misma tarjeta, con la pastilla **Cancelada** en rojo suave, y no incluye puntualidad ni orden de llegada.
+
+Si la solicitud sigue en cola al cancelar, esa tarea queda `skipped` (`superseded`) y solo sale el de cancelación. El id de cancelación incluye la revisión (`{id}_cancelled_r{revision}`): si el personal revierte y se vuelve a cancelar, puede salir otro correo. Revertir no reenvía sola la confirmación.
 
 La reserva manual del panel no genera el primer correo. Si se confirma y tiene correo, sí genera el segundo. Una reserva que no llegó a guardarse no crea tarea. Sin correo, la tarea queda `skipped` y no llama a Resend.
 
@@ -20,7 +23,7 @@ El fallo de Resend no revierte la reserva ni la confirmación. La tarea queda `f
 
 ## Idempotencia
 
-Cada reserva tiene como máximo un documento `reservationMail/{reservationId}_received`, otro `_confirmed` y otro `_rejected`. Ese id es la clave `Idempotency-Key` de Resend. El reclamo a `sending` ocurre dentro de una transacción: si otro ejecutor ya tomó la tarea, el segundo no llama a Resend.
+Cada reserva tiene como máximo un documento `reservationMail/{reservationId}_received`, otro `_confirmed` y otro `_rejected`. La cancelación usa `{reservationId}_cancelled_r{revision}`. Ese id es la clave `Idempotency-Key` de Resend. El reclamo a `sending` ocurre dentro de una transacción: si otro ejecutor ya tomó la tarea, el segundo no llama a Resend.
 
 El lease dura 2 minutos. Si el proceso se corta y no quedó un id de Resend, se puede reintentar con la misma clave solo mientras no hayan pasado 24 horas desde el primer intento. Esa es la ventana en que Resend devuelve el mismo envío en vez de crear otro. Pasadas esas 24 horas, sin id de Resend, la tarea pasa a `requires_review` y no se reenvía sola. Conserva el id del documento, `firstAttemptAt`, los intentos y el motivo para reconciliarla después.
 
@@ -42,7 +45,7 @@ La fecha se formatea con `America/Santiago`. La mesa solo aparece si la reserva 
 
 Remitente: `PIU_RESERVATION_EMAIL_FROM`, o `PIÙ Pizza & Dolce <reservas@piupizzas.cl>` si no se define. No hay `Reply-To`.
 
-El camino normal envía al guardar la solicitud pública, al confirmar y al rechazar, en la misma petición. `reservationMailRecover` es una Cloud Function de segunda generación, distinta de `reservationBackup`, cada 5 minutos en `us-central1`, con una sola instancia. Revisa hasta 20 tareas `queued`, `failed` o `sending` vencidas. No está desplegada. Si el interruptor no está en `on`, si falta la clave o si falta la fecha de activación, sale sin escribir.
+El camino normal envía al guardar la solicitud pública, al confirmar, al rechazar y al cancelar, en la misma petición. `reservationMailRecover` es una Cloud Function de segunda generación, distinta de `reservationBackup`, cada 5 minutos en `us-central1`, con una sola instancia. Revisa hasta 20 tareas `queued`, `failed` o `sending` vencidas. No está desplegada. Si el interruptor no está en `on`, si falta la clave o si falta la fecha de activación, sale sin escribir.
 
 `POST /api/admin/reservations/mail` hace el mismo barrido. Responde 404 si `PIU_RESERVATION_MAIL_SECRET` falta, tiene menos de 16 caracteres o no coincide. `/correo` responde 404 cuando `NODE_ENV` es `production`.
 

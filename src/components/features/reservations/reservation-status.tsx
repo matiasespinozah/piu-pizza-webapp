@@ -21,16 +21,26 @@ function checkedLabel(date: Date) {
 
 function ReservationStatus({
   apiPath = "/api/reservations/status",
+  cancelPath = "/api/reservations/cancel",
   storageKey = defaultStorageKey,
   hideZone = false,
   brandLabel = "PIÙ Pizza & Dolce",
   statusWhatsappHref = defaultStatusWhatsappHref,
+  codePrefix = "PIU-",
+  menuHref = "/carta",
+  reserveHref = "/reservas",
+  directionsHref,
 }: {
   apiPath?: string
+  cancelPath?: string
   storageKey?: string
   hideZone?: boolean
   brandLabel?: string
   statusWhatsappHref?: string
+  codePrefix?: string
+  menuHref?: string
+  reserveHref?: string
+  directionsHref?: string
 } = {}) {
   const secret = useRef("")
   const captured = useRef("")
@@ -80,6 +90,7 @@ function ReservationStatus({
   }
 
   const shown = useRef<PublicReservationStatus | null>(null)
+  const [credential, setCredential] = useState("")
   const [status, setStatus] = useState<PublicReservationStatus | null>(null)
   const [checkedAt, setCheckedAt] = useState("")
   const [error, setError] = useState("")
@@ -109,6 +120,7 @@ function ReservationStatus({
       if (response.ok && body && body.ok && "status" in body) {
         secret.current = value
         remember(value)
+        setCredential(value)
         shown.current = body.status
         setStatus(body.status)
         setCheckedAt(checkedLabel(new Date()))
@@ -123,6 +135,7 @@ function ReservationStatus({
       }
       if (response.status === 404 || response.status === 400) {
         forget()
+        setCredential("")
         shown.current = null
         setStatus(null)
         setCheckedAt("")
@@ -234,10 +247,27 @@ function ReservationStatus({
           refreshing={pending}
           refreshError={refreshError}
           hideZone={hideZone}
-          onRefresh={() => void consult(secret.current, true)}
+          menuHref={menuHref}
+          reserveHref={reserveHref}
+          directionsHref={directionsHref}
+          whatsappHrefFor={() => statusWhatsappHref}
+          cancelPath={cancelPath}
+          credential={credential}
+          onRefresh={() => void consult(credential, true)}
+          onCancelled={(next) => {
+            shown.current = next
+            setStatus(next)
+            setCheckedAt(checkedLabel(new Date()))
+          }}
         />
       ) : (
-        <ReservationStatusLookup error={error} pending={pending} onCode={(code) => void consult(code, false)} />
+        <ReservationStatusLookup
+          error={error}
+          pending={pending}
+          codePrefix={codePrefix}
+          whatsappHref={statusWhatsappHref}
+          onCode={(code) => void consult(code, false)}
+        />
       )}
     </div>
   )

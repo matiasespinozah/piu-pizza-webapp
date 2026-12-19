@@ -2,7 +2,7 @@ import { reservationArrivalGraceMinutes } from "@/lib/reservations/arrival-grace
 import { formatVisitDate } from "@/lib/reservations/schedule"
 import type { ReservationZone } from "@/lib/reservations/types"
 
-type MailKind = "received" | "confirmed" | "rejected"
+type MailKind = "received" | "confirmed" | "rejected" | "cancelled"
 
 type ReservationMailContent = {
   kind: MailKind
@@ -49,7 +49,22 @@ function partyLabel(partySize: number) {
 function mailSubject(kind: MailKind) {
   if (kind === "confirmed") return "PIÙ Pizza & Dolce | ¡Tu reserva está confirmada!"
   if (kind === "rejected") return "PIÙ Pizza & Dolce | No pudimos confirmar tu reserva"
+  if (kind === "cancelled") return "PIÙ Pizza & Dolce | Tu reserva fue cancelada"
   return "PIÙ Pizza & Dolce | Recibimos tu solicitud de reserva"
+}
+
+function cancelInviteHtml(trackingUrl: string) {
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${cream};border-radius:18px;border:1px solid ${closed};">
+<tr><td style="padding:16px 18px 6px;font-family:Georgia,'Palatino Linotype',Palatino,serif;font-size:18px;line-height:24px;color:${olive};text-align:center;">¿Quieres cancelar tu reserva?</td></tr>
+<tr><td style="padding:0 18px 12px;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:14px;line-height:21px;color:${olive};text-align:center;">Si ya no puedes venir, ábrela con tu código y cancélala desde el estado de tu reserva.</td></tr>
+<tr><td style="padding:0 18px 16px;" align="center">
+<a href="${escapeHtml(trackingUrl)}" style="display:inline-block;background:${cream};color:${closed};font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:20px;font-weight:700;text-decoration:none;border-radius:999px;padding:12px 18px;border:1px solid ${closed};">Cancelar mi reserva</a>
+</td></tr>
+</table>`
+}
+
+function cancelInviteText(trackingUrl: string) {
+  return `¿Quieres cancelar tu reserva? Si ya no puedes venir, ábrela con tu código y cancélala desde el estado de tu reserva: ${trackingUrl}`
 }
 
 function detailRow(label: string, value: string) {
@@ -92,16 +107,19 @@ function renderReservationMail(content: ReservationMailContent) {
   const kind = content.kind
   const confirmed = kind === "confirmed"
   const rejected = kind === "rejected"
+  const cancelled = kind === "cancelled"
   const subject = mailSubject(kind)
   const title = confirmed
     ? "¡Tu reserva está confirmada!"
     : rejected
       ? "Lamentablemente no pudimos confirmar tu reserva"
-      : "Recibimos tu solicitud de reserva"
-  const button = confirmed ? "Ver mi reserva confirmada" : rejected ? "Ver estado de mi reserva" : "Ver estado de mi reserva"
-  const status = confirmed ? "Confirmada" : rejected ? "Rechazada" : "Pendiente de confirmación"
-  const statusBg = confirmed ? sage : rejected ? closedSoft : "#F6E4DA"
-  const statusColor = confirmed ? olive : rejected ? closed : terracotta
+      : cancelled
+        ? "Tu reserva fue cancelada"
+        : "Recibimos tu solicitud de reserva"
+  const button = confirmed ? "Ver mi reserva confirmada" : "Ver estado de mi reserva"
+  const status = confirmed ? "Confirmada" : rejected ? "Rechazada" : cancelled ? "Cancelada" : "Pendiente de confirmación"
+  const statusBg = confirmed ? sage : rejected || cancelled ? closedSoft : "#F6E4DA"
+  const statusColor = confirmed ? olive : rejected || cancelled ? closed : terracotta
   const visit = formatVisitDate(content.date)
   const hour = `${content.time} hrs`
   const table = content.tableLabel?.trim() ? content.tableLabel.trim() : ""
@@ -110,17 +128,23 @@ function renderReservationMail(content: ReservationMailContent) {
     ? `Hola, ${name}.\n\n¡Tenemos todo listo para recibirte en PIÙ Pizza & Dolce!\n\nTu solicitud fue confirmada por nuestro equipo. Te esperamos en la fecha y horario indicados.`
     : rejected
       ? `Hola, ${name}.\n\nRevisamos tu solicitud para el ${visit} a las ${hour} y, por falta de cupo en reservas para ese día y horario, no pudimos confirmarla.`
-      : `Hola, ${name}.\n\nGracias por elegir PIÙ Pizza & Dolce. Hemos recibido tu solicitud y nuestro equipo la revisará para confirmar la disponibilidad.`
+      : cancelled
+        ? `Hola, ${name}.\n\nTu reserva en PIÙ Pizza & Dolce fue cancelada. Si no pediste este cambio, escríbenos por WhatsApp.`
+        : `Hola, ${name}.\n\nGracias por elegir PIÙ Pizza & Dolce. Hemos recibido tu solicitud y nuestro equipo la revisará para confirmar la disponibilidad.`
   const closing = confirmed
     ? "¡Te esperamos para disfrutar de una experiencia especial en PIÙ Pizza & Dolce!"
     : rejected
       ? "Gracias por pensar en PIÙ Pizza & Dolce. Si tienes dudas, escríbenos por WhatsApp con tu código de reserva."
-      : "Te avisaremos por correo cuando nuestro equipo confirme tu reserva."
+      : cancelled
+        ? "Si quieres volver a reservar, puedes hacerlo cuando quieras desde nuestra web."
+        : "Te avisaremos por correo cuando nuestro equipo confirme tu reserva."
   const follow = confirmed
     ? "Puedes consultar tu reserva en cualquier momento desde nuestra página web."
     : rejected
       ? "Tu código de seguimiento sigue disponible si quieres revisar el estado en el sitio."
-      : "Puedes consultar el estado de tu solicitud en cualquier momento desde nuestra página web."
+      : cancelled
+        ? "Tu código de seguimiento sigue disponible si quieres revisar el estado en el sitio."
+        : "Puedes consultar el estado de tu solicitud en cualquier momento desde nuestra página web."
   const rows = [
     detailRow("Nombre", name),
     detailRow("Fecha", visit),
@@ -132,6 +156,7 @@ function renderReservationMail(content: ReservationMailContent) {
   ].join("")
   const earlyBlocks = rejected ? `<tr><td style="padding:18px 32px 0;">${walkInBlockHtml()}</td></tr>` : ""
   const extraBlocks = confirmed ? `<tr><td style="padding:22px 32px 0;">${graceAlertHtml()}</td></tr>` : ""
+  const cancelInvite = kind === "received" || kind === "confirmed" ? `<tr><td style="padding:22px 32px 0;">${cancelInviteHtml(content.trackingUrl)}</td></tr>` : ""
   const html = `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -172,6 +197,7 @@ ${extraBlocks}
 </td></tr>
 <tr><td style="padding:12px 36px 0;font-family:'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:${muted};text-align:center;">${escapeHtml(follow)}</td></tr>
 <tr><td style="padding:18px 36px 0;font-family:Georgia,'Palatino Linotype',Palatino,serif;font-size:16px;line-height:24px;color:${olive};text-align:center;">${escapeHtml(closing)}</td></tr>
+${cancelInvite}
 <tr><td style="padding:22px 32px 0;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${sage};border-radius:18px;">
 <tr><td style="padding:16px 16px 4px;font-family:Georgia,'Palatino Linotype',Palatino,serif;font-size:18px;line-height:24px;color:${olive};text-align:center;">¿Dudas o consultas?</td></tr>
@@ -215,6 +241,8 @@ ${extraBlocks}
     "",
     closing,
     "",
+    kind === "received" || kind === "confirmed" ? cancelInviteText(content.trackingUrl) : "",
+    kind === "received" || kind === "confirmed" ? "" : "",
     "¿Dudas o consultas?",
     "Si necesitas ayuda con tu reserva, nuestro equipo estará encantado de ayudarte.",
     `Contactar por WhatsApp: ${content.whatsappUrl}`,

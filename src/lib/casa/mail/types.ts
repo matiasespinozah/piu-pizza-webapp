@@ -41,6 +41,7 @@ type CasaReservationMailSnapshot = {
   time: string
   partySize: number
   zoneName: string
+  trackingToken: string | null
 }
 
 type CasaInvitationMailSnapshot = {

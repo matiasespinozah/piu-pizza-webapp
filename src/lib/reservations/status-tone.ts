@@ -10,7 +10,7 @@ const statusTone: Record<ReservationStatus, StatusTone> = {
   arrived: "done",
   completed: "done",
   rejected: "rejected",
-  cancelled: "neutral",
+  cancelled: "rejected",
 }
 
 /** Pill o bloque suave: texto oscuro sobre fondo claro del mismo tono. */

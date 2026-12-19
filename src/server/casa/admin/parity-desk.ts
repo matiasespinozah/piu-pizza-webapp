@@ -135,7 +135,7 @@ async function readParityDesk(actor: unknown, view: string, cursor: string | nul
   return { view, items, nextCursor: page.nextCursor, summary: page.summary, ready: page.ready }
 }
 
-const reservationActions = new Set<StaffAction>(["confirm", "reject", "cancel", "reschedule", "propose", "assign", "note", "arrive", "complete"])
+const reservationActions = new Set<StaffAction>(["confirm", "reject", "cancel", "restore", "reschedule", "propose", "assign", "note", "arrive", "complete"])
 
 async function runParityDesk(actor: unknown, body: Record<string, unknown>, now = new Date()) {
   assertParityMotor()
@@ -170,6 +170,7 @@ async function runParityDesk(actor: unknown, body: Record<string, unknown>, now 
     confirm: "reservations.confirm",
     reject: "reservations.reject",
     cancel: "reservations.cancel",
+    restore: "reservations.cancel",
     reschedule: "reservations.reschedule",
     propose: "reservations.propose",
     note: "reservations.note",
