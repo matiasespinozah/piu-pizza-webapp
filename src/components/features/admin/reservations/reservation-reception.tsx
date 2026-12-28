@@ -116,6 +116,9 @@ function ReservationReception({
           Fecha
           <Input type="date" value={date} onChange={(event) => openDate(event.target.value)} aria-label="Fecha para cerrar las reservas online" className="bg-cream" />
         </label>
+        {day.closed ? (
+          <p className="text-sm font-semibold text-olive">Este día está cerrado. El formulario público no acepta reservas para esa fecha.</p>
+        ) : null}
         {day.closed || day.full ? (
           <Button
             type="button"

@@ -5,7 +5,7 @@ import { z } from "zod"
 import type { StaffSession } from "@/lib/auth/roles"
 import { assertCasaDataTarget } from "@/lib/casa/target"
 import type { HoldBooking } from "@/lib/reservations/capacity"
-import { emptyDay, readDayOverride, type DayOverride } from "@/lib/reservations/day-policy"
+import { dayWriteFields, emptyDay, readDayOverride, type DayOverride } from "@/lib/reservations/day-policy"
 import {
   applyFloorSection,
   criticalFingerprint,
@@ -264,7 +264,7 @@ async function enableCasaFloor(session: StaffSession | null) {
 async function saveCasaDay(session: StaffSession | null, input: unknown) {
   const actor = assertStaff(session, floorRoles)
   assertCasaDataTarget()
-  const parsed = dayInput.safeParse(input)
+  const parsed = dayInput.safeParse(dayWriteFields(input))
   if (!parsed.success) throw new FloorError(400, "Revisa el día. Hay un dato vacío o fuera de rango.")
   if (parsed.data.closed && parsed.data.full) {
     throw new FloorError(400, "Un día se cierra o se marca completo, no las dos cosas.")

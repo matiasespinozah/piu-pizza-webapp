@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 
 import { adminRequestHeader, adminRequestValue } from "@/lib/auth/session-policy"
 import { criticalFingerprint, type FloorSection, type OperationRules } from "@/lib/reservations/operations"
-import type { DayOverride } from "@/lib/reservations/day-policy"
+import { dayWriteFields, type DayOverride } from "@/lib/reservations/day-policy"
 import type { Weekday } from "@/lib/reservations/schedule"
 
 const dayLabels: { id: Weekday; label: string }[] = [
@@ -142,7 +142,7 @@ function useTablesDraft(rules: OperationRules, confirmedCount: number, preview: 
       setMessage("Vista previa. El día no se guardó.")
       return
     }
-    const saved = await post({ action: "save-day", day: next })
+    const saved = await post({ action: "save-day", day: dayWriteFields(next) })
     setPending(false)
     if (!saved) return
     setMessage(next.closed ? "Ese día quedó cerrado. No entran reservas online." : next.full ? "Ese día quedó marcado como completo." : "Ese día vuelve a aceptar reservas.")

@@ -9,6 +9,10 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ## [Sin publicar]
 
+### Corregido
+
+- En `/admin/reservas` y `/casa-admin/reservas`, **Cerrar un día** vuelve a guardar la fecha. El panel puede cerrar varios días seguidos. En `/reservas` y `/casa/reservas`, esos días no se pueden pedir y el cliente lee: «Lo sentimos, ese día el local no abrirá. Puedes seleccionar otro día.»
+
 ### Agregado
 
 - Cancelación de reservas en Restaurant y Casa PIÙ: el cliente puede cancelar desde Mi reserva (`POST /api/reservations/cancel` y `POST /api/casa/reservations/cancel`) con el mismo enlace o código del seguimiento. El panel muestra **Cancelar reserva** en rojo y **Revertir cancelación**; si canceló el cliente, la fila dice **Cliente canceló**. Los correos de solicitud y confirmación incluyen el bloque para cancelar, y al cancelar se encola el correo de reserva cancelada. Restaurant sigue con `PIU_RESERVATION_EMAILS` apagado.

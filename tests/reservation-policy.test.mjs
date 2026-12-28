@@ -374,7 +374,12 @@ test("pausar, cerrar un día y los topes no confirman de más", () => {
   assert.equal(sameDayFull.ok, false)
   assert.equal(sameDayFull.code, "full")
   assert.equal(sameDayFull.message, fullDayNotice(monday))
-  assert.equal(admitRequest(rules, { ...rules, date: monday, closed: true, full: false, hours: null, lastSeatingTime: null, daily: { mode: "inherit", max: null }, slot: { mode: "inherit", max: null }, notice: null, updatedBy: null, updatedAt: null }, monday).ok, false)
+  const closedDay = { date: monday, closed: true, full: false, hours: null, lastSeatingTime: null, daily: { mode: "inherit", max: null }, slot: { mode: "inherit", max: null }, notice: null, updatedBy: null, updatedAt: null }
+  const closed = admitRequest(rules, closedDay, monday)
+  assert.equal(closed.ok, false)
+  assert.equal(closed.code, "closed")
+  assert.equal(closed.message, "Lo sentimos, ese día el local no abrirá. Puedes seleccionar otro día.")
+  assert.equal(admitRequest(rules, closedDay, "2026-11-10").ok, true)
   const bookings = [{ tableIds: ["a"], startMin: 17 * 60, endMin: 18 * 60 + 30, zone: "salon" }]
   assert.equal(quotaReason(bookings, 19 * 60, 1, null), "daily")
   assert.equal(quotaReason(bookings, 17 * 60, null, 1), "slot")
