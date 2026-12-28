@@ -28,6 +28,12 @@ type SectorLayout = {
 const fullDayMessage =
   "Las reservas online para hoy están completas. ¡Pero puedes visitarnos igualmente! Atendemos por orden de llegada, según disponibilidad de mesas."
 
+const closedDayMessage =
+  "Lo sentimos, ese día el local no abrirá. Puedes seleccionar otro día."
+
+const legacyClosedDayNotice =
+  "Ese día no estamos tomando reservas en línea. Si el local está abierto, puedes visitarnos por orden de llegada."
+
 function fullDayNotice(isoDate: string, today = todayIsoInSantiago()) {
   if (isoDate === today) return fullDayMessage
   const when = formatVisitDate(isoDate)
@@ -112,7 +118,7 @@ function defaultNotices(): PublicNotices {
     },
     closedDay: {
       enabled: true,
-      text: "Ese día no estamos tomando reservas en línea. Si el local está abierto, puedes visitarnos por orden de llegada.",
+      text: closedDayMessage,
     },
     venueClosed: { enabled: true, text: "Ese día el local está cerrado." },
   }
@@ -284,6 +290,7 @@ function readNotices(value: unknown): PublicNotices | null {
   const closedDay = readNotice(notices.closedDay, fallback.closedDay)
   const venueClosed = readNotice(notices.venueClosed, fallback.venueClosed)
   if (!full || !paused || !closedDay || !venueClosed) return null
+  if (closedDay.text === legacyClosedDayNotice) closedDay.text = fallback.closedDay.text
   return { full, paused, closedDay, venueClosed }
 }
 
@@ -480,10 +487,12 @@ export {
   capacityFromRules,
   criticalFingerprint,
   declaredTables,
+  closedDayMessage,
   defaultNotices,
   defaultOperationRules,
   fullDayMessage,
   fullDayNotice,
+  legacyClosedDayNotice,
   informedGroups,
   knownSingleTableSeats,
   operationsDocument,

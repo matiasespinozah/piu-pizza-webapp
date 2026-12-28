@@ -6,7 +6,7 @@ import type { StaffSession } from "@/lib/auth/roles"
 import { collections, settingsDocId } from "@/lib/firebase/model"
 import { firebaseDataAccessEnabled } from "@/lib/firebase/access"
 import type { HoldBooking } from "@/lib/reservations/capacity"
-import { emptyDay, readDayOverride, type DayOverride } from "@/lib/reservations/day-policy"
+import { dayWriteFields, emptyDay, readDayOverride, type DayOverride } from "@/lib/reservations/day-policy"
 import {
   applyFloorSection,
   criticalFingerprint,
@@ -260,7 +260,7 @@ async function enableFloor(session: StaffSession | null) {
 async function saveDay(session: StaffSession | null, input: unknown) {
   const actor = assertStaff(session, floorRoles)
   assertFirebaseDataEnabled()
-  const parsed = dayInput.safeParse(input)
+  const parsed = dayInput.safeParse(dayWriteFields(input))
   if (!parsed.success) throw new FloorError(400, "Revisa el día. Hay un dato vacío o fuera de rango.")
   if (parsed.data.closed && parsed.data.full) {
     throw new FloorError(400, "Un día se cierra o se marca completo, no las dos cosas.")
