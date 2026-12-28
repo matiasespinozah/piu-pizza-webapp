@@ -544,6 +544,42 @@ export default function UiShowcasePage() {
                 />
               }
             />
+            <div className="mt-4">
+              <ReservationListCard
+                item={{
+                  id: "muestra-confirmada",
+                  referenceCode: "PIU-4761",
+                  status: "confirmed",
+                  date: "2026-11-13",
+                  preferredTime: "14:00",
+                  partySize: 7,
+                  preferredZone: "terrace",
+                  customerName: "Gloria Peña",
+                  customerEmail: null,
+                  createdAt: "2026-11-10T12:00:00.000Z",
+                  revision: 1,
+                }}
+                href="#reservas-muestra-confirmada"
+                selected={false}
+                actions={
+                  <ReservationQuickActions
+                    item={{
+                      id: "muestra-confirmada",
+                      referenceCode: "PIU-4761",
+                      status: "confirmed",
+                      date: "2026-11-13",
+                      preferredTime: "14:00",
+                      partySize: 7,
+                      preferredZone: "terrace",
+                      customerName: "Gloria Peña",
+                      customerEmail: null,
+                      createdAt: "2026-11-10T12:00:00.000Z",
+                      revision: 1,
+                    }}
+                  />
+                }
+              />
+            </div>
           </Block>
 
           <Block title="Carta pública">

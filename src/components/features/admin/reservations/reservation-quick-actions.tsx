@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { CalendarClock, Check, X } from "lucide-react"
+import { CalendarClock, Check, UserX, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { ReservationRescheduleSheet } from "@/components/features/admin/reservations/reservation-reschedule-sheet"
@@ -22,7 +22,7 @@ function ReservationQuickActions({ item }: { item: ReservationListItem }) {
   const reopening = status === "rejected"
   const canArrive = status === "confirmed"
 
-  async function run(action: StaffAction) {
+  async function run(action: StaffAction, reason = "") {
     if (armed !== action) {
       setArmed(action)
       setMessage("")
@@ -34,7 +34,7 @@ function ReservationQuickActions({ item }: { item: ReservationListItem }) {
       const response = await fetch(staff.itemPath(id), {
         method: "PATCH",
         headers: staffJsonHeaders(staff),
-        body: JSON.stringify({ action, revision, reason: "" }),
+        body: JSON.stringify({ action, revision, reason }),
       })
       const body = (await response.json().catch(() => null)) as { message?: string; code?: string } | null
       if (!response.ok) {
@@ -56,7 +56,7 @@ function ReservationQuickActions({ item }: { item: ReservationListItem }) {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="grid grid-cols-2 gap-2">
+      <div className={canArrive ? "grid grid-cols-3 gap-2" : "grid grid-cols-2 gap-2"}>
         {deciding || reopening ? (
           <Button type="button" size="sm" className="h-11 min-w-0" disabled={pending} onClick={() => void run("confirm")}>
             <Check aria-hidden />
@@ -64,9 +64,22 @@ function ReservationQuickActions({ item }: { item: ReservationListItem }) {
           </Button>
         ) : null}
         {canArrive ? (
-          <Button type="button" size="sm" className="h-11 min-w-0" disabled={pending} onClick={() => void run("arrive")}>
+          <Button type="button" size="sm" className="h-11 min-w-0 px-1.5 text-xs sm:px-3 sm:text-sm" disabled={pending} onClick={() => void run("arrive")}>
             <Check aria-hidden />
             {armed === "arrive" ? "Sí, llegó" : "Llegó"}
+          </Button>
+        ) : null}
+        {canArrive ? (
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            className="h-11 min-w-0 px-1.5 text-xs text-status-closed sm:px-3 sm:text-sm"
+            disabled={pending}
+            onClick={() => void run("cancel", "No llegó")}
+          >
+            <UserX aria-hidden />
+            {armed === "cancel" ? "Sí, no llegó" : "No llegó"}
           </Button>
         ) : null}
         {deciding ? (
@@ -75,7 +88,14 @@ function ReservationQuickActions({ item }: { item: ReservationListItem }) {
             {armed === "reject" ? "Sí, rechazar" : "Rechazar"}
           </Button>
         ) : null}
-        <Button type="button" variant="secondary" size="sm" className="admin-action-secondary h-11 min-w-0" disabled={pending} onClick={() => setRescheduleOpen(true)}>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          className={canArrive ? "admin-action-secondary h-11 min-w-0 px-1.5 text-xs sm:px-3 sm:text-sm" : "admin-action-secondary h-11 min-w-0"}
+          disabled={pending}
+          onClick={() => setRescheduleOpen(true)}
+        >
           <CalendarClock aria-hidden />
           Reagendar
         </Button>

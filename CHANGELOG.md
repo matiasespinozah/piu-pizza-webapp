@@ -11,6 +11,7 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ### Agregado
 
+- En la lista de reservas confirmadas del panel (`/admin/reservas` y `/casa-admin/reservas`), el botón **No llegó** queda entre **Llegó** y **Reagendar**, en móvil y escritorio. Al confirmarlo se cancela la reserva, igual que **Cancelar reserva**.
 - Cancelación de reservas en Restaurant y Casa PIÙ: el cliente puede cancelar desde Mi reserva (`POST /api/reservations/cancel` y `POST /api/casa/reservations/cancel`) con el mismo enlace o código del seguimiento. El panel muestra **Cancelar reserva** en rojo y **Revertir cancelación**; si canceló el cliente, la fila dice **Cliente canceló**. Los correos de solicitud y confirmación incluyen el bloque para cancelar, y al cancelar se encola el correo de reserva cancelada. Restaurant sigue con `PIU_RESERVATION_EMAILS` apagado.
 
 ### Cambiado

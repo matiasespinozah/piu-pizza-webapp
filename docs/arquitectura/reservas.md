@@ -69,7 +69,7 @@ Esto no es el consentimiento de Analytics y el correo no sale al seguimiento pú
 
 El celular y las observaciones están en el detalle. Cada cambio pide la revisión que el servidor guardó; si otro trabajador ya la cambió, la operación responde 409.
 
-Confirmar, rechazar, proponer otro horario, cancelar, revertir una cancelación, marcar llegada y finalizar pasan por `PATCH /api/admin/reservations/[id]`. Ese PATCH exige la cookie `piu_session` y el mismo encabezado del ingreso. El historial queda en `reservations/{id}/events` dentro de la misma transacción. El personal no puede editarlo.
+Confirmar, rechazar, proponer otro horario, cancelar, revertir una cancelación, marcar llegada y finalizar pasan por `PATCH /api/admin/reservations/[id]`. Ese PATCH exige la cookie `piu_session` y el mismo encabezado del ingreso. El historial queda en `reservations/{id}/events` dentro de la misma transacción. El personal no puede editarlo. En la lista, una reserva confirmada muestra **Llegó**, **No llegó** y **Reagendar**; **No llegó** cancela con el mismo PATCH y deja el motivo «No llegó».
 
 ## Cupo
 
