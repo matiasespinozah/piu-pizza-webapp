@@ -1,5 +1,5 @@
 import type { OperationRules, PublicNotice, ReservationCap } from "@/lib/reservations/operations"
-import { defaultNotices, defaultOperationRules, fullDayNotice, rawLimits, readOperationRules, receptionPausedOf } from "@/lib/reservations/operations"
+import { closedDayMessage, defaultNotices, defaultOperationRules, fullDayNotice, legacyClosedDayNotice, rawLimits, readOperationRules, receptionPausedOf } from "@/lib/reservations/operations"
 import { openingWindow, type OpeningWindow, type ReservationClock, type WeekSchedule } from "@/lib/reservations/schedule"
 import type { HoldBooking } from "@/lib/reservations/capacity"
 
@@ -92,32 +92,44 @@ function noticeText(notice: PublicNotice, fallback: string) {
   return notice.enabled && notice.text.trim() ? notice.text.trim() : fallback
 }
 
+function closedDayText(day: DayOverride, notices: OperationRules["notices"]) {
+  const stored = day.notice?.trim() ?? ""
+  if (stored && stored !== legacyClosedDayNotice) return stored
+  return noticeText(notices.closedDay, closedDayMessage)
+}
+
+function dayForDate(day: DayOverride | null, isoDate: string) {
+  if (!day || day.date !== isoDate) return null
+  return day
+}
+
 function admitRequest(
   rules: Pick<OperationRules, "clock" | "receptionPaused" | "notices"> & { receptionNotice?: OperationRules["receptionNotice"]; week?: WeekSchedule },
   day: DayOverride | null,
   isoDate: string,
 ): Admission {
   const notices = rules.notices ?? defaultNotices()
+  const override = dayForDate(day, isoDate)
   if (rules.receptionPaused) {
     const chosen = notices[rules.receptionNotice ?? "paused"]
     return { ok: false, code: "paused", message: noticeText(chosen, "Por ahora no estamos tomando reservas en línea.") }
   }
-  if (day?.closed) {
+  if (override?.closed) {
     return {
       ok: false,
       code: "closed",
-      message: day.notice ?? noticeText(notices.closedDay, "Ese día no estamos recibiendo reservas en línea."),
+      message: closedDayText(override, notices),
     }
   }
-  const window = openingWindow(isoDate, rules.clock, day, rules.week)
+  const window = openingWindow(isoDate, rules.clock, override, rules.week)
   if (!window) {
     return { ok: false, code: "venue", message: noticeText(notices.venueClosed, "Ese día el local está cerrado.") }
   }
-  if (day?.full) {
+  if (override?.full) {
     return {
       ok: false,
       code: "full",
-      message: day.notice ?? fullDayNotice(isoDate),
+      message: override.notice ?? fullDayNotice(isoDate),
     }
   }
   return { ok: true }
@@ -159,6 +171,21 @@ function limitsStored(settings: unknown, day: DayOverride | null) {
   return limitsFor(parsed ?? rawLimits(settings), day)
 }
 
+function dayWriteFields(value: unknown) {
+  if (!value || typeof value !== "object") return value
+  const record = value as Record<string, unknown>
+  return {
+    date: record.date,
+    closed: record.closed,
+    full: record.full,
+    hours: record.hours ?? null,
+    lastSeatingTime: record.lastSeatingTime ?? null,
+    daily: record.daily,
+    slot: record.slot,
+    notice: record.notice ?? null,
+  }
+}
+
 function visitException(day: DayOverride | null) {
   if (!day) return null
   return { closed: day.closed, hours: day.hours, lastSeatingTime: day.lastSeatingTime }
@@ -169,5 +196,5 @@ function publicClock(clock: ReservationClock, day: DayOverride | null): Reservat
   return { ...clock, weekday: day.hours, weekend: day.hours, lastSeatingTime: day.lastSeatingTime }
 }
 
-export { admitRequest, admitStored, emptyDay, limitsFor, limitsStored, quotaReason, readDayOverride, visitException, publicClock }
+export { admitRequest, admitStored, dayWriteFields, emptyDay, limitsFor, limitsStored, quotaReason, readDayOverride, visitException, publicClock }
 export type { Admission, DayOverride }

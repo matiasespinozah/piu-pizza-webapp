@@ -118,7 +118,7 @@ function ReservationForm({ receptionEnabled }: { receptionEnabled: boolean }) {
       .then((payload: { rules?: ReturnType<typeof publicRules>; day?: DayOverride | null }) => {
         if (!active) return
         if (payload.rules?.clock) setRules(payload.rules)
-        if (payload.day) setDay(payload.day)
+        if (payload.day && payload.day.date === draft.date) setDay(payload.day)
       })
       .catch(() => undefined)
     return () => {
@@ -131,8 +131,9 @@ function ReservationForm({ receptionEnabled }: { receptionEnabled: boolean }) {
   }, [step])
 
   const phone = normalizeChileMobile(draft.customerPhone) ?? ""
-  const visitRules = { ...rules, day }
-  const admission = draft.date ? admitRequest(rules, day, draft.date) : rules.receptionPaused ? admitRequest(rules, null, "2099-01-05") : { ok: true as const }
+  const dayForVisit = day && draft.date && day.date === draft.date ? day : null
+  const visitRules = { ...rules, day: dayForVisit }
+  const admission = draft.date ? admitRequest(rules, dayForVisit, draft.date) : rules.receptionPaused ? admitRequest(rules, null, "2099-01-05") : { ok: true as const }
   const blocked = !admission.ok
 
   function patch(next: Partial<ReservationDraft>) {
@@ -297,7 +298,7 @@ function ReservationForm({ receptionEnabled }: { receptionEnabled: boolean }) {
             errors={errors}
             clock={rules.clock}
             week={rules.week}
-            visit={visitException(day)}
+            visit={visitException(dayForVisit)}
             leadHours={requiredLeadHours(rules.anticipation.weekdayLeadHours)}
             onChange={(preferredTime) => patch({ preferredTime })}
           />
