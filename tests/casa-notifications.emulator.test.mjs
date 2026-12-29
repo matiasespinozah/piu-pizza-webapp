@@ -94,6 +94,7 @@ test("los avisos de Casa no salen de su árbol ni usan el WhatsApp de Restaurant
   assert.equal((await db.collection("staffNotifications").doc("marca-restaurant").get()).data().marker, "restaurant")
   const bubble = readFileSync(new URL("../src/components/features/layout/floating-whatsapp.tsx", import.meta.url), "utf8")
   assert.match(bubble, /whatsappVenues/)
+  assert.match(readFileSync(new URL("../src/components/features/layout/public-floating-whatsapp.tsx", import.meta.url), "utf8"), /publicWhatsappVenues/)
   assert.equal(bubble.includes("56927214013"), false)
   assert.equal(bubble.includes("56928873619"), false)
 })

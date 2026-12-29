@@ -4,6 +4,7 @@ import { casaRequestHeader, casaRequestIsTrusted } from "@/lib/casa/session-poli
 import { casaReservationWritesEnabled } from "@/lib/casa/reservations/writes"
 import { ReservationError } from "@/lib/reservations/errors"
 import { readCasaSession } from "@/server/casa/authorization/session"
+import { casaClosed } from "@/server/casa/authorization/http"
 import { casaParityStaffSession } from "@/server/casa/admin/parity-session"
 import { FloorError, enableCasaFloor, saveCasaDay, saveCasaFloor } from "@/server/casa/operations/restaurant-rules"
 import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
@@ -23,6 +24,8 @@ function fail(error: unknown) {
 export async function POST(request: Request) {
   const blocked = await blockUnlessMaintenanceOwner(request)
   if (blocked) return blocked
+  const closed = casaClosed()
+  if (closed) return closed
   if (!casaReservationWritesEnabled()) {
     return NextResponse.json({ ok: false, message: "Las reservas Casa no están habilitadas." }, { status: 503, headers: noStore })
   }

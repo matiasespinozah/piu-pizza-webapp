@@ -9,12 +9,26 @@ Las reglas para mantenerlo están en [`.agents/rules/changelog.md`](.agents/rule
 
 ## [Sin publicar]
 
+### Cambiado
+
+- Casa PIÙ queda con escrituras, seguimiento y correos apagados (`PIU_CASA_RESERVATIONS_WRITES`, `PIU_CASA_RESERVATION_STATUS`, `PIU_CASA_RESERVATION_EMAILS`). Los barridos de correo y recordatorios no leen Firestore si Casa está cerrada. El respaldo horario deja de incluir Casa y sigue generando los Excel del Restaurant. Guía de reactivación y respaldo final: `docs/casa-piu-reactivacion.md`.
+- El inicio público vuelve a `/`. `/experiencias` y `/restaurante` redirigen al Restaurant. Las rutas públicas de Casa PIÙ (`/casa`, carta, reservas y seguimiento) redirigen al inicio mientras `PIU_CASA_PUBLIC` esté apagado. El código, el panel y los datos históricos de Casa se conservan.
+- Navegación, pie, Visítanos, WhatsApp, Instagram, mantenimiento, sitemap y metadatos públicos dejan de mostrar Casa PIÙ cuando el sitio público de Casa está apagado. `apphosting.yaml` deja `PIU_CASA_PUBLIC` y `PIU_CASA_PRODUCTION` en `off`.
+- El ingreso al administrador lleva directo al panel del Restaurant según el rol. `/admin/establecimientos` redirige a ese panel y el selector de locales deja de mostrarse. El código del selector se conserva.
+
+### Seguridad
+
+- Las APIs públicas de Casa (`/api/casa/reservations`, seguimiento, cancelación y demo) responden 503 si el sitio público de Casa está apagado, aunque las escrituras internas sigan activas.
+- Con `PIU_CASA_PRODUCTION` apagado, `/casa-admin`, `/admin/casa` y las APIs administrativas de Casa quedan cerradas. El login del Restaurant ya no crea `piu_casa_session`. El mantenimiento solo acepta la sesión de propietario del Restaurant.
+- Las fotos de Casa en Storage (`casa-products/`) dejan de ser de lectura pública. Los archivos en `public/` exclusivos de Casa responden 404 mientras el sitio y la preview de Casa estén apagados. Los archivos se conservan. Restaurant sigue con lectura pública en `products/`.
+
 ### Corregido
 
 - En `/admin/reservas` y `/casa-admin/reservas`, **Cerrar un día** vuelve a guardar la fecha. El panel puede cerrar varios días seguidos. En `/reservas` y `/casa/reservas`, esos días no se pueden pedir y el cliente lee: «Lo sentimos, ese día el local no abrirá. Puedes seleccionar otro día.»
 
 ### Agregado
 
+- Checklist de despliegue del cierre de Casa PIÙ: lectura de variables de producción, App Hosting, Cloud Functions, Storage, respaldo final, rollback y orden del 30 de diciembre (`docs/casa-piu-cierre-despliegue.md`).
 - Cancelación de reservas en Restaurant y Casa PIÙ: el cliente puede cancelar desde Mi reserva (`POST /api/reservations/cancel` y `POST /api/casa/reservations/cancel`) con el mismo enlace o código del seguimiento. El panel muestra **Cancelar reserva** en rojo y **Revertir cancelación**; si canceló el cliente, la fila dice **Cliente canceló**. Los correos de solicitud y confirmación incluyen el bloque para cancelar, y al cancelar se encola el correo de reserva cancelada. Restaurant sigue con `PIU_RESERVATION_EMAILS` apagado.
 
 ### Cambiado

@@ -39,6 +39,7 @@ test("las visitas de Casa no usan el medidor ni la colección de Restaurant", ()
 test("fotos de Casa viven en casa-products y la demostración usa cookies", () => {
   const rules = text("storage.rules")
   assert.match(rules, /casa-products\/\{productId\}/)
+  assert.match(rules, /match \/casa-products\/\{productId\}\/\{file\} \{\n      allow read: if false;/)
   const emulator = "http://127.0.0.1:9199/v0/b/demo/o/casa-products%2Fprod%2Fab.webp?alt=media&token=x"
   assert.equal(isCasaCatalogPhotoUrl(emulator), true)
   assert.equal(isCasaCatalogPhotoUrl("https://firebasestorage.googleapis.com/v0/b/b/o/products%2Fx.webp?alt=media"), false)
@@ -61,6 +62,8 @@ test("recordatorios y adaptadores sin envíos reales", async () => {
   const reminders = text("src/app/api/casa/reminders/route.ts")
   assert.match(reminders, /authorizeNoticeCron/)
   assert.match(reminders, /PIU_CASA_NOTICES_CRON_SECRET/)
+  assert.match(reminders, /casaAdminEnabled/)
+  assert.match(text("src/app/admin/casa/reservations/mail/route.ts"), /casaAdminEnabled/)
   assert.equal(reminders.includes("x-piu-casa-job"), false)
   if (process.env.FIRESTORE_EMULATOR_HOST && process.env.GCLOUD_PROJECT === "demo-piu-pizza") {
     await resetCasaBranch()

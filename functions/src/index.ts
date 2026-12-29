@@ -40,6 +40,7 @@ const restaurantHistoricalFolderId = defineString("PIU_BACKUP_RESTAURANT_HISTORI
 const casaBackupFolderId = defineString("PIU_BACKUP_CASA_FOLDER_ID", {
   default: "1J-dpcUZXvxnNmYtmc5C76e-9nxrhBEMc",
 })
+const casaProduction = defineString("PIU_CASA_PRODUCTION", { default: "off" })
 
 const restaurantHistoryLock = { busy: false }
 const casaBackupLock = { busy: false }
@@ -88,6 +89,8 @@ const reservationBackup = onSchedule(
     const db = getFirestore()
     const restaurantHistorical = restaurantHistoricalFolderId.value().trim()
     const casaFolder = casaBackupFolderId.value().trim()
+    process.env.PIU_CASA_PRODUCTION = casaProduction.value()
+    const casaBackupOn = casaProduction.value().trim().toLowerCase() === "on"
     const result = await runHourlyBackups({
       db: db as unknown as BackupDatabase,
       drive: cloudDrive(),
@@ -105,7 +108,7 @@ const reservationBackup = onSchedule(
             lock: restaurantHistoryLock,
           }
         : { folderId: "", drive: closedDrive, read: async () => ({ complete: false }), lock: restaurantHistoryLock },
-      casa: casaFolder
+      casa: casaBackupOn && casaFolder
         ? {
             folderId: casaFolder,
             drive: cloudDrive(casaFolder),

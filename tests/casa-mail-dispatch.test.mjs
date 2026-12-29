@@ -96,7 +96,11 @@ test("el emulador nunca queda en modo ready aunque el interruptor esté en on", 
     casaMailDeliveryMode({ PIU_CASA_RESERVATION_EMAILS: "on", RESEND_API_KEY: "x", FIRESTORE_EMULATOR_HOST: "127.0.0.1:8080" }),
     "emulator_blocked",
   )
-  assert.equal(casaMailDeliveryMode({ PIU_CASA_RESERVATION_EMAILS: "on", RESEND_API_KEY: "x" }), "ready")
+  assert.equal(casaMailDeliveryMode({ PIU_CASA_RESERVATION_EMAILS: "on", RESEND_API_KEY: "x" }), "off")
+  assert.equal(
+    casaMailDeliveryMode({ PIU_CASA_PRODUCTION: "on", PIU_CASA_RESERVATION_EMAILS: "on", RESEND_API_KEY: "x" }),
+    "ready",
+  )
   assert.equal(casaMailDeliveryMode({}), "off")
 })
 

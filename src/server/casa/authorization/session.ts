@@ -10,9 +10,10 @@ import {
   casaSessionMaxAgeMs,
 } from "@/lib/casa/session-policy"
 import { sessionCookieName } from "@/lib/auth/session-policy"
-import { assertCasaAuthTarget } from "@/lib/casa/target"
+import { assertCasaAuthTarget, casaAdminEnabled } from "@/lib/casa/target"
 import { readStaffSession } from "@/server/auth/session"
 import { getAdminApp } from "@/server/firebase/admin"
+import { CasaDataError } from "@/lib/casa/errors"
 import { verifyCasaIdToken, verifyCasaSessionCookie } from "@/server/casa/authorization/identity"
 import {
   assertCasaSessionNotRevoked,
@@ -22,6 +23,7 @@ import {
 } from "@/server/casa/authorization/session-gate"
 
 async function createCasaSession(idToken: string) {
+  if (!casaAdminEnabled()) throw new CasaDataError("production-blocked")
   assertCasaAuthTarget()
   const identity = await verifyCasaIdToken(idToken)
   const value = await getAuth(getAdminApp()).createSessionCookie(idToken, { expiresIn: casaSessionMaxAgeMs })
@@ -41,6 +43,7 @@ async function createCasaSession(idToken: string) {
 }
 
 async function readCasaSession() {
+  if (!casaAdminEnabled()) return null
   assertCasaAuthTarget()
   const jar = await cookies()
   const value = jar.get(casaSessionCookieName)?.value
@@ -54,6 +57,7 @@ async function readCasaSession() {
  * cookie de Firebase y un handle propio, sin pedir contraseña otra vez.
  */
 async function linkCasaSessionFromStaff() {
+  if (!casaAdminEnabled()) return null
   assertCasaAuthTarget()
   try {
     const current = await readCasaSession()

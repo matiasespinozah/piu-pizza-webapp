@@ -6,6 +6,7 @@ Cola y envío **independientes** de Restaurant: solo `branches/casa-piu/reservat
 
 | Variable | Uso |
 |---|---|
+| `PIU_CASA_PRODUCTION` | Debe ser `on` para intentar Resend fuera del emulador. App Hosting y Cloud Functions no comparten esta variable. |
 | `PIU_CASA_RESERVATION_EMAILS` | Debe ser `on` para intentar Resend. Cualquier otro valor deja la tarea en `queued` (`held`). |
 | `RESEND_API_KEY` | Misma API de Resend que Restaurant (Secret Manager). El código de Casa solo la **lee**; no altera la config de Restaurant. |
 | `PIU_CASA_RESERVATION_EMAIL_FROM` | Remitente (por defecto `Casa Più <reservas@piupizzas.cl>`). |

@@ -99,16 +99,22 @@ test("la corrida horaria actualiza cada archivo por separado y conserva el histÃ
   const first = await runHourlyBackups(target)
   assert.equal(first.operational.ok, true)
   assert.equal(first.restaurantHistory.ok, true)
-  assert.equal(first.casa.ok, true)
+  assert.equal(first.casa.ok, false)
+  assert.equal(first.casa.alert, "casa_closed")
   assert.equal([...restaurantDrive.files.values()].some((file) => file.name === backupFileName), true)
   assert.equal([...restaurantDrive.files.values()].some((file) => file.name === "Reservas_Restaurant_PIU.xlsx"), false)
-  assert.equal([...casaDrive.files.values()].some((file) => file.name === operationalFile.casa), true)
+  assert.equal(casaDrive.files.size, 0)
   await db.collection("reservations").doc("hora-gone").delete()
   const second = await runHourlyBackups(target)
   assert.equal(second.restaurantHistory.ok, true)
   const history = await readHistoricalArchive([...restaurantDrive.files.values()].find((file) => file.name === historicalFile.restaurant).bytes)
   assert.equal(history.some((item) => item.id === "hora-gone"), true)
   assert.deepEqual((await db.collection("reservations").doc("hora-restaurant").get()).data(), before)
+  const previousCasa = process.env.PIU_CASA_PRODUCTION
+  process.env.PIU_CASA_PRODUCTION = "on"
+  const casaOpen = await runHourlyBackups(target)
+  assert.equal(casaOpen.casa.ok, true)
+  assert.equal([...casaDrive.files.values()].some((file) => file.name === operationalFile.casa), true)
   const isolated = await runHourlyBackups({
     ...target,
     casa: { ...target.casa, read: async () => { throw new Error("casa") } },
@@ -116,6 +122,8 @@ test("la corrida horaria actualiza cada archivo por separado y conserva el histÃ
   assert.equal(isolated.casa.ok, false)
   assert.equal(isolated.operational.ok, true)
   assert.equal(isolated.restaurantHistory.ok, true)
+  if (previousCasa === undefined) delete process.env.PIU_CASA_PRODUCTION
+  else process.env.PIU_CASA_PRODUCTION = previousCasa
   const saved = Buffer.from([...restaurantDrive.files.values()].find((file) => file.name === historicalFile.restaurant).bytes)
   historyLock.busy = true
   const blocked = await runHourlyBackups(target)

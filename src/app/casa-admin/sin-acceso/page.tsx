@@ -1,9 +1,9 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { notFound, redirect } from "next/navigation"
+import { redirect } from "next/navigation"
 
 import { Heading, Text } from "@/components/ui/typography"
-import { readCasaPanel } from "@/server/casa/authorization/panel"
+import { readCasaPanel, redirectAwayFromClosedCasaAdmin } from "@/server/casa/authorization/panel"
 
 export const instant = false
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default async function CasaSinAccesoPage() {
   const panel = await readCasaPanel()
-  if (panel.state === "closed") notFound()
+  if (panel.state === "closed") await redirectAwayFromClosedCasaAdmin()
   if (panel.state === "anonymous") redirect("/casa-admin/login")
   if (panel.state === "ready") redirect("/casa-admin")
 

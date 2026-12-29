@@ -14,8 +14,9 @@ service firebase.storage {
       allow write: if false;
     }
 
+    // Fotos de Casa: se conservan. Lectura pública cerrada mientras Casa esté apagada.
     match /casa-products/{productId}/{file} {
-      allow read: if true;
+      allow read: if false;
       allow write: if false;
     }
   }

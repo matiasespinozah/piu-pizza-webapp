@@ -141,7 +141,7 @@ const socialLinks = [
 ] as const
 
 const footerNav = [
-  { href: "/restaurante#inicio", label: "Inicio" },
+  { href: "/#inicio", label: "Inicio" },
   { href: "/carta", label: "Carta" },
   { href: "/reservas", label: "Reservas" },
   { href: "/nosotros", label: "Nosotros" },

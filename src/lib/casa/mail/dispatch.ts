@@ -28,6 +28,7 @@ function emulatorActive(env: Record<string, string | undefined>) {
 
 function casaMailDeliveryMode(env: Record<string, string | undefined>): CasaMailMode {
   if (emulatorActive(env)) return "emulator_blocked"
+  if (env.PIU_CASA_PRODUCTION !== "on") return "off"
   if (env.PIU_CASA_RESERVATION_EMAILS?.trim().toLowerCase() !== "on") return "off"
   if (!env.RESEND_API_KEY?.trim()) return "misconfigured"
   return "ready"

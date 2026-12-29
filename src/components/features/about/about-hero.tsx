@@ -40,7 +40,7 @@ function AboutHero() {
             </p>
             <Lead className="mt-5 max-w-[34rem] text-olive-muted md:text-lg">
               Somos una familia detrás de PIÙ Pizza &amp; Dolce: pizzas de masa madre, pastelería artesanal y un local de
-              barrio en Santa Rosa, Maipú.
+              barrio en Primera Transversal, Maipú.
             </Lead>
             <ul className="mt-6 flex flex-wrap gap-2" aria-label="En pocas palabras">
               {cues.map((label) => (
@@ -66,7 +66,7 @@ function AboutHero() {
               />
             </div>
             <figcaption className="mt-3 px-4 text-sm leading-snug text-olive-muted sm:px-0">
-              Nuestro salón en Santa Rosa — donde todo sigue tomando forma.
+              Nuestro salón en Maipú — donde todo sigue tomando forma.
             </figcaption>
           </figure>
         </div>

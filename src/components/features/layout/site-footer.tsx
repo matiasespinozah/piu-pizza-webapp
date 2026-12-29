@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button"
 import { Logo } from "@/components/ui/logo"
 import { Container } from "@/components/ui/layout"
 import { textLinkVariants } from "@/components/ui/text-link"
+import { publicSocialLinks, publicVisitVenues } from "@/lib/public-venues"
 import type { HoursLine } from "@/lib/reservations/schedule"
-import { footerNav, socialLinks, visitVenues } from "@/lib/site"
+import { footerNav } from "@/lib/site"
 
 type FooterVenue = {
   id: string
@@ -30,7 +31,7 @@ function SiteFooter({ venues }: { venues: FooterVenue[] }) {
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div className="flex items-center gap-3">
             <Link
-              href="/experiencias"
+              href="/"
               className="inline-flex rounded-xl outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cream"
             >
               <Logo size={56} className="size-14" />
@@ -75,7 +76,7 @@ function SiteFooter({ venues }: { venues: FooterVenue[] }) {
           ))}
         </div>
 
-        <FooterSocialLinks links={socialLinks} />
+        <FooterSocialLinks links={publicSocialLinks()} />
       </Container>
 
       <div className="border-t border-[color-mix(in_srgb,var(--brand-cream),transparent_82%)]">
@@ -93,7 +94,7 @@ function SiteFooter({ venues }: { venues: FooterVenue[] }) {
 }
 
 function footerVenues(restaurantHours: HoursLine[]): FooterVenue[] {
-  return visitVenues.map((venue) => ({
+  return publicVisitVenues().map((venue) => ({
     id: venue.id,
     name: venue.name,
     hours: venue.scheduleHours ? [...venue.scheduleHours] : restaurantHours,
