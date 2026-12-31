@@ -7,7 +7,8 @@ import { CasaAccessError } from "@/lib/casa/access"
 import { casaCanOpen, casaRoleLabel, casaSectionsFor, isCasaServiceOnly, type CasaAdminSection } from "@/lib/casa/admin-nav"
 import { CasaDataError } from "@/lib/casa/errors"
 import { getCasaEffectivePermissions } from "@/lib/casa/membership"
-import { assertCasaAuthTarget } from "@/lib/casa/target"
+import { homeForRole } from "@/lib/auth/permissions"
+import { assertCasaAuthTarget, casaAdminEnabled } from "@/lib/casa/target"
 import { readStaffSession } from "@/server/auth/session"
 import { readCasaSession } from "@/server/casa/authorization/session"
 
@@ -15,6 +16,7 @@ import { readCasaSession } from "@/server/casa/authorization/session"
  * El panel abre con `piu_casa_session`. La cookie de Casa se crea en route handlers de sesión, no al renderizar páginas.
  */
 const readCasaPanel = cache(async () => {
+  if (!casaAdminEnabled()) return { state: "closed" as const }
   try {
     assertCasaAuthTarget()
   } catch (error) {
@@ -48,9 +50,18 @@ const readCasaPanel = cache(async () => {
   }
 })
 
+async function redirectAwayFromClosedCasaAdmin() {
+  const staff = await readStaffSession()
+  if (staff) redirect(homeForRole(staff.role))
+  redirect("/admin/login")
+}
+
 async function requireCasaPanel() {
   const panel = await readCasaPanel()
-  if (panel.state === "closed") notFound()
+  if (panel.state === "closed") {
+    await redirectAwayFromClosedCasaAdmin()
+    notFound()
+  }
   if (panel.state === "anonymous") {
     const staff = await readStaffSession()
     if (staff?.role === "superadmin") redirect("/admin/casa/session/bootstrap")
@@ -66,4 +77,4 @@ async function requireCasaSection(section: CasaAdminSection) {
   return panel
 }
 
-export { readCasaPanel, requireCasaPanel, requireCasaSection }
+export { readCasaPanel, redirectAwayFromClosedCasaAdmin, requireCasaPanel, requireCasaSection }

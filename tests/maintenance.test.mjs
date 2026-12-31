@@ -66,12 +66,12 @@ test("login, crons y la pantalla pública siguen exentos", () => {
   assert.equal(isMaintenanceExemptApi("/api/visitas"), false)
 })
 
-test("la pantalla de mantenimiento ofrece los dos WhatsApp oficiales", () => {
+test("la pantalla de mantenimiento ofrece el WhatsApp del Restaurant y oculta Casa si está apagada", () => {
   const html = maintenanceDocumentHtml()
   assert.match(html, /WhatsApp Restaurant PIÙ/)
-  assert.match(html, /WhatsApp Casa PIÙ/)
   assert.match(html, /56928873619/)
-  assert.match(html, /56927214013/)
+  assert.doesNotMatch(html, /WhatsApp Casa PIÙ/)
+  assert.doesNotMatch(html, /56927214013/)
   assert.match(html, /\/admin\/login/)
 })
 

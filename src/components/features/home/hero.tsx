@@ -109,7 +109,7 @@ function Hero() {
       </div>
 
       <Link
-        href="/restaurante#sugerencias"
+        href="/#sugerencias"
         className="hero-cue absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-[calc(2rem+4vw)] z-10 hidden size-11 items-center justify-center text-cream outline-none focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-cream md:inline-flex lg:left-[calc(2rem+5vw)]"
         aria-label="Bajar a la siguiente sección"
       >

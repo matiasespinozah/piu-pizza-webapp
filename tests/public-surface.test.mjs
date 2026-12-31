@@ -133,8 +133,20 @@ test("la burbuja de ayuda ofrece los dos locales y reservas sigue en el restaura
   const bubble = text(join(root, "src/components/features/layout/floating-whatsapp.tsx"))
   assert.match(bubble, /whatsappVenues/)
   assert.equal(bubble.includes("56928873619"), false)
+  const publicBubble = text(join(root, "src/components/features/layout/public-floating-whatsapp.tsx"))
+  assert.match(publicBubble, /publicWhatsappVenues/)
   const form = text(join(root, "src/components/features/reservations/reservation-form.tsx"))
   assert.match(form, /56928873619/)
+})
+
+test("el inicio público es el Restaurant y Casa queda fuera del sitemap si está apagada", () => {
+  assert.match(text(join(root, "src/app/page.tsx")), /PublicHomePage/)
+  assert.match(text(join(root, "src/app/experiencias/page.tsx")), /redirect\("\/"\)/)
+  assert.match(text(join(root, "src/app/restaurante/page.tsx")), /redirect\("\/"\)/)
+  assert.match(text(join(root, "src/app/casa/layout.tsx")), /redirect\("\/"\)/)
+  assert.match(text(join(root, "src/app/sitemap.ts")), /casaPublicSiteEnabled/)
+  assert.match(text(join(root, "src/lib/public-venues.ts")), /casaPublicSiteEnabled/)
+  assert.match(text(join(root, "src/app/api/casa/reservations/route.ts")), /casaPublicClosedResponse/)
 })
 
 test("el acceso a datos nace apagado", () => {

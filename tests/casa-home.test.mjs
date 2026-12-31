@@ -47,9 +47,9 @@ test("las páginas de Casa no consultan datos ni enlazan al local de Restaurant"
   assert.match(text("src/app/casa/reservas/page.tsx"), /reservation-layout/)
   assert.match(text("src/app/casa/reservas/page.tsx"), /CasaReservationHeader/)
   assert.equal(bundled.includes('"/nosotros"'), true)
-  assert.equal(text("src/app/sitemap.ts").includes("/casa"), false)
-  assert.match(text("src/app/casa/layout.tsx"), /casaPreviewEnabled/)
-  assert.match(text("src/app/casa/layout.tsx"), /notFound/)
+  assert.match(text("src/app/sitemap.ts"), /casaPublicSiteEnabled/)
+  assert.match(text("src/app/casa/layout.tsx"), /casaPublicSiteEnabled/)
+  assert.match(text("src/app/casa/layout.tsx"), /redirect\("\/"\)/)
 })
 
 test("la carta local de preview trae productos de Cafetería para el inicio", () => {

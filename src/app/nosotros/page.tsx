@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 
 import { AboutStory } from "@/components/features/about/about-story"
-import { FloatingWhatsApp } from "@/components/features/layout/floating-whatsapp"
+import { PublicFloatingWhatsApp } from "@/components/features/layout/public-floating-whatsapp"
 import { PublicSiteFooter } from "@/components/features/layout/public-site-footer"
 import { SiteHeader } from "@/components/features/site-header"
 
@@ -26,7 +26,7 @@ export default function NosotrosPage() {
   return (
     <div className="overflow-x-clip bg-cream">
       <SiteHeader page="nosotros" />
-      <FloatingWhatsApp />
+      <PublicFloatingWhatsApp />
       <main className="pt-[calc(env(safe-area-inset-top)+4.5rem)]">
         <AboutStory />
       </main>

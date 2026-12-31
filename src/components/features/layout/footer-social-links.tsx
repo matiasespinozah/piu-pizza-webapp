@@ -7,7 +7,7 @@ type FooterSocialLink = (typeof socialLinks)[number]
 
 function FooterSocialLinks({ links, className }: { links: readonly FooterSocialLink[]; className?: string }) {
   return (
-    <ul className={cn("grid grid-cols-1 gap-2 sm:grid-cols-3", className)}>
+    <ul className={cn("grid grid-cols-1 gap-2", links.length > 2 ? "sm:grid-cols-3" : "sm:grid-cols-2", className)}>
       {links.map((link) => (
         <li key={link.id}>
           <a

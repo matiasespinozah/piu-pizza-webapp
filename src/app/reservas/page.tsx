@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { connection } from "next/server"
 import { Suspense } from "react"
 
-import { FloatingWhatsApp } from "@/components/features/layout/floating-whatsapp"
+import { PublicFloatingWhatsApp } from "@/components/features/layout/public-floating-whatsapp"
 import { PublicSiteFooter } from "@/components/features/layout/public-site-footer"
 import { ReservationVisitMeter } from "@/components/features/metrics/visit-meter"
 import { ReservationForm } from "@/components/features/reservations/reservation-form"
@@ -55,7 +55,7 @@ export default function ReservasPage() {
     <div data-reservation-page="" className="bg-cream">
       <SiteHeader page="reservas" />
       <ReservationVisitMeter />
-      <FloatingWhatsApp />
+      <PublicFloatingWhatsApp />
       <div className="overflow-x-clip">
         <main className="pt-[calc(env(safe-area-inset-top)+4.5rem)] pb-10 md:pb-16">
           <Container className="reservation-layout grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,22rem)_minmax(20rem,36rem)] lg:items-start lg:justify-center lg:gap-16 lg:py-6">

@@ -93,5 +93,5 @@ test("la ruta pública de mantenimiento responde 503", async () => {
   assert.match(response.headers.get("cache-control") ?? "", /no-store/)
   const html = await response.text()
   assert.match(html, /WhatsApp Restaurant PIÙ/)
-  assert.match(html, /WhatsApp Casa PIÙ/)
+  assert.doesNotMatch(html, /WhatsApp Casa PIÙ/)
 })

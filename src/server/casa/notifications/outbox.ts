@@ -6,7 +6,7 @@ import { casaMessage, type CasaMessageKind } from "@/lib/casa/messages"
 import { isCasaReservationMailKind } from "@/lib/casa/mail/content"
 import { santiagoParts } from "@/lib/casa/time"
 import { requireCasaPermission } from "@/server/casa/authorization/service"
-import { assertCasaDataTarget } from "@/lib/casa/target"
+import { assertCasaDataTarget, casaBackgroundJobsEnabled } from "@/lib/casa/target"
 import { enqueueCasaInvitationMail, enqueueCasaReservationMail } from "@/server/casa/notifications/mail"
 import { simulatedCasaTransport, type CasaTransport } from "@/server/casa/notifications/transport"
 import { casaDocumentRef } from "@/server/casa/store"
@@ -68,6 +68,7 @@ async function notifyCasaInvitation(email: string, token: string) {
 }
 
 async function sweepCasaReminders(now = new Date()) {
+  if (!casaBackgroundJobsEnabled()) return []
   assertCasaDataTarget()
   const today = santiagoParts(now)
   const snap = await getDb().collection("branches").doc("casa-piu").collection("reservations").where("date", "==", today.iso).limit(40).get()

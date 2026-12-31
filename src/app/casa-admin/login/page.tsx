@@ -2,12 +2,12 @@ import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { notFound, redirect } from "next/navigation"
+import { redirect } from "next/navigation"
 
 import { CasaAdminLoginGateway } from "@/components/features/casa/admin/casa-admin-login-gateway"
 import { CasaLoginForm } from "@/components/features/casa/admin/login-form"
 import { Heading, Text } from "@/components/ui/typography"
-import { readCasaPanel } from "@/server/casa/authorization/panel"
+import { readCasaPanel, redirectAwayFromClosedCasaAdmin } from "@/server/casa/authorization/panel"
 
 export const instant = false
 
@@ -50,7 +50,7 @@ function InviteLoginShell({ invite, children }: { invite: boolean; children: Rea
 /** Ruta reservada para invitaciones de Casa; sin invitación el ingreso unificado vive en /admin/login. */
 export default async function CasaAdminLoginPage({ searchParams }: PageProps) {
   const panel = await readCasaPanel()
-  if (panel.state === "closed") notFound()
+  if (panel.state === "closed") await redirectAwayFromClosedCasaAdmin()
   if (panel.state === "ready") redirect("/casa-admin")
 
   const invite = inviteFromQuery((await searchParams).invite)

@@ -27,7 +27,6 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
       displayName={session.displayName}
       role={session.role}
       roleLabel={roleLabel(session.role)}
-      showEstablishmentHub={session.role === "superadmin"}
     >
       {children}
     </AdminFrame>

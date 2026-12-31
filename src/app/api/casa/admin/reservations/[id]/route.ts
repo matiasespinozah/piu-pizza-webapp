@@ -5,6 +5,7 @@ import { casaRequestHeader, casaRequestIsTrusted } from "@/lib/casa/session-poli
 import { ReservationError } from "@/lib/reservations/errors"
 import { staffActions, type StaffAction } from "@/lib/reservations/transitions"
 import { readCasaSession } from "@/server/casa/authorization/session"
+import { casaClosed } from "@/server/casa/authorization/http"
 import { casaParityStaffSession } from "@/server/casa/admin/parity-session"
 import { getReservationForStaff, transitionReservation } from "@/server/casa/reservations/parity-service"
 import { activeTrackingTokenForStaff, issueReservationTracking, revokeReservationTracking } from "@/server/casa/reservations/parity-tracking"
@@ -53,6 +54,8 @@ async function sessionOf() {
 export async function GET(request: Request, context: RouteContext) {
   const blocked = await blockUnlessMaintenanceOwner(request)
   if (blocked) return blocked
+  const closed = casaClosed()
+  if (closed) return closed
   const session = await sessionOf()
   if (!session) return NextResponse.json({ ok: false }, { status: 401, headers: noStore })
   const { id } = await context.params
@@ -67,6 +70,8 @@ export async function GET(request: Request, context: RouteContext) {
 export async function PATCH(request: Request, context: RouteContext) {
   const blocked = await blockUnlessMaintenanceOwner(request)
   if (blocked) return blocked
+  const closed = casaClosed()
+  if (closed) return closed
   const trusted = casaRequestIsTrusted({
     origin: request.headers.get("origin"),
     host: request.headers.get("host"),

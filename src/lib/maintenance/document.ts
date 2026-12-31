@@ -1,19 +1,20 @@
-import { whatsappVenues } from "@/lib/site"
+import { publicWhatsappVenues } from "@/lib/public-venues"
 
 const maintenanceTitle = "Estamos mejorando nuestra web"
-const maintenanceBody = "Mientras tanto, puedes comunicarte directamente con nuestros locales."
 const maintenanceFooter = "Gracias por tu paciencia. ¡Nos vemos pronto!"
 
+function maintenanceBody() {
+  return publicWhatsappVenues().length > 1
+    ? "Mientras tanto, puedes comunicarte directamente con nuestros locales."
+    : "Mientras tanto, puedes comunicarte directamente con el Restaurant."
+}
+
 function maintenanceDocumentHtml() {
-  const restaurant = whatsappVenues.find((item) => item.id === "restaurant")
-  const casa = whatsappVenues.find((item) => item.id === "casa")
+  const venues = publicWhatsappVenues()
   const button = (label: string, href: string) =>
     `<a href="${href}" class="btn"><span aria-hidden="true">💬</span> ${label}</a>`
-  const buttons = [
-    restaurant ? button("WhatsApp Restaurant PIÙ", restaurant.href) : "",
-    casa ? button("WhatsApp Casa PIÙ", casa.href) : "",
-  ]
-    .filter(Boolean)
+  const buttons = venues
+    .map((venue) => button(venue.id === "casa" ? "WhatsApp Casa PIÙ" : "WhatsApp Restaurant PIÙ", venue.href))
     .join("")
 
   return `<!DOCTYPE html>
@@ -48,7 +49,7 @@ function maintenanceDocumentHtml() {
     <p class="tag">Pizza &amp; Dolce</p>
     <div class="icon" aria-hidden="true">♨</div>
     <h1>${maintenanceTitle}</h1>
-    <p>${maintenanceBody}</p>
+    <p>${maintenanceBody()}</p>
     <div class="actions">${buttons}</div>
     <p class="foot">${maintenanceFooter}</p>
     <p class="login"><a href="/admin/login">Acceso del equipo</a></p>

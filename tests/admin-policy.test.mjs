@@ -4,7 +4,9 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { fileURLToPath } from "node:url"
 
-import { canViewSection } from "../src/lib/auth/permissions.ts"
+import { canViewSection, homeForRole, loginLandingForRole } from "../src/lib/auth/permissions.ts"
+import { casaAdminEnabled, casaBackgroundJobsEnabled, casaPeriodicBackupEnabled } from "../src/lib/casa/target.ts"
+import { casaReservationStatusEnabled, casaReservationWritesEnabled } from "../src/lib/casa/reservations/writes.ts"
 import { readStaffRole } from "../src/lib/auth/roles.ts"
 import {
   authTimeIsFresh,
@@ -140,12 +142,51 @@ test("las rutas del panel exigen sesión y la sección que corresponde", () => {
   const frame = text("src/components/features/admin/admin-frame.tsx")
   const hub = text("src/app/admin/establecimientos/page.tsx")
   assert.doesNotMatch(layout, /createSessionCookie|setCustomUserClaims|createStaffSession/)
-  assert.match(layout, /showEstablishmentHub=\{session\.role === "superadmin"\}/)
+  assert.doesNotMatch(layout, /showEstablishmentHub/)
   assert.match(frame, /showChangeLocal=\{showEstablishmentHub\}/)
-  assert.match(text("src/components/features/admin/venue-banner.tsx"), /Cambiar de local/)
-  assert.match(text("src/components/features/casa/admin/casa-admin-frame.tsx"), /showChangeLocal/)
-  assert.match(hub, /session\.role !== "superadmin"/)
+  assert.match(hub, /redirect\(homeForRole\(session\.role\)\)/)
+  assert.doesNotMatch(hub, /EstablishmentHub/)
   assert.match(text("src/lib/auth/permissions.ts"), /loginLandingForRole/)
+  assert.equal(loginLandingForRole("superadmin"), "/admin")
+  assert.equal(loginLandingForRole("admin"), "/admin")
+  assert.equal(loginLandingForRole("mesero"), "/admin/atencion")
+  assert.equal(homeForRole("superadmin"), "/admin")
+  assert.equal(casaAdminEnabled({}), false)
+  assert.equal(casaAdminEnabled({ PIU_CASA_PRODUCTION: "off" }), false)
+  assert.equal(casaAdminEnabled({ PIU_CASA_PRODUCTION: "on" }), true)
+  assert.doesNotMatch(text("src/app/admin/session/route.ts"), /linkCasaSessionFromStaff/)
+  assert.match(text("src/server/casa/authorization/session.ts"), /if \(!casaAdminEnabled\(\)\) return null/)
+  assert.doesNotMatch(text("src/server/maintenance/access.ts"), /readCasaSession/)
+  assert.doesNotMatch(text("src/app/api/admin/maintenance/route.ts"), /readCasaSession/)
+  assert.doesNotMatch(text("src/components/features/admin/maintenance-site-control.tsx"), /Casa PIÙ/)
+  assert.match(text("src/server/casa/authorization/panel.ts"), /redirectAwayFromClosedCasaAdmin/)
+  assert.match(text("apphosting.yaml"), /PIU_CASA_PRODUCTION[\s\S]*value: "off"/)
+  assert.match(text("apphosting.yaml"), /PIU_CASA_RESERVATIONS_WRITES[\s\S]*value: "off"/)
+  assert.match(text("apphosting.yaml"), /PIU_CASA_RESERVATION_STATUS[\s\S]*value: "off"/)
+  assert.match(text("apphosting.yaml"), /PIU_CASA_RESERVATION_EMAILS[\s\S]*value: "off"/)
+  assert.equal(casaPeriodicBackupEnabled({}), false)
+  assert.equal(casaPeriodicBackupEnabled({ PIU_CASA_PRODUCTION: "on" }), true)
+  assert.equal(casaBackgroundJobsEnabled({ GCLOUD_PROJECT: "piu-pizza-cl" }), false)
+  assert.equal(
+    casaReservationWritesEnabled({
+      PIU_CASA_RESERVATIONS_WRITES: "on",
+      PIU_CASA_PRODUCTION: "off",
+      GCLOUD_PROJECT: "piu-pizza-cl",
+      PIU_FIREBASE_DATA: "on",
+    }),
+    false,
+  )
+  assert.equal(
+    casaReservationStatusEnabled({
+      PIU_CASA_RESERVATION_STATUS: "on",
+      PIU_CASA_PRODUCTION: "off",
+      GCLOUD_PROJECT: "piu-pizza-cl",
+      PIU_FIREBASE_DATA: "on",
+    }),
+    false,
+  )
+  assert.match(text("src/middleware.ts"), /not_image_casa_piu/)
+  assert.match(text("storage.rules"), /match \/casa-products\/\{productId\}\/\{file\} \{\n      allow read: if false;/)
   assert.equal(canViewSection("admin", "reservas"), true)
   assert.equal(canViewSection("superadmin", "reservas"), true)
   assert.equal(readStaffRole("invitado"), null)

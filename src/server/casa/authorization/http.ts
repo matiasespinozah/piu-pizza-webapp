@@ -5,7 +5,7 @@ import { NextResponse } from "next/server"
 import { CasaAccessError } from "@/lib/casa/access"
 import { CasaDataError } from "@/lib/casa/errors"
 import { casaRequestIsTrusted } from "@/lib/casa/session-policy"
-import { assertCasaAuthTarget } from "@/lib/casa/target"
+import { assertCasaAuthTarget, casaAdminEnabled } from "@/lib/casa/target"
 
 const noStore = { "Cache-Control": "no-store" }
 
@@ -32,6 +32,7 @@ function casaFailed(error: unknown) {
 }
 
 function casaClosed() {
+  if (!casaAdminEnabled()) return casaJson({ ok: false }, 404)
   try {
     assertCasaAuthTarget()
     return null

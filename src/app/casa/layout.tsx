@@ -1,10 +1,8 @@
 import type { ReactNode } from "react"
 import type { Metadata } from "next"
-import { notFound } from "next/navigation"
-import { connection } from "next/server"
+import { redirect } from "next/navigation"
 
-import { casaPreviewEnabled, casaPublicSiteEnabled } from "@/lib/casa/preview"
-import { maintenanceOwnerSession } from "@/server/maintenance/access"
+import { casaPublicSiteEnabled } from "@/lib/casa/preview"
 
 import "./casa.css"
 
@@ -28,13 +26,10 @@ export const metadata: Metadata = casaPublic
     }
   : {
       title: "Casa PIÙ",
-      description: "Vista previa local de Casa PIÙ. El establecimiento no está publicado.",
       robots: { index: false, follow: false },
     }
 
-export default async function CasaLayout({ children }: { children: ReactNode }) {
-  if (casaPreviewEnabled() || casaPublicSiteEnabled()) return children
-  await connection()
-  if (!(await maintenanceOwnerSession())) notFound()
+export default function CasaLayout({ children }: { children: ReactNode }) {
+  if (!casaPublicSiteEnabled()) redirect("/")
   return children
 }

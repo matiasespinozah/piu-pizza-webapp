@@ -20,7 +20,7 @@ import { isCasaReservationMailKind } from "@/lib/casa/mail/content"
 import { storedReservationEmail } from "@/lib/reservations/email"
 import { unwrapTrackingSecret } from "@/lib/reservations/tracking"
 import type { ReservationStatus } from "@/lib/reservations/types"
-import { assertCasaDataTarget } from "@/lib/casa/target"
+import { assertCasaDataTarget, casaBackgroundJobsEnabled } from "@/lib/casa/target"
 import { casaDocumentRef } from "@/server/casa/store"
 import { getDb } from "@/server/firebase/firestore"
 
@@ -213,6 +213,9 @@ async function releaseCasaMailSweep(now: Date) {
 }
 
 async function sweepCasaReservationMail(env: Record<string, string | undefined> = process.env) {
+  if (!casaBackgroundJobsEnabled(env)) {
+    return { sent: 0, skipped: 0, reviewed: 0, held: true, concurrent: false, closed: true }
+  }
   assertCasaDataTarget()
   const now = new Date()
   const claimed = await claimCasaMailSweep(now)

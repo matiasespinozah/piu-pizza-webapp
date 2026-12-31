@@ -31,18 +31,18 @@ env:
   #   secret: PIU_MAINTENANCE_DEV_PIN
   #   availability:
   #     - RUNTIME
-  # Casa contra Firebase real y sitio público en /casa.
+  # Casa apagada: ni el sitio público ni el panel administrativo. El código y los datos históricos se conservan.
   - variable: PIU_CASA_PRODUCTION
-    value: "on"
+    value: "off"
   - variable: PIU_CASA_PUBLIC
-    value: "on"
+    value: "off"
   - variable: PIU_CASA_RESERVATIONS_WRITES
-    value: "on"
+    value: "off"
   - variable: PIU_CASA_RESERVATION_STATUS
-    value: "on"
+    value: "off"
   # No definir PIU_CASA_PREVIEW, PIU_CASA_CATALOG_FIXTURE ni PIU_CASA_SIMULATED_IDENTITY.
-  # Correos Casa (Resend). Secretos en Secret Manager ANTES del deploy a main; ver docs/hitos/casa-activacion-12e.md.
-  # SINCE descarta la cola anterior a la apertura. No toca PIU_RESERVATION_EMAILS de Restaurant.
+  # Correos Casa apagados. Secretos se conservan referenciados para una reactivación autorizada.
+  # No toca PIU_RESERVATION_EMAILS de Restaurant. Guía: docs/casa-piu-reactivacion.md.
   - variable: PIU_CASA_RESERVATION_EMAIL_FROM
     value: "Casa Più <reservas@piupizzas.cl>"
   - variable: PIU_CASA_RESERVATION_EMAILS_SINCE
@@ -56,7 +56,7 @@ env:
     availability:
       - RUNTIME
   - variable: PIU_CASA_RESERVATION_EMAILS
-    value: "on"
+    value: "off"
   # Configuración web de Firebase. NO es secreta (la protegen las Security Rules y App Check).
   # Los secretos reales van con `secret:` (Secret Manager), nunca con prefijo NEXT_PUBLIC_.
   # El barrido de avisos usa PIU_NOTICES_CRON_SECRET. Crearlo en Secret Manager antes de
