@@ -6,7 +6,6 @@ import { StaffAccessError } from "@/server/auth/authorization"
 import { loginLandingForRole } from "@/lib/auth/permissions"
 import { createStaffSession } from "@/server/auth/session"
 import { clearTeamSessions } from "@/server/auth/team-sessions"
-import { linkCasaSessionFromStaff } from "@/server/casa/authorization/session"
 import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
 
 const tokenBody = z.object({ idToken: z.string().min(20).max(8192) }).strict()
@@ -41,13 +40,6 @@ export async function POST(request: Request) {
 
   try {
     const session = await createStaffSession(parsed.data.idToken)
-    if (session.role === "superadmin") {
-      try {
-        await linkCasaSessionFromStaff()
-      } catch {
-        // Casa no disponible: Restaurant sigue abierto.
-      }
-    }
     return NextResponse.json(
       { ok: true, role: session.role, redirect: loginLandingForRole(session.role) },
       { headers: { "Cache-Control": "no-store" } },

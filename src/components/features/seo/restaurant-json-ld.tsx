@@ -1,5 +1,6 @@
 import type { WeekSchedule } from "@/lib/reservations/schedule"
-import { siteUrl, socialLinks, venue } from "@/lib/site"
+import { publicSocialLinks } from "@/lib/public-venues"
+import { siteUrl, venue } from "@/lib/site"
 
 /**
  * Datos estructurados del local para Google (Restaurant).
@@ -49,7 +50,7 @@ const base = {
     addressRegion: "Región Metropolitana",
     addressCountry: "CL",
   },
-  sameAs: socialLinks.map((link) => link.href),
+  sameAs: publicSocialLinks().map((link) => link.href),
 }
 
 function RestaurantJsonLd({ week }: { week: WeekSchedule }) {

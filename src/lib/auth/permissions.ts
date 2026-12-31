@@ -39,7 +39,6 @@ function homeForRole(role: StaffRole) {
 }
 
 function loginLandingForRole(role: StaffRole) {
-  if (role === "superadmin") return "/admin/establecimientos"
   return homeForRole(role)
 }
 

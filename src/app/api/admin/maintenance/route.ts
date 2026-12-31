@@ -4,7 +4,6 @@ import { z } from "zod"
 import { maintenanceHostingArmed } from "@/lib/maintenance/config"
 import { maintenanceDevPinHeader } from "@/lib/maintenance/dev-pin-header"
 import { readStaffGate } from "@/server/auth/session"
-import { readCasaSession } from "@/server/casa/authorization/session"
 import { maintenanceOwnerSession } from "@/server/maintenance/access"
 import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
 import { maintenanceDevPinConfigured, verifyMaintenanceDevPin } from "@/server/maintenance/dev-pin"
@@ -92,8 +91,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, message: "Falta el período programado." }, { status: 400, headers: noStore })
     }
     const gate = await readStaffGate()
-    const casa = await readCasaSession()
-    const uid = gate.status === 200 && gate.session ? gate.session.uid : casa?.uid
+    const uid = gate.status === 200 && gate.session ? gate.session.uid : undefined
     if (!uid) return NextResponse.json({ ok: false }, { status: 403, headers: noStore })
     const saved = await saveMaintenanceSettings(uid, input)
     return NextResponse.json({ ok: true, ...saved }, { headers: noStore })

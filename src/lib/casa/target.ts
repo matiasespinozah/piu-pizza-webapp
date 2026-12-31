@@ -23,6 +23,30 @@ function casaProductionEnabled(env: Record<string, string | undefined> = process
   return projectId(env) === productionProjectId
 }
 
+/** El panel y las APIs administrativas de Casa solo abren con la bandera de producción. */
+function casaAdminEnabled(env: Record<string, string | undefined> = process.env) {
+  return env.PIU_CASA_PRODUCTION === "on"
+}
+
+/**
+ * Correos, recordatorios y barridos de Casa.
+ * En el emulador demo siguen ensayables. En producción exigen `PIU_CASA_PRODUCTION=on`.
+ */
+function casaBackgroundJobsEnabled(env: Record<string, string | undefined> = process.env) {
+  try {
+    const target = assertCasaDataTarget(env)
+    if (target.mode === "emulator") return true
+    return casaAdminEnabled(env)
+  } catch {
+    return false
+  }
+}
+
+/** El respaldo horario de Casa solo corre con la bandera de producción. Independiente de App Hosting. */
+function casaPeriodicBackupEnabled(env: Record<string, string | undefined> = process.env) {
+  return env.PIU_CASA_PRODUCTION === "on"
+}
+
 function assertCasaDataTarget(env: Record<string, string | undefined> = process.env): CasaTarget {
   if (casaProductionEnabled(env)) {
     return { host: "", project: productionProjectId, mode: "production" }
@@ -47,4 +71,11 @@ function assertCasaAuthTarget(env: Record<string, string | undefined> = process.
   return { ...data, authHost }
 }
 
-export { assertCasaAuthTarget, assertCasaDataTarget, casaProductionEnabled }
+export {
+  assertCasaAuthTarget,
+  assertCasaDataTarget,
+  casaAdminEnabled,
+  casaBackgroundJobsEnabled,
+  casaPeriodicBackupEnabled,
+  casaProductionEnabled,
+}

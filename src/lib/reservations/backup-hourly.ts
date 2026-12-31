@@ -1,4 +1,4 @@
-import { assertCasaDataTarget } from "@/lib/casa/target"
+import { assertCasaDataTarget, casaPeriodicBackupEnabled } from "@/lib/casa/target"
 import { backupFolders, syncVenueArchive, type ArchiveLock, type ArchiveRead, type ArchiveSync } from "@/lib/reservations/backup-archive"
 import { runReservationDriveBackup, type BackupDrive, type BackupLog } from "@/lib/reservations/backup-drive"
 import type { BackupDatabase } from "@/lib/reservations/backup-source"
@@ -52,6 +52,9 @@ async function runHistoricalTarget(target: ArchiveTarget | undefined, venue: "re
 }
 
 async function runCasaTarget(target: ArchiveTarget | undefined, now?: Date): Promise<ArchiveSync> {
+  if (!casaPeriodicBackupEnabled()) {
+    return { ok: false, alert: "casa_closed", operational: null, historical: null, updatedAt: null }
+  }
   if (!target?.folderId) return pending
   try {
     assertCasaDataTarget()

@@ -4,6 +4,7 @@ import { z } from "zod"
 import { casaRequestHeader, casaRequestIsTrusted } from "@/lib/casa/session-policy"
 import { ReservationError } from "@/lib/reservations/errors"
 import { readCasaSession } from "@/server/casa/authorization/session"
+import { casaClosed } from "@/server/casa/authorization/http"
 import { casaParityStaffSession } from "@/server/casa/admin/parity-session"
 import { createStaffReservation } from "@/server/casa/reservations/parity-service"
 import { blockUnlessMaintenanceOwner } from "@/server/maintenance/http"
@@ -46,6 +47,8 @@ function trusted(request: Request) {
 export async function POST(request: Request) {
   const blocked = await blockUnlessMaintenanceOwner(request)
   if (blocked) return blocked
+  const closed = casaClosed()
+  if (closed) return closed
   if (!trusted(request)) return NextResponse.json({ ok: false, message: "No se pudo completar la operación." }, { status: 403, headers: noStore })
   const identity = await readCasaSession()
   if (!identity) return NextResponse.json({ ok: false }, { status: 401, headers: noStore })

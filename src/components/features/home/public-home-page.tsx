@@ -3,7 +3,7 @@ import { EssenceSection } from "@/components/features/home/essence-section"
 import { Hero } from "@/components/features/home/hero"
 import { ReserveSection } from "@/components/features/home/reserve-section"
 import { VisitSection } from "@/components/features/home/visit-section"
-import { FloatingWhatsApp } from "@/components/features/layout/floating-whatsapp"
+import { PublicFloatingWhatsApp } from "@/components/features/layout/public-floating-whatsapp"
 import { PublicSiteFooter } from "@/components/features/layout/public-site-footer"
 import { VisitMeter } from "@/components/features/metrics/visit-meter"
 import { RestaurantJsonLd } from "@/components/features/seo/restaurant-json-ld"
@@ -18,7 +18,7 @@ async function PublicHomePage() {
     <div className="bg-cream">
       <RestaurantJsonLd week={week} />
       <SiteHeader />
-      <FloatingWhatsApp />
+      <PublicFloatingWhatsApp />
       <div className="overflow-x-clip">
         <main>
           <VisitMeter surface="home" />

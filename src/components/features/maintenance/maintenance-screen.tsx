@@ -3,11 +3,12 @@ import Link from "next/link"
 import { MessageCircle } from "lucide-react"
 
 import { maintenanceBody, maintenanceFooter, maintenanceTitle } from "@/lib/maintenance/document"
-import { whatsappVenues } from "@/lib/site"
+import { publicWhatsappVenues } from "@/lib/public-venues"
 
 function MaintenanceScreen() {
-  const restaurant = whatsappVenues.find((item) => item.id === "restaurant")
-  const casa = whatsappVenues.find((item) => item.id === "casa")
+  const venues = publicWhatsappVenues()
+  const restaurant = venues.find((item) => item.id === "restaurant")
+  const casa = venues.find((item) => item.id === "casa")
   return (
     <main className="flex min-h-svh flex-col items-center justify-center bg-cream px-5 py-10 text-olive">
       <div className="flex w-full max-w-md flex-col items-center text-center">
@@ -21,7 +22,7 @@ function MaintenanceScreen() {
           </span>
         </div>
         <h1 className="font-heading text-2xl font-extrabold tracking-tight text-olive sm:text-3xl">{maintenanceTitle}</h1>
-        <p className="mt-4 text-base leading-relaxed text-olive-strong">{maintenanceBody}</p>
+        <p className="mt-4 text-base leading-relaxed text-olive-strong">{maintenanceBody()}</p>
         <div className="mt-8 flex w-full flex-col gap-3">
           {restaurant ? (
             <Link

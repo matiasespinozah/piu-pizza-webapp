@@ -1,15 +1,14 @@
-import { cookies } from "next/headers"
 import { redirect } from "next/navigation"
 
-import { casaSessionCookieName } from "@/lib/casa/session-policy"
+import { homeForRole } from "@/lib/auth/permissions"
+import { casaAdminEnabled } from "@/lib/casa/target"
 import { readStaffSession } from "@/server/auth/session"
 import { linkCasaSessionFromStaff, readCasaSession } from "@/server/casa/authorization/session"
 
 export async function GET() {
   const staff = await readStaffSession()
   if (!staff || staff.role !== "superadmin") redirect("/admin/login")
-
-  const hadCasaCookie = Boolean((await cookies()).get(casaSessionCookieName)?.value)
+  if (!casaAdminEnabled()) redirect(homeForRole(staff.role))
 
   try {
     const current = await readCasaSession()
@@ -25,7 +24,5 @@ export async function GET() {
     // Casa no disponible: el propietario sigue en Restaurant.
   }
 
-  if (hadCasaCookie) redirect("/casa-admin")
-
-  redirect("/admin/establecimientos?casa=no")
+  redirect(homeForRole(staff.role))
 }

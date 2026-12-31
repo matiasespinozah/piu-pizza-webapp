@@ -1,6 +1,7 @@
 import { connection } from "next/server"
 import { NextResponse } from "next/server"
 
+import { casaPublicClosedResponse } from "@/lib/casa/public-http"
 import { casaReservationZone } from "@/lib/casa/reservations/parity"
 import { casaReservationWritesEnabled } from "@/lib/casa/reservations/writes"
 import { clientAddress } from "@/lib/reservations/client-address"
@@ -44,6 +45,8 @@ function withCasaZone(raw: string) {
 export async function GET(request: Request) {
   const blocked = await blockUnlessMaintenanceOwner(request)
   if (blocked) return blocked
+  const closed = casaPublicClosedResponse()
+  if (closed) return closed
   await connection()
   const date = new URL(request.url).searchParams.get("date") ?? ""
   const rules = await getCasaOperationRules()
@@ -54,6 +57,8 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const blocked = await blockUnlessMaintenanceOwner(request)
   if (blocked) return blocked
+  const closed = casaPublicClosedResponse()
+  if (closed) return closed
   if (!originAllowed(request)) {
     return NextResponse.json({ ok: false, message: "No se pudo completar la operación." }, { status: 403, headers: noStore })
   }

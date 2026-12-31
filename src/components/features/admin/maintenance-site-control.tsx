@@ -182,7 +182,7 @@ function MaintenanceSiteControl({ armed, snapshot }: { armed: boolean; snapshot:
         <div>
           <h2 className="font-heading text-lg font-extrabold text-olive">Modo de mantenimiento</h2>
           <Text tone="muted" className="mt-1">
-            Restaurant y Casa PIÙ · solo desarrollo
+            Restaurant PIÙ · solo desarrollo
           </Text>
         </div>
         <Badge variant={status.live ? "solid" : status.statusLabel === "Programado" ? "soft" : "outline"}>{status.statusLabel}</Badge>

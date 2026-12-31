@@ -5,6 +5,8 @@ import { XIcon } from "lucide-react"
 
 import { whatsappVenues } from "@/lib/site"
 
+type WhatsappVenue = (typeof whatsappVenues)[number]
+
 const dismissKey = "piu-whatsapp-help-dismissed"
 const showAfterMs = 90_000
 const visibleMs = 5_000
@@ -20,7 +22,7 @@ function WhatsAppGlyph({ className }: { className?: string }) {
   )
 }
 
-function FloatingWhatsApp() {
+function FloatingWhatsApp({ venues = whatsappVenues }: { venues?: readonly WhatsappVenue[] }) {
   const [bubble, setBubble] = React.useState(false)
   const [open, setOpen] = React.useState(false)
   const rootRef = React.useRef<HTMLDivElement>(null)
@@ -161,7 +163,7 @@ function FloatingWhatsApp() {
         </div>
       ) : null}
 
-      {open ? (
+      {open && venues.length > 1 ? (
         <div
           id="whatsapp-venues"
           role="dialog"
@@ -170,7 +172,7 @@ function FloatingWhatsApp() {
         >
           <p className="px-1 text-sm leading-5 font-medium">¿A qué local quieres comunicarte?</p>
           <ul className="mt-2 flex flex-col gap-2">
-            {whatsappVenues.map((place) => (
+            {venues.map((place) => (
               <li key={place.id}>
                 <a
                   href={place.href}
@@ -190,20 +192,34 @@ function FloatingWhatsApp() {
         </div>
       ) : null}
 
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={open ? "whatsapp-venues" : undefined}
-        aria-label={open ? "Cerrar opciones de WhatsApp" : "Escribir a PIÙ por WhatsApp"}
-        onClick={() => {
-          hideBubble()
-          setChooser(!open)
-        }}
-        className="pointer-events-auto inline-flex size-[2.85rem] items-center justify-center rounded-full text-white shadow-lift outline-none transition-[transform,filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-olive motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-500 md:size-14"
-        style={{ backgroundColor: "#25D366" }}
-      >
-        <WhatsAppGlyph className="size-[1.425rem] md:size-7" />
-      </button>
+      {venues.length === 1 ? (
+        <a
+          href={venues[0].href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Escribir a PIÙ por WhatsApp"
+          onClick={hideBubble}
+          className="pointer-events-auto inline-flex size-[2.85rem] items-center justify-center rounded-full text-white shadow-lift outline-none transition-[transform,filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-olive motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-500 md:size-14"
+          style={{ backgroundColor: "#25D366" }}
+        >
+          <WhatsAppGlyph className="size-[1.425rem] md:size-7" />
+        </a>
+      ) : (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={open ? "whatsapp-venues" : undefined}
+          aria-label={open ? "Cerrar opciones de WhatsApp" : "Escribir a PIÙ por WhatsApp"}
+          onClick={() => {
+            hideBubble()
+            setChooser(!open)
+          }}
+          className="pointer-events-auto inline-flex size-[2.85rem] items-center justify-center rounded-full text-white shadow-lift outline-none transition-[transform,filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-olive motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-500 md:size-14"
+          style={{ backgroundColor: "#25D366" }}
+        >
+          <WhatsAppGlyph className="size-[1.425rem] md:size-7" />
+        </button>
+      )}
     </div>
   )
 }

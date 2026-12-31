@@ -19,7 +19,7 @@ Carpeta operativa Restaurant: `0AOGhjSyhqHexUk9PVA` (`backupFolders.restaurantOp
 - **Histórico:** merge por `id` con `updatedAt`; no se pierden filas si el documento desaparece de Firestore.
 - **Aislamiento:** lecturas Firestore separadas (`reservations` vs `branches/casa-piu/reservations`); drives distintos por carpeta cuando se configuren.
 - **Fallos:** si falla un archivo, los demás siguen; `publishReservationWorkbook` conserva `.anterior.xlsx` antes de actualizar.
-- **Casa en producción:** el barrido Casa solo corre con destino de datos Casa habilitado (`PIU_CASA_PRODUCTION=on`); si no, alerta `casa_closed`.
+- **Casa en producción:** el barrido Casa solo corre si la función tiene `PIU_CASA_PRODUCTION=on`. Esa variable es de Cloud Functions, no de App Hosting. Si está apagada, alerta `casa_closed` y no lee `branches/casa-piu/reservations`. Los Excel del Restaurant no dependen de esa bandera.
 
 ## Panel
 
